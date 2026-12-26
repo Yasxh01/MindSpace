@@ -1,5 +1,9 @@
 # MindTrace
 
+## Reality Lab for classrooms
+
+Use **`npm run classroom`** for the local-only edition, then open `classroom/index.html`. See the [instructor guide](CLASSROOM.md) for all eleven simulations, a sample activity, data handling and deployment checks. Run `npm run test:classroom` for the browser suite. The standard build below is separate.
+
 College and Foundations are available from the track switcher. College opens by default. Foundations restores gravity, recursion and fractions with the original illustrations. The two tracks keep separate local histories. Only College supports the optional account backup.
 
 Open `frontend/index.html` (or `dist/index.html` after building) for guest lessons in English, Hindi and Spanish. Run `npm run build` once after a fresh checkout to create the PDF reader and `dist/` bundle.
