@@ -1,6 +1,8 @@
 MindTrace.zip
 MindTrace-*.zip
 .edge-test/
+/preview.png
+/foundations.png
 .env*
 node_modules/
 dist/
