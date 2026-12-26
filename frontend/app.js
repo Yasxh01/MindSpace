@@ -1,5 +1,5 @@
 const root=document.getElementById('app')
-let lang=0, historyLog=[],page=0,id=0,step=0,pick=-1,confidence=-1,teaching=-1,transfer=-1,value=0
+let lang=0, historyLog=[],page=0,id=0,step=0,pick=-1,confidence=-1,teaching=-1,transfer=-1,value=0,transferVariant=0
 let basic=false
 try{lang=Number(localStorage.mtLanguage)||0;basic=localStorage.mtTrack==='foundations'}catch{}
 const historyKey=()=>basic?'mtHistory':'mtCollegeHistory'
@@ -48,6 +48,19 @@ const collegeLessons=[
 'Of 200 files, 50 are PDFs and 10 are encrypted PDFs. What fraction of PDFs are encrypted?|200 फ़ाइलों में 50 PDF हैं जिनमें 10 एन्क्रिप्टेड हैं। कितने प्रतिशत PDF एन्क्रिप्टेड हैं?|De 200 archivos, 50 son PDF y 10 son PDF cifrados. ¿Qué porcentaje de los PDF está cifrado?',
 ['20%','5%'],0
 ]]
+const collegeTransfers=[
+ ['Area A(r) = r² cm². What is the instantaneous rate of change at r = 4 cm?|क्षेत्रफल A(r) = r² सेमी² है। r = 4 सेमी पर तात्कालिक परिवर्तन दर क्या है?|Área A(r) = r² cm². ¿Cuál es la tasa instantánea en r = 4 cm?',
+  ['8 cm²/cm','16 cm²/cm'],0],
+ ['Doubling a sorted dictionary from 500 to 1,000 entries changes worst-case binary search checks by…|क्रमबद्ध शब्दकोश को 500 से 1,000 करने पर बाइनरी सर्च की अधिकतम जाँच में क्या अंतर आएगा?|Duplicar un diccionario ordenado de 500 a 1000 entradas cambia el máximo de consultas binarias en…',
+  ['Twice as many|दोगुनी|El doble','1 more check|1 अतिरिक्त जाँच|1 consulta más'],1],
+ ['Of 80 applicants, 20 have portfolios and 5 of those have internships. What is P(internship given portfolio)?|80 आवेदकों में 20 के पास पोर्टफोलियो है और उनमें से 5 के पास इंटर्नशिप। पोर्टफोलियो वालों में इंटर्नशिप की प्रायिकता क्या है?|De 80 aspirantes, 20 tienen portafolio y 5 de ellos tienen prácticas. ¿Cuál es P(prácticas dado portafolio)?',
+  ['25%','6.25%'],0]
+]
+function transferItem(){
+ if(transferVariant%2===1)return basic?foundations.transfers[id]:collegeTransfers[id]
+ const l=lessons[id]
+ return [l[12],l[13],l[14]]
+}
 let lessons=basic?foundations.lessons:collegeLessons
 function switchTrack(isBasic){
  if(basic===isBasic)return
@@ -73,6 +86,22 @@ function experiment(l){
  const [min,max]=basic?[[0,100],[0,5],[2,8]][id]:[[1,200],[1,1024],[12,100]][id]
  return '<h2>'+t(l[6])+'</h2><p>'+t(l[7])+'</p><div id="lab" aria-live="polite">'+lab()+'</div><label>'+t(l[8])+'<input type="range" min="'+min+'" max="'+max+'" value="'+value+'"></label>'
 }
+function collegeVisual(isRight){
+ if(id===0){
+  const x2=3+value/100,px=x=>20+(x-1.5)*46,py=y=>108-y*3.6
+  const path='M '+[1.5,2,2.5,3,3.5,4,4.5,5].map(x=>px(x).toFixed(1)+' '+py(x*x).toFixed(1)).join(' L ')
+  const xA=px(3),yA=py(9),xB=px(x2),yB=py(x2*x2)
+  const line=isRight?`<line x1="${xA}" y1="${yA}" x2="${xB}" y2="${yB}" stroke="#5236c9" stroke-width="3"/><circle cx="${xB}" cy="${yB}" r="4.5" fill="#f47b39"/>`:`<line x1="20" y1="${yA}" x2="190" y2="${yA}" stroke="#ef843d" stroke-width="3" stroke-dasharray="5 4"/>`
+  return svg('210 120',`<path d="M20 108H190" stroke="#d4cdef" stroke-width="2"/><path d="${path}" fill="none" stroke="#6eb99f" stroke-width="3"/>${line}<circle cx="${xA}" cy="${yA}" r="5" fill="#5236c9"/>`)
+ }
+ if(id===1){
+  const probes=Math.floor(Math.log2(value))+1
+  const bars=isRight?Array.from({length:Math.min(probes,6)},(_,j)=>`<rect x="20" y="${12+j*16}" width="${Math.max(8,170/(2**j)).toFixed(1)}" height="11" rx="4" fill="#5236c9" opacity="${(1-j*0.12).toFixed(2)}"/>`).join(''):`<rect x="20" y="48" width="${Math.max(12,170*value/1024).toFixed(1)}" height="20" rx="6" fill="#ef843d"/>`
+  return svg('210 120',`<rect x="20" y="10" width="170" height="98" rx="8" fill="#f5f3ff"/>${bars}`)
+ }
+ const bW=Math.max(20,170*value/100),oW=170*12/100
+ return svg('210 120',`<rect x="20" y="24" width="170" height="28" rx="6" fill="#e6e3f5"/><rect x="20" y="62" width="${bW.toFixed(1)}" height="28" rx="6" fill="#9783ef"/><rect x="20" y="${isRight?62:24}" width="${oW.toFixed(1)}" height="28" rx="6" fill="#ef843d"/>`)
+}
 function lab(){
  if(basic)return (id===2?'<b class="slice">1/'+value+'</b>':'')+foundations.lab()
  const h=value/100
@@ -85,8 +114,9 @@ function lab(){
    ['B = '+value,'12 / 100 = 12%','12 / '+value+' = '+percent,'P(A ∩ B) = 12%']
  ][id]
  const [parameter,wrong,right,working]=data
- const first=pick===lessons[id][5]?right:wrong
- return '<div><b>'+t('Your rule|आपका नियम|Tu regla')+'</b><p>'+parameter+'</p><strong>'+first+'</strong></div><div><b>'+t('Reference rule|संदर्भ नियम|Regla de referencia')+'</b><p>'+working+'</p><strong>'+right+'</strong></div>'
+ const isRight=pick===lessons[id][5]
+ const first=isRight?right:wrong
+ return '<div><b>'+t('Your rule|आपका नियम|Tu regla')+'</b><div class="visual">'+collegeVisual(isRight)+'</div><p>'+parameter+'</p><strong>'+first+'</strong></div><div><b>'+t('Reference rule|संदर्भ नियम|Regla de referencia')+'</b><div class="visual">'+collegeVisual(true)+'</div><p>'+working+'</p><strong>'+right+'</strong></div>'
 }
 function cards(){return '<div class="cards">'+lessons.map((l,i)=>`<button class="card theme${i}" data-action="start${i}">${basic?foundations.scene(i):scene(i)}<span class="copy"><small>${t(l[0])}</small><strong>${t(l[1])}</strong><span>${t(l[2])}</span><b>${done(i)?icon('check')+t(completed):t('Start lesson|पाठ शुरू करो|Empezar')+icon('arrow')}</b></span></button>`).join('')+'</div>'}
 function dashboard(){

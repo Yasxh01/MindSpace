@@ -4,8 +4,8 @@ let body=''
 if(step===0)body='<h2>'+t(l[3])+'</h2>'+options(l[4],'pick',pick)+(pick<0?'':'<h3>'+t('How sure are you?|कितना यकीन है?|¿Qué tan seguro estás?')+'</h3>'+options(cert,'cert',confidence)+(confidence<0?'':next()))
 if(step===1)body=experiment(l)+next()
 if(step===2)body=`<div class="talk">${basic?foundations.nova:nova}<h2>${t(teaching<0?'Which rule should I use?|मुझे कौन सा नियम अपनाना चाहिए?|¿Qué regla debo usar?':l[taught?11:10])}</h2></div>${options(l[9],'teach',teaching)}${taught?next():teaching>=0?'<p>'+t('Try a different rule.|दूसरा नियम आजमाओ।|Prueba otra regla.')+'</p>':''}`
-if(step===3)body='<h2>'+t(l[12])+'</h2>'+options(l[13],'test',transfer)+(transfer<0?'':btn(t('Check answer|उत्तर जाँचो|Comprobar'),'next'))
-if(step===4)body='<h2>'+t(transfer===l[14]?'You did it!|शाबाश!|¡Lo lograste!':'Let’s take another look|फिर से समझें|Vamos a repasar')+'</h2><p>'+t(l[7])+'</p><b>'+t('Correct answer|सही उत्तर|Respuesta correcta')+' · '+t(l[13][l[14]])+'</b>'+report(historyLog.at(-1))+btn(t('Try again|फिर कोशिश करो|Repetir'),'start'+id,'option')+' '+btn(t(labels[0]),'nav0')
+if(step===3){const q=transferItem();body='<h2>'+t(q[0])+'</h2>'+options(q[1],'test',transfer)+(transfer<0?'':btn(t('Check answer|उत्तर जाँचो|Comprobar'),'next'))}
+if(step===4){const q=transferItem();body='<h2>'+t(transfer===q[2]?'You did it!|शाबाश!|¡Lo lograste!':'Let’s take another look|फिर से समझें|Vamos a repasar')+'</h2><p>'+t(l[7])+'</p><b>'+t('Correct answer|सही उत्तर|Respuesta correcta')+' · '+t(q[1][q[2]])+'</b>'+report(historyLog.at(-1))+btn(t('Try again|फिर कोशिश करो|Repetir'),'start'+id,'option')+' '+btn(t(labels[0]),'nav0')}
 return '<div class="steps">'+steps.map((s,i)=>'<span class="'+(i===step?'current':'')+'">'+(i+1)+' '+t(s)+'</span>').join('')+'</div><section class="panel">'+body+'</section>'
 }
 function render(){
@@ -47,13 +47,13 @@ case 'explain':answerNova(document.getElementById('reply').value);return
 case 'listen':{const u=new SpeechSynthesisUtterance(document.querySelector('.panel').innerText);u.lang=['en-US','hi-IN','es-ES'][lang];speechSynthesis.speak(u);return}
 case 'clear':if(confirm(t('Clear this track’s progress on this device?|इस डिवाइस की इस स्तर की प्रगति मिटाएँ?|¿Borrar el progreso de este nivel en este dispositivo?'))){historyLog=[];save()}break
 case 'nav':page=n;break
-case 'start':page=4;id=n;step=0;value=(basic?[50,4,8]:[50,30,40])[id];pick=confidence=teaching=transfer=-1;break
+case 'start':page=4;id=n;step=0;value=(basic?[50,4,8]:[50,30,40])[id];pick=confidence=teaching=transfer=-1;transferVariant=historyLog.filter(h=>h.id===id).length;break
 case 'pick':pick=n;break
 case 'cert':confidence=n;break
 case 'teach':teaching=n;break
 case 'test':transfer=n;break
 case 'back':step--;break
-case 'next':step++;if(step===4){historyLog.push({id,pick,confidence,transfer,pass:transfer===lessons[id][14]});save()}break
+case 'next':step++;if(step===4){historyLog.push({id,pick,confidence,transfer,pass:transfer===transferItem()[2]});save()}break
 }
 render()
 if(/^(pick|cert|teach|test)/.test(action))root.querySelector('[data-action="'+action+'"]').focus({preventScroll:true})

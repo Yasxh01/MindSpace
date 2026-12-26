@@ -113,6 +113,12 @@ header{min-height:70px;font-size:20px}
 .chat label{display:block;margin-top:14px;font-weight:600}
 .chat [hidden]{display:none}
 .chat input[type=checkbox]{display:inline-block;width:20px;height:20px;vertical-align:middle}
+.gemini-box{margin-top:10px;padding:12px 14px;border:1px solid #d4cdef;border-radius:14px;background:#faf9ff}
+.gemini-box input[type=password]{display:block;width:100%;box-sizing:border-box;border:1px solid #aaa5c6;border-radius:10px;height:42px;padding:8px 12px;margin-top:6px;font:inherit;cursor:text}
+.gemini-box small{display:block;margin-top:8px;color:#595773}
+.idea-pills{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.idea-pills span{border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;background:#ebe9f5;color:#595773}
+.idea-pills span.met{background:#ddf8ed;color:#145a3d}
 .chat .tools{margin-top:10px}
 .chat{border-bottom:1px solid var(--line);padding-bottom:12px}
 @media(max-width:520px){.compare{grid-template-columns:1fr}.tools button{flex:auto}.chat .option{padding:10px}}

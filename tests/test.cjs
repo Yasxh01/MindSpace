@@ -6,7 +6,7 @@ const context = vm.createContext({
  document:{getElementById:()=>root,documentElement:{}},
  window:{scrollTo(){}},localStorage:{},confirm:()=>true
 })
-for(const name of ['art','foundations','app','studio','conversation','flow']) vm.runInContext(fs.readFileSync(name+'.js','utf8'),context)
+for(const name of ['art','foundations','app','studio','conversation','flow']) vm.runInContext(fs.readFileSync('frontend/'+name+'.js','utf8'),context)
 function click(action){
  assert.ok(root.innerHTML.includes('data-action="'+action+'"'),action)
  root.onclick({target:{closest:()=>({dataset:{action}})}})

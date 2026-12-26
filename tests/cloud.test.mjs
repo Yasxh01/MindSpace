@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {PGlite} from '@electric-sql/pglite'
-import {backup,snapshot} from './backup.mjs'
+import {backup,snapshot} from '../backend/backup.mjs'
 const rows=[{id:0,pick:1,confidence:2,transfer:0,pass:true}]
 assert.deepEqual(snapshot([{...rows[0],email:'ignored',pass:false}]),rows)
 assert.throws(()=>snapshot([{...rows[0],pick:3}]))
@@ -28,8 +28,8 @@ try{
     create function auth.uid() returns text language sql stable as
     $$ select current_setting('test.uid') $$;
     grant usage on schema auth to authenticated;`)
-  await db.exec(await readFile('migrations/20261226130000_progress.sql','utf8'))
-  await db.exec(await readFile('migrations/20261226140000_college.sql','utf8'))
+  await db.exec(await readFile('backend/migrations/20261226130000_progress.sql','utf8'))
+  await db.exec(await readFile('backend/migrations/20261226140000_college.sql','utf8'))
   await db.exec('set role anon')
   await assert.rejects(db.query('select * from college_progress'),/permission denied/)
   await db.exec("set role authenticated; set test.uid='a'")

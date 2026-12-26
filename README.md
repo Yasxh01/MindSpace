@@ -1,21 +1,25 @@
 # MindTrace
 
-[Read the full project guide](PROJECT_CONTEXT.md) for the learning flow, demo and implementation details.
-
 College and Foundations are available from the track switcher. College opens by default. Foundations restores gravity, recursion and fractions with the original illustrations. The two tracks keep separate local histories. Only College supports the optional account backup.
 
-Open index.html for guest lessons in English, Hindi and Spanish. Run the build once after a fresh checkout to create the PDF reader, or open the prebuilt guest package.
+Open `frontend/index.html` (or `dist/index.html` after building) for guest lessons in English, Hindi and Spanish. Run `npm run build` once after a fresh checkout to create the PDF reader and `dist/` bundle.
+
+## Project structure
+
+- `frontend/` — Static HTML, CSS, JavaScript (`index.html`, `style.css`, `art.js`, `foundations.js`, `app.js`, `studio.js`, `conversation.js`, `flow.js`, `reader.mjs`)
+- `backend/` — Optional AWS Amplify Gen 3 client, snapshot validation, and SQL migrations (`cloud.mjs`, `backup.mjs`, `migrations/`)
+- `tests/` — Unit, database, misconception benchmark, and browser tests (`test.cjs`, `cloud.test.mjs`, `eval.mjs`, `browser.test.mjs`)
 
 ## Learning tools
 
 - My lessons reads selectable text from PDFs on your device (10 MB, 40 pages and 500,000 characters maximum). It matches the three topics in the selected track, shows page references and makes a vocabulary check from the text. Remove the file or reload to discard extracted text. Scans need OCR elsewhere.
 - Mind map shows a learning twin based on first choices, confidence, recent attempts and new questions. Suggested rules are hypotheses. The comparison illustrates the latest prediction, not a validated cognitive assessment.
 - In Teach Nova, type an explanation or press Speak. Speech input requires a browser supporting on-device recognition and the installed language pack. Text and choices remain available. Voice replies use browser speech synthesis. Explanations and PDF content are excluded from backups.
-- Optional College AI appears only if the browser reports an available LanguageModel. It classifies the explanation to select reviewed replies. Without it Nova checks keywords, which can miss context. No Gemini API or external AI key is used.
+- Optional AI feedback in Teach Nova supports two modes: **Gemini AI** (check *Use Gemini AI for feedback* and enter your own Gemini API key, kept in `sessionStorage` for the current browser session only, calling `gemini-2.5-flash` across both College and Foundations in English, Hindi, or Spanish) and **On-device AI** (appears for College only if the browser reports an available `LanguageModel`). Without either enabled, or when offline, Nova falls back to local keyword rules.
 
 ## Local checks
 
-Use Node.js 24, then run `npm ci`, `npm test`, and `npm run build`. With no Amplify variables, dist contains a standalone guest site. Run `node browser.test.mjs` with Microsoft Edge installed for an offline browser test. It temporarily builds against a blocked test URL, then rebuilds with your original environment. The test uses a real PDF and simulated speech and language model responses.
+Use Node.js 24, then run `npm ci`, `npm test`, `npm run eval`, and `npm run build`. With no Amplify variables, `dist/` contains a standalone guest site. Run `node tests/browser.test.mjs` with Microsoft Edge installed for an offline browser test. It temporarily builds against a blocked test URL, then rebuilds with your original environment. The test uses a real PDF and simulated speech, Gemini, and language model responses.
 
 ## Optional Amplify Gen 3 deployment
 

@@ -108,5 +108,13 @@ const hints=[
  ['What force is acting?|कौन सा बल लग रहा है?|¿Qué fuerza actúa?', 'Which way does it pull?|किस ओर खींचता है?|¿Hacia dónde tira?'],
  ['What rule will end the calls?|कौन सा नियम कॉल रोकेगा?|¿Qué regla detiene las llamadas?', 'At what number should I stop?|किस संख्या पर रुकूँ?|¿En qué número debo parar?'],
  ['What happens if we cut more equal slices?|और बराबर टुकड़े करें तो क्या होगा?|¿Qué pasa si hacemos más partes iguales?', 'How does each slice change in size?|हर टुकड़े का आकार कैसे बदलेगा?|¿Cómo cambia el tamaño de cada parte?']]
-return {lessons,nova,scene,lab,terms,challenges,concepts,hints}
+const transfers=[
+ ['A ball is tossed up and pauses for a split second at its peak. What pulls it back?|गेंद ऊपर फेंकी गई और शीर्ष पर एक पल रुकती है। उसे वापस कौन खींचता है?|Una pelota sube y se detiene un instante arriba. ¿Qué la hace bajar?',
+  ['Gravity pulling down|नीचे खींचता गुरुत्वाकर्षण|La gravedad hacia abajo','Nothing at all|कुछ भी नहीं|Nada'],0],
+ ['A countdown prints n then calls itself with n − 1. Which base case stops it before negative numbers?|गिनती n दिखाकर n − 1 के साथ खुद को बुलाती है। ऋणात्मक संख्याओं से पहले कौन सा बेस केस रोकेगा?|Una cuenta muestra n y se llama con n − 1. ¿Qué caso base la detiene antes de negativos?',
+  ['Stop at −2|−2 पर रुको|Parar en −2','Stop if n is 0|n = 0 होने पर रुको|Parar si n es 0'],1],
+ ['Two identical ribbons are cut into equal pieces. Which piece is longer?|दो बराबर रिबन बराबर टुकड़ों में काटे गए। कौन सा टुकड़ा लंबा है?|Dos cintas iguales se cortan en partes iguales. ¿Qué trozo es más largo?',
+  ['1/5','1/10'],0]
+]
+return {lessons,nova,scene,lab,terms,challenges,concepts,hints,transfers}
 })()
