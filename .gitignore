@@ -6,6 +6,8 @@ MindTrace-*.zip
 .env*
 node_modules/
 dist/
+classroom/
+MindTrace-Classroom.zip
 .secrets/
 amplify.local.json
 .amplify/

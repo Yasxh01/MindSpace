@@ -1,11 +1,13 @@
 const root=document.getElementById('app')
+const isClassroom=!!document.querySelector?.('meta[name="mindtrace-mode"]')
+function progressStore(){return isClassroom?sessionStorage:localStorage}
 let lang=0, historyLog=[],page=0,id=0,step=0,pick=-1,confidence=-1,teaching=-1,transfer=-1,value=0,transferVariant=0
 let basic=false
-try{lang=Number(localStorage.mtLanguage)||0;basic=localStorage.mtTrack==='foundations'}catch{}
+try{lang=Number(progressStore().mtLanguage)||0;basic=progressStore().mtTrack==='foundations'}catch{}
 const historyKey=()=>basic?'mtHistory':'mtCollegeHistory'
 const trackHistory=[[],[]]
 for(const [i,key] of ['mtCollegeHistory','mtHistory'].entries()){
- try{const rows=JSON.parse(localStorage[key]||'[]');if(Array.isArray(rows))trackHistory[i]=rows}catch{}
+ try{const rows=JSON.parse(progressStore()[key]||'[]');if(Array.isArray(rows))trackHistory[i]=rows}catch{}
 }
 historyLog=trackHistory[Number(basic)]
 const t=s=>s.split('|')[lang]??s
@@ -71,7 +73,7 @@ function switchTrack(isBasic){
  checks.clear()
  pages=[]
  fileMessage=''
- try{localStorage.mtTrack=basic?'foundations':'college'}catch{}
+ try{progressStore().mtTrack=basic?'foundations':'college'}catch{}
 }
 function trackPicker(){
  return '<div class="tracks">'+['College|कॉलेज|Universidad','Foundations|बुनियादी पाठ|Fundamentos'].map((name,i)=>
@@ -129,7 +131,8 @@ return `<section class="panel"><h2>${lessons.filter((_,i)=>done(i)).length} / 3 
 }
 function report(h){
 const l=lessons[h.id]
-return '<p>'+t('First guess|पहला अनुमान|Predicción')+' · '+t(l[4][h.pick])+' ('+t(cert[h.confidence])+')</p><p>'+t('New question|नया सवाल|Nueva pregunta')+' · '+t(l[13][h.transfer])+' — '+t(h.pass?completed:'Try again|फिर कोशिश करो|Inténtalo otra vez')+'</p>'
+const choices=h.variant===1?(basic?foundations.transfers:collegeTransfers)[h.id][1]:l[13]
+return '<p>'+t('First guess|पहला अनुमान|Predicción')+' · '+t(l[4][h.pick])+' ('+t(cert[h.confidence])+')</p><p>'+t('New question|नया सवाल|Nueva pregunta')+' · '+t(choices[h.transfer])+' — '+t(h.pass?completed:'Try again|फिर कोशिश करो|Inténtalo otra vez')+'</p>'
 }
 const cert=['Just guessing|बस अनुमान|Adivino','Pretty sure|लगभग यकीन|Creo que sí','Very sure|पूरा यकीन|Muy seguro']
 function options(arr,action,selected){return '<div class="choices">'+arr.map((a,i)=>btn(t(a),action+i,'option '+(selected===i?'active':''))).join('')+'</div>'}

@@ -2,19 +2,24 @@ function lesson(){
 const l=lessons[id], taught=teaching===l[5]
 let body=''
 if(step===0)body='<h2>'+t(l[3])+'</h2>'+options(l[4],'pick',pick)+(pick<0?'':'<h3>'+t('How sure are you?|कितना यकीन है?|¿Qué tan seguro estás?')+'</h3>'+options(cert,'cert',confidence)+(confidence<0?'':next()))
-if(step===1)body=experiment(l)+next()
+if(step===1)body=experiment(l)+Reality.shortcut(id,pick!==l[5])+next()
 if(step===2)body=`<div class="talk">${basic?foundations.nova:nova}<h2>${t(teaching<0?'Which rule should I use?|मुझे कौन सा नियम अपनाना चाहिए?|¿Qué regla debo usar?':l[taught?11:10])}</h2></div>${options(l[9],'teach',teaching)}${taught?next():teaching>=0?'<p>'+t('Try a different rule.|दूसरा नियम आजमाओ।|Prueba otra regla.')+'</p>':''}`
 if(step===3){const q=transferItem();body='<h2>'+t(q[0])+'</h2>'+options(q[1],'test',transfer)+(transfer<0?'':btn(t('Check answer|उत्तर जाँचो|Comprobar'),'next'))}
 if(step===4){const q=transferItem();body='<h2>'+t(transfer===q[2]?'You did it!|शाबाश!|¡Lo lograste!':'Let’s take another look|फिर से समझें|Vamos a repasar')+'</h2><p>'+t(l[7])+'</p><b>'+t('Correct answer|सही उत्तर|Respuesta correcta')+' · '+t(q[1][q[2]])+'</b>'+report(historyLog.at(-1))+btn(t('Try again|फिर कोशिश करो|Repetir'),'start'+id,'option')+' '+btn(t(labels[0]),'nav0')}
 return '<div class="steps">'+steps.map((s,i)=>'<span class="'+(i===step?'current':'')+'">'+(i+1)+' '+t(s)+'</span>').join('')+'</div><section class="panel">'+body+'</section>'
 }
 function render(){
+Reality.stop()
+const navLabels=[...labels,Reality.title]
 document.documentElement.lang=['en','hi','es'][lang]
 const count=lessons.filter((_,i)=>done(i)).length
-root.innerHTML=`<aside><div class="brand">${logo}MindTrace</div><nav>${labels.map((l,i)=>btn(icon(['home','book','map','chart'][i])+'<span>'+t(l)+'</span>','nav'+i,page===i||page===4&&i===1?'selected':'')).join('')}</nav><div class="goal">${icon('star')} <b>${t('Lesson goal|पाठ का लक्ष्य|Meta de lecciones')}</b><progress max="3" value="${count}"></progress>${count} / 3 ${t(completed)}</div></aside>
-<main><header>${page===4?btn(icon('back')+t(lessons[id][1]),step>0&&step<4?'back':'nav1','back'):'<strong>'+t(labels[page])+'</strong>'}<div class="controls">${page===4&&window.speechSynthesis?btn(icon('sound')+'<span>'+t('Listen|सुनो|Escuchar')+'</span>','listen','listen'):''}<label class="language">${icon('globe')}<select aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header>${page===4?lesson():trackPicker()+dashboard()}</main>`
+root.innerHTML=`<aside><div class="brand">${logo}MindTrace</div><nav>${navLabels.map((l,j)=>{const i=j===4?5:j;return btn(icon(['home','book','map','chart','star'][j])+'<span>'+t(l)+'</span>','nav'+i,page===i||page===4&&i===1?'selected':'')}).join('')}</nav><div class="goal">${icon('star')} <b>${t('Lesson goal|पाठ का लक्ष्य|Meta de lecciones')}</b><progress max="3" value="${count}"></progress>${count} / 3 ${t(completed)}</div></aside>
+<main><header>${page===4?btn(icon('back')+t(lessons[id][1]),step>0&&step<4?'back':'nav1','back'):'<strong>'+t(page===5?Reality.title:labels[page])+'</strong>'}<div class="controls">${page===4&&window.speechSynthesis?btn(icon('sound')+'<span>'+t('Listen|सुनो|Escuchar')+'</span>','listen','listen'):''}<label class="language">${icon('globe')}<select aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header>${page===5?Reality.workspace():page===4?lesson():trackPicker()+dashboard()}</main>`
 root.querySelectorAll('.choices button').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('active')))
 mountStudio()
+Reality.mount()
+if(page===2)root.querySelector('main').insertAdjacentHTML?.('beforeend',Reality.review())
+if(isClassroom)root.querySelector('aside').insertAdjacentHTML('beforeend',btn(t('End session|सत्र समाप्त करें|Finalizar sesión'),'endSession','endSession'))
 if(page===3){
   if(!basic)window.mountCloud?.()
   root.querySelector('.panel:not(.cloud)')?.insertAdjacentHTML?.('afterbegin',
@@ -27,7 +32,7 @@ root.onchange=e=>{
    stopVoice()
    window.speechSynthesis?.cancel()
    lang=+e.target.value
-   try{localStorage.mtLanguage=lang}catch{}
+   try{progressStore().mtLanguage=lang}catch{}
    render()
  }
 }
@@ -38,7 +43,21 @@ if(!b||!b.dataset.action)return
 const action=b.dataset.action, n=+action.slice(-1)
 window.speechSynthesis?.cancel()
 stopVoice()
+if(action.startsWith('lab')){
+ Reality.setup(Number(action.slice(3)),page)
+ page=5
+ render()
+ window.scrollTo(0,0)
+ return
+}
+if(page===5)Reality.clear()
 switch(action.replace(/\d$/,'')){
+case 'endSession':
+ if(confirm(t('Clear both tracks and notes for this tab?|दोनों स्तरों की प्रगति और नोट्स हटाएँ?|¿Borrar ambos niveles y las notas de esta pestaña?'))){
+   try{for(const key of ['mtCollegeHistory','mtHistory','mtTrack','mtLanguage'])sessionStorage.removeItem(key)}catch{}
+   location.reload()
+ }
+ return
 case 'track':switchTrack(n===1);break
 case 'forget':pages=[];checks.clear();fileMessage='';break
 case 'quiz':checks.set(Math.floor(n/3),n%3===0);render();return
@@ -46,6 +65,7 @@ case 'mic':recordVoice();return
 case 'explain':answerNova(document.getElementById('reply').value);return
 case 'listen':{const u=new SpeechSynthesisUtterance(document.querySelector('.panel').innerText);u.lang=['en-US','hi-IN','es-ES'][lang];speechSynthesis.speak(u);return}
 case 'clear':if(confirm(t('Clear this track’s progress on this device?|इस डिवाइस की इस स्तर की प्रगति मिटाएँ?|¿Borrar el progreso de este nivel en este dispositivo?'))){historyLog=[];save()}break
+case 'resume':page=4;break
 case 'nav':page=n;break
 case 'start':page=4;id=n;step=0;value=(basic?[50,4,8]:[50,30,40])[id];pick=confidence=teaching=transfer=-1;transferVariant=historyLog.filter(h=>h.id===id).length;break
 case 'pick':pick=n;break
@@ -53,11 +73,12 @@ case 'cert':confidence=n;break
 case 'teach':teaching=n;break
 case 'test':transfer=n;break
 case 'back':step--;break
-case 'next':step++;if(step===4){historyLog.push({id,pick,confidence,transfer,pass:transfer===transferItem()[2]});save()}break
+case 'next':step++;if(step===4){historyLog.push({id,pick,confidence,transfer,variant:transferVariant%2,pass:transfer===transferItem()[2]});save()}break
 }
 render()
 if(/^(pick|cert|teach|test)/.test(action))root.querySelector('[data-action="'+action+'"]').focus({preventScroll:true})
 else window.scrollTo(0,0)
 }
-function save(){try{localStorage[historyKey()]=JSON.stringify(historyLog)}catch{}}
+function save(){try{progressStore()[historyKey()]=JSON.stringify(historyLog)}catch{}}
+Reality.fromLink()
 render()

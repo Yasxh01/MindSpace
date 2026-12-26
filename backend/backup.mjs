@@ -1,9 +1,9 @@
 export function snapshot(rows) {
   if (!Array.isArray(rows) || !rows.length || rows.length > 500) throw Error('Invalid history')
-  return rows.map(({id,pick,confidence,transfer})=>{
+  return rows.map(({id,pick,confidence,transfer,variant})=>{
     if (![0,1,2].includes(id) || ![0,1,2].includes(confidence) ||
         ![0,1].includes(pick) || ![0,1].includes(transfer)) throw Error('Invalid attempt')
-    return {id,pick,confidence,transfer,pass:transfer===[0,1,0][id]}
+    return {id,pick,confidence,transfer,...(variant===1?{variant}:{}),pass:transfer===[0,1,0][id]}
   })
 }
 

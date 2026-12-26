@@ -13,7 +13,7 @@ const context = vm.createContext({
   setTimeout,
   clearTimeout
 })
-for (const name of ['art', 'foundations', 'app', 'studio', 'conversation', 'flow']) {
+for (const name of ['art', 'foundations', 'app', 'studio', 'conversation', 'models', 'experiments', 'plots', 'labs', 'flow']) {
   vm.runInContext(fs.readFileSync('frontend/' + name + '.js', 'utf8'), context)
 }
 
