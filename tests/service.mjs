@@ -52,9 +52,27 @@ try{
  const q=(await student('state')).classes[0].tasks[0]
  assert.ok(!('correct' in q))
  await student('answer',{task:q.id,cid,confidence:1,choice:1})
+ await student('gemini',{mode:'lesson'},503)
  await student('practice',{topic:'Division',pass:true,confidence:1,lesson:{id:0,pick:1,transfer:0,basic:false,variant:1}})
  await close()
+ options.geminiKey=randomUUID()
+ let payload
+ options.provider=async(url,init)=>{
+   assert.equal(init.headers['x-goog-api-key'],options.geminiKey)
+   assert.ok(!url.includes(options.geminiKey))
+   payload=JSON.parse(init.body).contents[0].parts[0].text
+   return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:'BOTH'}]}}]})
+ }
  await open()
+ await client()('gemini',{mode:'feedback'},401)
+ await student('gemini',{mode:'insights',cid},403)
+ await b('gemini',{mode:'insights',cid},403)
+ await a('gemini',{mode:'insights',cid})
+ assert.deepEqual(JSON.parse(payload),[{topic:'Math',responses:1,correctCount:1}])
+ assert.equal((await student('gemini',{mode:'feedback',lesson:0,text:'secant slope in the limit'})).text,'BOTH')
+ assert.equal((await student('gemini',{mode:'lesson',topic:'Momentum',reply:'8 kg m/s',prior:'Tutor: What is 4*2?'})).text,'BOTH')
+ assert.equal((await student('gemini',{mode:'custom',topic:'Osmosis'})).text,'BOTH')
+ assert.ok(!JSON.stringify(await student('state')).includes(options.geminiKey))
  const state=await student('state')
  assert.equal(state.practice[0].lesson.variant,1)
  assert.equal(state.classes[0].tasks[0].mine.grade,100)

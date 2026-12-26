@@ -102,12 +102,45 @@ try{
  await page.locator('input[type=range]').fill('4')
  await page.getByText('1/4',{exact:true}).waitFor()
  await click('next')
+ await page.check('#geminiAI input')
+ await page.fill('#geminiKey','test-gemini-key')
+ await page.click('#saveGemini')
  await page.fill('#reply','More equal slices are smaller')
  await click('explain')
+ await page.getByText('Gemini AI',{exact:true}).waitFor()
+ await page.click('#clearGemini')
+ await page.uncheck('#geminiAI input')
  for(const action of ['next','test0','next','nav3'])await click(action)
  assert.equal(await page.locator('article').count(),1)
  await click('track0')
  assert.equal(await page.locator('article').count(),1)
+ await click('nav0')
+ await page.unroute('https://generativelanguage.googleapis.com/**')
+ await page.route('https://generativelanguage.googleapis.com/**',route=>route.fulfill({
+   status:200,
+   contentType:'application/json',
+   body:JSON.stringify({candidates:[{content:{parts:[{text:JSON.stringify({
+     subject:'Biology',title:'Osmosis',tagline:'How water crosses membranes.',
+     predictPrompt:'Which way does water move across a semipermeable membrane?',
+     predictOptions:['From higher to lower solute concentration','From lower to higher solute concentration'],
+     correctPick:1,conceptName:'Solvent gradient',
+     explanation:'Water moves from lower solute concentration toward higher solute concentration.',
+     sliderLabel:'Solute concentration',paramLabel:'Solute',
+     wrongOutcome:'Water stays put',rightOutcome:'Water moves toward higher solute',
+     teachChoices:['Water flows toward higher solute','Solute pulls nothing'],
+     conflictReply:'Think about free water concentration.',successReply:'Exactly right!',
+     ideas:'lower solute; higher solute',
+     transferPrompt:'A cell is placed in salty water. Which way does water move?',
+     transferOptions:['Out of the cell','Into the cell'],correctTransfer:0
+   })}]}}]})
+ }))
+ await page.fill('#customTopic','Osmosis')
+ await page.fill('#topicGeminiKey','test-gemini-key')
+ await page.click('#customTopicForm button')
+ await page.getByText('Which way does water move across a semipermeable membrane?').waitFor()
+ for(const action of ['pick1','cert2','next','next','teach1','next','test0','next'])await click(action)
+ await page.getByText('You did it!').waitFor()
+ await click('nav0')
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.mtHistory)[0].id),2)
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.mtCollegeHistory)[0].id),0)
  assert.deepEqual(errors,[])

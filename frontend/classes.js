@@ -10,6 +10,28 @@ const Classes=(()=>{
  let state={user:null},current=0,join=false,role='student',timer,rev=0,status='',presenting=0,pending=false
  const enabled=!!document.querySelector?.('meta[name="mindtrace-server"]')
  const who=()=>state.user
+ const aiReady=()=>!!state.gemini&&!!who()
+ const ask=async fields=>(await api('gemini',{lang,...fields})).text
+ function aiButton(mode,label,notice){
+   if(!aiReady())return ''
+   return '<div class="ai-help"><button type="button" class="pill" data-ai="'+mode+'">Gemini · '+t(label)+'</button><small>'+t(notice)+'</small><div aria-live="polite"></div></div>'
+ }
+ function bindAI(host,fields,onSuccess){
+   const button=host.querySelector('[data-ai]')
+   if(!button)return
+   const out=button.parentElement.querySelector('[aria-live]')
+   button.onclick=async e=>{
+     e.stopPropagation()
+     button.disabled=true
+     out.textContent=t('Thinking…|सोच रहा हूँ…|Pensando…')
+     try{
+       const request=fields()
+       out.textContent=await ask({mode:button.dataset.ai,...request})
+       onSuccess?.(request,out.textContent)
+     }catch(err){out.textContent=err.message}
+     finally{button.disabled=false}
+   }
+ }
  const account=()=>state.user?.id||'guest'
  const teacher=()=>who()?.role==='teacher'
  const active=()=>state.classes?.find(c=>c.id===current)||state.classes?.[0]
@@ -19,7 +41,7 @@ const Classes=(()=>{
  const form=(op,body)=>'<form data-op="'+op+'">'+body+'</form>'
  const date=v=>new Date(v).toLocaleString(['en','hi','es'][lang])
  const idInput=(name,id)=>'<input type="hidden" name="'+name+'" value="'+id+'">'
- const title='My classes|मेरी कक्षाएँ|Mis clases'
+ const title='Classes|कक्षाएँ|Clases'
  function summary(){
    if(!who())return ''
    const tasks=state.classes.flatMap(c=>c.tasks)
@@ -40,7 +62,7 @@ const Classes=(()=>{
  }
  function login(){
    if(!enabled)return '<section class="panel"><h2>'+t(title)+'</h2><p>'+t('Classes need a shared server. Start the connected edition with npm start, then open its address. Guest practice works here.|कक्षा के लिए npm start चलाकर सर्वर खोलें। यहाँ अभ्यास उपलब्ध है।|Las clases requieren un servidor. Usa npm start y abre su dirección. Aquí puedes practicar.')+'</p>'+btn(t('Practice|अभ्यास|Practicar'),'nav6')+'</section>'
-   return '<div class="schoolGrid"><section class="sheet"><small>MindTrace</small><h2>'+t(join?'Create account|खाता बनाएँ|Crear cuenta':'Sign in|साइन इन|Iniciar sesión')+'</h2>'+
+   return '<div class="schoolGrid auth-center"><section class="sheet"><small>MindTrace</small><h2>'+t(join?'Create account|खाता बनाएँ|Crear cuenta':'Sign in|साइन इन|Iniciar sesión')+'</h2>'+
     (join?'<div class="toolbar">'+action('role',(role==='student'?'✓ ':'')+t('Student|विद्यार्थी|Estudiante'),'student')+action('role',(role==='teacher'?'✓ ':'')+t('Teacher|शिक्षक|Docente'),'teacher')+'</div>':'')+
     form(join?'signup':'login',field('name',t('Username|उपयोगकर्ता नाम|Usuario'),'required autocomplete="username" minlength="3" maxlength="40"')+
     field('password',t('Password · 12+ characters|पासवर्ड · 12+ अक्षर|Contraseña · 12+ caracteres'),'type="password" required minlength="12" maxlength="128" autocomplete="'+(join?'new-password':'current-password')+'"')+
@@ -48,7 +70,7 @@ const Classes=(()=>{
     (!join&&state.features?.providers.length?'<div class="provider-options"><span>'+t('or|या|o')+'</span>'+state.features.providers.map(name=>'<a href="/auth/'+name+'">'+(t('Continue with Google|Google से जारी रखें|Continuar con Google'))+'</a>').join('')+'</div>':'')+
     (state.features?.mail&&!join?recovery(false):'')+
     action('auth',t(join?'Sign in instead|साइन इन|Iniciar sesión':'Create account|खाता बनाएँ|Crear cuenta'))+'</section>'+
-    '<section class="sheet tinted"><h2>'+t('Learn together|साथ सीखें|Aprender juntos')+'</h2><p>'+t('Use a class alias. Keep personal details out of responses. Teachers can see class submissions. Practice results stay private to your account.|उपनाम चुनें। निजी जानकारी न लिखें। शिक्षक कक्षा के उत्तर देख सकते हैं।|Usa un alias y evita datos personales. El profesor puede ver tus entregas. La práctica es privada.')+'</p>'+btn(t('Continue as guest|अतिथि के रूप में जारी रखें|Continuar como visitante'),'nav0')+'</section></div>'
+    '<section class="sheet tinted"><h2>'+t('Learn together|साथ सीखें|Aprender juntos')+'</h2><p>'+t('Sign in as a student or teacher to join live classes, sync your progress, and use server Gemini AI across all lessons and PDFs.|लाइव कक्षाओं, प्रगति सिंक और सभी पाठों व PDF में Gemini AI के लिए साइन इन करें।|Inicia sesión como estudiante o docente para unirte a clases en vivo, sincronizar tu progreso y usar Gemini AI en lecciones y PDF.')+'</p>'+btn(t('Continue as guest|अतिथि के रूप में जारी रखें|Continuar como visitante'),'guest')+'</section></div>'
  }
  function choicebar(q,totals){
    const n=totals.reduce((a,b)=>a+b,0)
@@ -141,10 +163,11 @@ const Classes=(()=>{
        choicebar({...poll,correct:revealed?poll.correct:null},poll.options.map((_,i)=>poll.answers.filter(a=>a.choice===i).length))+'</section>'
    }
    return '<section class="sheet"><div class="toolbar"><strong>'+esc(who().name)+' · '+who().role+'</strong>'+action('logout',t('Sign out|साइन आउट|Salir'))+action('refresh',t('Refresh|ताज़ा करें|Actualizar'))+'</div>'+
+   '<small>'+t(aiReady()?'Gemini configured · available for College & Foundations|Gemini तैयार · कॉलेज और बुनियादी दोनों के लिए उपलब्ध|Gemini configurado · disponible para todos los niveles':'Gemini off · local feedback|Gemini बंद · स्थानीय प्रतिक्रिया|Gemini desactivado · comentarios locales')+'</small>'+
    '<div class="toolbar">'+state.classes.map(item=>action('select',(item===c?'✓ ':'')+esc(item.title),item.id)).join('')+'</div>'+
    form(teacher()?'create':'join',teacher()?field('title',t('New class name|नई कक्षा का नाम|Nombre de la clase'))+submit(t('Create class|कक्षा बनाएँ|Crear clase')):field('code',t('Class code|कक्षा कोड|Código de clase'))+submit(t('Join|जुड़ें|Unirse')))+'</section>'+
    (c?'<h2>'+esc(c.title)+(teacher()?' · '+c.code:'')+'</h2>'+
-     (teacher()?composer()+analytics(c)+manage(c):'')+
+     (teacher()?composer()+analytics(c)+aiButton('insights','Suggest a reteaching plan|दोबारा पढ़ाने की योजना|Plan de repaso','Sends topics and aggregate response counts to Google.|Google को विषय और कुल उत्तर भेजता है।|Envía temas y recuentos a Google.')+manage(c):'')+
      (c.tasks.length?c.tasks.map(q=>task(q,c)).join(''):'<p>No activities yet.</p>'):'')+
    (state.features?.mail?recovery(true):'')+
    '<details class="sheet"><summary>' + t('Account|खाता|Cuenta') + '</summary><p>Clear practice history separately from class submissions. Deleting your account removes your submissions. Teacher deletion also removes all classes you own.</p>'+action('clearPractice',t('Clear saved practice|अभ्यास साफ़ करें|Borrar práctica'))+action('erase',t('Delete my account|मेरा खाता हटाएँ|Eliminar mi cuenta'))+'</details>'
@@ -209,6 +232,7 @@ const Classes=(()=>{
    if(!host)return
    const open=Array.from(host.querySelectorAll('details')).map(d=>d.open)
    host.innerHTML='<div role="status">'+esc(status)+'</div>'+markup()
+   bindAI(host,()=>({cid:active().id}))
    host.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i])
    host.oninput=host.onchange=e=>{e.stopPropagation();if(e.target.form)e.target.form.dataset.dirty='true'}
    host.onsubmit=e=>{
@@ -224,9 +248,10 @@ const Classes=(()=>{
      execute(op,f)
    }
    host.onclick=e=>{
+     if(e.target.closest('[data-action]'))return
      e.stopPropagation()
      const button=e.target.closest('[data-do]')
-     if(!button){if(e.target.closest('[data-action=nav0]')){page=0;render()}return}
+     if(!button)return
      const op=button.dataset.do,v=button.dataset.value,c=active()
      if(op==='present'||op==='exit'){presenting=op==='exit'?0:+v;paint();window.scrollTo(0,0);return}
      if(op==='auth'){join=!join;status='';paint();return}
@@ -250,9 +275,9 @@ const Classes=(()=>{
    socket?.close()
    socket=null
    clearInterval(timer)
-   if(page!==7){presenting=0;return}
+   if(!one()){presenting=0;return}
    paint()
-   if(!enabled)return
+   if(!enabled||page!==7)return
    execute('state',{},true)
    connect()
    let ticks=0
@@ -273,7 +298,7 @@ const Classes=(()=>{
      if(page===7)paint()
    }catch{}
  }
- return {features:()=>state.features||{},api,title,account,who,enabled,mount,init,summary,logout:()=>execute('logout'),serverPractice:()=>state.practice||[],save:async entry=>{
+ return {features:()=>state.features||{},api,title,account,who,enabled,mount,init,summary,aiReady,ask,aiButton,bindAI,logout:()=>execute('logout'),serverPractice:()=>state.practice||[],save:async entry=>{
    if(!who())return
    await api('practice',entry)
    state.practice.push(entry)

@@ -1,7 +1,7 @@
 const root=document.getElementById('app')
 const isClassroom=!!document.querySelector?.('meta[name="mindtrace-mode"]')
 function progressStore(){return isClassroom?sessionStorage:localStorage}
-let lang=0, historyLog=[],page=0,id=0,step=0,pick=-1,confidence=-1,teaching=-1,transfer=-1,value=0,transferVariant=0
+let lang=0, historyLog=[],page=0,id=0,step=0,pick=-1,confidence=-1,teaching=-1,transfer=-1,value=0,transferVariant=0,customLesson=null,customEntry=null
 let basic=false
 try{lang=Number(progressStore().mtLanguage)||0;basic=progressStore().mtTrack==='foundations'}catch{}
 const historyKey=()=>basic?'mtHistory':'mtCollegeHistory'
@@ -58,7 +58,9 @@ const collegeTransfers=[
  ['Of 80 applicants, 20 have portfolios and 5 of those have internships. What is P(internship given portfolio)?|80 आवेदकों में 20 के पास पोर्टफोलियो है और उनमें से 5 के पास इंटर्नशिप। पोर्टफोलियो वालों में इंटर्नशिप की प्रायिकता क्या है?|De 80 aspirantes, 20 tienen portafolio y 5 de ellos tienen prácticas. ¿Cuál es P(prácticas dado portafolio)?',
   ['25%','6.25%'],0]
 ]
+function activeLesson(){return customLesson||lessons[id]}
 function transferItem(){
+ if(customLesson)return [customLesson[12],customLesson[13],customLesson[14]]
  if(transferVariant%2===1)return basic?foundations.transfers[id]:collegeTransfers[id]
  const l=lessons[id]
  return [l[12],l[13],l[14]]
@@ -85,7 +87,7 @@ const next=()=>btn(t('Next|आगे|Siguiente')+icon('arrow'),'next')
 const steps=['Predict|अनुमान|Predice','Explore|खोजो|Explora','Teach Nova|नोवा को सिखाओ|Enseña a Nova','Try it|आजमाओ|Practica','Review|समीक्षा|Repasa']
 const completed='Completed|पूरा हुआ|Completado'
 function experiment(l){
- const [min,max]=basic?[[0,100],[0,5],[2,8]][id]:[[1,200],[1,1024],[12,100]][id]
+ const [min,max]=customLesson?[1,100]:basic?[[0,100],[0,5],[2,8]][id]:[[1,200],[1,1024],[12,100]][id]
  return '<h2>'+t(l[6])+'</h2><p>'+t(l[7])+'</p><div id="lab" aria-live="polite">'+lab()+'</div><label>'+t(l[8])+'<input type="range" min="'+min+'" max="'+max+'" value="'+value+'"></label>'
 }
 function collegeVisual(isRight){
@@ -105,6 +107,12 @@ function collegeVisual(isRight){
  return svg('210 120',`<rect x="20" y="24" width="170" height="28" rx="6" fill="#e6e3f5"/><rect x="20" y="62" width="${bW.toFixed(1)}" height="28" rx="6" fill="#9783ef"/><rect x="20" y="${isRight?62:24}" width="${oW.toFixed(1)}" height="28" rx="6" fill="#ef843d"/>`)
 }
 function lab(){
+ if(customLesson){
+  const m=customLesson.meta,isRight=pick===customLesson[5]
+  const wA=Math.max(18,Math.min(170,Math.round(170*(100-value)/100))),wB=Math.max(18,Math.min(170,Math.round(170*value/100)))
+  const vis=r=>svg('210 100',`<rect x="20" y="20" width="170" height="22" rx="6" fill="#ebe9f5"/><rect x="20" y="20" width="${r?wB:wA}" height="22" rx="6" fill="${r?'#5236c9':'#ef843d'}"/><rect x="20" y="56" width="170" height="22" rx="6" fill="#e6f7f0"/><rect x="20" y="56" width="${wB}" height="22" rx="6" fill="#18865c"/>`)
+  return '<div><b>'+t('Your rule|आपका नियम|Tu regla')+'</b><div class="visual">'+vis(isRight)+'</div><p>'+escapeText(m.paramLabel)+' = '+value+'%</p><strong>'+escapeText(isRight?m.rightOutcome:m.wrongOutcome)+'</strong></div><div><b>'+t('Reference rule|संदर्भ नियम|Regla de referencia')+'</b><div class="visual">'+vis(true)+'</div><p>'+escapeText(m.paramLabel)+' = '+value+'%</p><strong>'+escapeText(m.rightOutcome)+'</strong></div>'
+ }
  if(basic)return (id===2?'<b class="slice">1/'+value+'</b>':'')+foundations.lab()
  const h=value/100
  const probes=Math.floor(Math.log2(value))+1
@@ -120,18 +128,83 @@ function lab(){
  const first=isRight?right:wrong
  return '<div><b>'+t('Your rule|आपका नियम|Tu regla')+'</b><div class="visual">'+collegeVisual(isRight)+'</div><p>'+parameter+'</p><strong>'+first+'</strong></div><div><b>'+t('Reference rule|संदर्भ नियम|Regla de referencia')+'</b><div class="visual">'+collegeVisual(true)+'</div><p>'+working+'</p><strong>'+right+'</strong></div>'
 }
+function topicStudio(){
+ if(isClassroom&&!Classes.enabled)return ''
+ const serverReady=typeof Classes!=='undefined'&&Classes.aiReady()
+ let hasKey=false
+ try{hasKey=Boolean(sessionStorage.mtGeminiKey)}catch{}
+ return `<section class="topic-studio"><h3>${t('Learn any topic with Gemini|Gemini के साथ कोई भी विषय सीखें|Aprende cualquier tema con Gemini')}</h3>
+ <p>${t('Not limited to 3 topics — enter any concept to generate a full Predict → Explore → Teach Nova → Try it lesson.|सिर्फ 3 विषयों तक सीमित नहीं — कोई भी विषय लिखकर पूरा 5-चरण पाठ बनाएँ।|Sin límite de 3 temas: escribe cualquier concepto para crear una lección completa.')}</p>
+ <form id="customTopicForm" class="topic-row"><input id="customTopic" required maxlength="100" placeholder="${t('e.g. Photosynthesis, QuickSort, Supply & Demand|जैसे: प्रकाश संश्लेषण, QuickSort, मुद्रास्फीति|ej. Fotosíntesis, QuickSort, Inflación')}">${serverReady||hasKey?'':`<input id="topicGeminiKey" type="password" placeholder="${t('Gemini API key (session only)|Gemini API कुंजी (केवल सत्र)|Clave API de Gemini')}">`}<button class="primary" type="submit">${t('Build lesson|पाठ बनाएँ|Crear lección')}</button></form>
+ <div id="topicStatus" class="topic-status" role="status"></div></section>`
+}
+async function generateCustomTopic(topic,inlineKey){
+ const clean=s=>String(s??'').replace(/\|/g,' ').trim()
+ let key=inlineKey?.trim()||''
+ try{if(key)sessionStorage.mtGeminiKey=key;else key=sessionStorage.mtGeminiKey||''}catch{}
+ let raw
+ if(typeof Classes!=='undefined'&&Classes.aiReady()){
+  raw=await Classes.ask({mode:'custom',topic,basic})
+ }else{
+  if(!key)throw Error(t('Sign in or enter a Gemini API key first.|पहले साइन इन करें या Gemini API कुंजी दर्ज करें।|Inicia sesión o ingresa una clave API de Gemini.'))
+  const targetLang=['English','Hindi','Spanish'][lang]
+  const prompt=[
+   'Create a MindTrace conceptual misconception lesson as JSON for topic: '+JSON.stringify(topic),
+   'Track: '+(basic?'Foundations (clear everyday intuition)':'College (rigorous conceptual reasoning)'),
+   'Language for all strings: '+targetLang+'. Never use the "|" character.',
+   'Return JSON with keys: subject, title, tagline, predictPrompt, predictOptions (array of 2 short choices), correctPick (0 or 1), conceptName, explanation (1-2 sentences), sliderLabel, paramLabel, wrongOutcome, rightOutcome, teachChoices (array of 2 short rules where index equal to correctPick is right), conflictReply (1 sentence), successReply (1 sentence), ideas (2 short phrases separated by semicolon), transferPrompt, transferOptions (array of 2 short choices), correctTransfer (0 or 1).'
+  ].join('\n')
+  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+   method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+   body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.3,maxOutputTokens:1200}})
+  })
+  if(!res.ok)throw Error('Gemini HTTP '+res.status)
+  const data=await res.json()
+  raw=data?.candidates?.[0]?.content?.parts?.[0]?.text
+ }
+ const d=JSON.parse(raw)
+ if(!d||!Array.isArray(d.predictOptions)||d.predictOptions.length<2||!Array.isArray(d.teachChoices)||d.teachChoices.length<2||!Array.isArray(d.transferOptions)||d.transferOptions.length<2)throw Error('Invalid lesson format')
+ const correctPick=Number(d.correctPick)===1?1:0
+ const correctTransfer=Number(d.correctTransfer)===1?1:0
+ customLesson=[
+  clean(d.subject)||'Custom',clean(d.title)||clean(topic),clean(d.tagline)||clean(d.conceptName),
+  clean(d.predictPrompt),[clean(d.predictOptions[0]),clean(d.predictOptions[1])],correctPick,
+  clean(d.conceptName)||clean(d.title),clean(d.explanation),clean(d.sliderLabel)||clean(d.paramLabel)||'Adjust parameter',
+  [clean(d.teachChoices[0]),clean(d.teachChoices[1])],clean(d.conflictReply),clean(d.successReply),
+  clean(d.transferPrompt),[clean(d.transferOptions[0]),clean(d.transferOptions[1])],correctTransfer
+ ]
+ customLesson.meta={paramLabel:clean(d.paramLabel)||'Level',wrongOutcome:clean(d.wrongOutcome)||clean(d.predictOptions[1-correctPick]),rightOutcome:clean(d.rightOutcome)||clean(d.predictOptions[correctPick]),ideas:clean(d.ideas)||clean(d.explanation)}
+ customEntry=null;page=4;step=0;value=50;pick=confidence=teaching=transfer=-1
+ render();window.scrollTo(0,0)
+}
+function mountTopicStudio(){
+ const form=document.getElementById('customTopicForm')
+ if(!form)return
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  const topic=document.getElementById('customTopic').value.trim()
+  if(!topic)return
+  const key=document.getElementById('topicGeminiKey')?.value||''
+  const st=document.getElementById('topicStatus'),btnEl=form.querySelector('button')
+  btnEl.disabled=true
+  st.textContent=t('Building your interactive lesson with Gemini…|Gemini से आपका इंटरैक्टिव पाठ बन रहा है…|Creando tu lección interactiva con Gemini…')
+  try{await generateCustomTopic(topic,key)}
+  catch(err){st.textContent=err.message}
+  finally{btnEl.disabled=false}
+ }
+}
 function cards(){return '<div class="cards">'+lessons.map((l,i)=>`<button class="card theme${i}" data-action="start${i}">${basic?foundations.scene(i):scene(i)}<span class="copy"><small>${t(l[0])}</small><strong>${t(l[1])}</strong><span>${t(l[2])}</span><b>${done(i)?icon('check')+t(completed):t('Start lesson|पाठ शुरू करो|Empezar')+icon('arrow')}</b></span></button>`).join('')+'</div>'}
 function dashboard(){
 const focus=lessons.findIndex((_,i)=>!done(i))
 if(page===0)return `<section class="hero"><div><small>✦ &nbsp;${t(basic?'Hi, I’m Nova!|नमस्ते, मैं नोवा हूँ!|¡Hola, soy Nova!':'College edition|कॉलेज संस्करण|Universidad')}</small><h1>${t(basic?'Let’s learn together!|चलो साथ सीखें!|¡Aprendamos juntos!':'Test your reasoning|अपना तर्क परखें|Pon a prueba tu razonamiento')}</h1><p>${t(basic?'Make a guess, try an experiment, then teach me what you discovered.|अनुमान लगाओ, प्रयोग करो और जो सीखा वह मुझे सिखाओ।|Haz una predicción, experimenta y enséñame lo que descubriste.':'Predict a result, explore the mathematics and defend your reasoning with Nova.|पूर्वानुमान लगाएँ, गणित समझें और नोवा के साथ अपना तर्क जाँचें।|Predice, explora las matemáticas y explica tu razonamiento con Nova.')}</p>${btn(t(focus<0?'Practice again|फिर अभ्यास करो|Practica de nuevo':'Start learning|सीखना शुरू करो|Empezar a aprender')+icon('arrow'),'start'+Math.max(focus,0))}${btn(icon('book')+t('Study a PDF|PDF पढ़ें|Estudiar un PDF'),'nav1','hero-pdf')}</div>${basic?foundations.nova:nova}</section>
-<h2>${t('Study modules|अध्ययन मॉड्यूल|Módulos')}</h2>${cards()}`
-if(page===1)return library()+cards()
+${topicStudio()}<h2>${t('Core study modules|मुख्य अध्ययन मॉड्यूल|Módulos principales')}</h2>${cards()}`
+if(page===1)return topicStudio()+library()+cards()
 if(page===2)return twin()
 return `<section class="panel"><h2>${lessons.filter((_,i)=>done(i)).length} / 3 · ${t(completed)}</h2>${historyLog.length?historyLog.slice().reverse().map(h=>'<article><strong>'+t(lessons[h.id][1])+'</strong>'+report(h)+'</article>').join('')+btn(t('Clear progress|प्रगति मिटाओ|Borrar progreso'),'clear','option'):'<p>'+t('Finish a lesson to see your progress here.|अपनी प्रगति देखने के लिए एक पाठ पूरा करो।|Termina una lección para ver tu progreso.')+'</p>'+btn(t(labels[1]),'nav1')}</section>`
 }
 function report(h){
-const l=lessons[h.id]
-const choices=h.variant===1?(basic?foundations.transfers:collegeTransfers)[h.id][1]:l[13]
+const l=customLesson&&h===customEntry?customLesson:lessons[h.id]
+const choices=h.variant===1&&!customLesson?(basic?foundations.transfers:collegeTransfers)[h.id][1]:l[13]
 return '<p>'+t('First guess|पहला अनुमान|Predicción')+' · '+t(l[4][h.pick])+' ('+t(cert[h.confidence])+')</p><p>'+t('New question|नया सवाल|Nueva pregunta')+' · '+t(choices[h.transfer])+' — '+t(h.pass?completed:'Try again|फिर कोशिश करो|Inténtalo otra vez')+'</p>'
 }
 const cert=['Just guessing|बस अनुमान|Adivino','Pretty sure|लगभग यकीन|Creo que sí','Very sure|पूरा यकीन|Muy seguro']

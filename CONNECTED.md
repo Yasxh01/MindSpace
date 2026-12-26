@@ -8,6 +8,21 @@ Install Node.js 24. From this source checkout run `npm ci` followed by `npm star
 
 Open [MindTrace](http://127.0.0.1:4173) and keep the terminal open. Stop with Ctrl+C. No cloud account or AI key is required. Guest study works without registration. Guest progress and personal cards can disappear when the tab closes.
 
+## Optional Gemini AI integration
+
+Configure Gemini in deployments that comply with [Google's API terms](https://ai.google.dev/gemini-api/terms). Gemini works across both College and Foundations tracks (and guest sessions can also supply a session-only API key in Teach Nova). Use a fresh restricted key and review provider data handling and billing before sending content.
+
+Place a plain text file named `.env` beside `Start-MindTrace.cmd` in the launch folder. In a source checkout this is the same folder as `package.json`. Keep the key private. Environment variables already set in the shell take precedence.
+
+```dotenv
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+Paste the key after the first equals sign. Restart the server and sign in. Classes shows configuration status. Test a generated lesson from the revision planner to verify the key and model work. Remove the key and restart to disable. The ZIP excludes your local settings.
+
+Gemini receives an explanation when feedback is selected, topic and practice level for lessons, or a question with recent conversation and matching passages for PDF answers. Teacher suggestions use topic names and aggregate counts. Avoid personal or confidential content. Review AI responses and citations before relying on them. No AI result changes assignment grades. The offline build remains local.
+
 ## Try a lesson
 
 1. Open Classes and register a teacher alias with the private invite printed in the terminal. Keep the terminal off the projector. A restart changes the default invite but existing accounts can still sign in.

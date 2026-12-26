@@ -17,7 +17,7 @@ const Library=(()=>{
  function mount(){
    const el=document.getElementById('bookTools')
    if(!el)return
-   let index=0
+   let index=0,prior='',previousHits=[]
    const parts=[]
    pages.forEach((text,i)=>{
      const heading=text.match(/(?:chapter|unit|capítulo|अध्याय)\s+[\dIVX]+[^.]{0,50}/i)?.[0]
@@ -36,6 +36,18 @@ const Library=(()=>{
          const excerpt=passage.slice(Math.max(0,i-90),i)+' ____ '+passage.slice(i+word.length,i+word.length+110)
          return '<details><summary>'+escapeText(excerpt)+'</summary><b>'+escapeText(word)+'</b></details>'
        }).join('')+'</details>'
+     const form=el.querySelector('form')
+     form.insertAdjacentHTML('afterend',Classes.aiButton('document','Ask about these notes|नोट्स के बारे में पूछें|Preguntar sobre los apuntes','Sends your question, recent conversation and matching excerpts to Google. Avoid private material.|Google को सवाल, हाल की बातचीत और अंश भेजता है। निजी जानकारी न दें।|Envía tu pregunta, conversación reciente y fragmentos a Google. Evita información privada.'))
+     Classes.bindAI(el,()=>{
+       const text=form.querySelector('input').value.trim()
+       if(!text)throw Error('Enter a question first.')
+       const hits=search(text)
+       const selected=hits.length?hits:previousHits
+       if(!selected.length)throw Error('No matching passages. Include a term from the PDF.')
+       previousHits=selected
+       const excerpts=selected.map(h=>'[p. '+(h.i+1)+'] '+h.s).join('\n')
+       return {text,excerpts,prior}
+     },({text},answer)=>{prior=(prior+'\nQuestion: '+text+'\nAnswer: '+answer).slice(-1200)})
    }
    el.onclick=e=>e.stopPropagation()
    el.onchange=e=>{e.stopPropagation();if(e.target.tagName==='SELECT'){index=+e.target.value;paint()}}

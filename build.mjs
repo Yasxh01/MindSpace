@@ -23,6 +23,6 @@ html=html.replace('../dist/reader.js','reader.js')
 if(classroom)html=html.replace('<head>',`<head>
 <meta name="mindtrace-mode" content="classroom">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">`)
-if(campus)html=html.replace('<head>','<head><meta name="mindtrace-server" content="enabled">').replace("script-src 'self' blob:","script-src 'self' blob: 'wasm-unsafe-eval'")
+if(campus)html=html.replace('<head>','<head><meta name="mindtrace-server" content="enabled">').replace("connect-src 'self'","connect-src 'self' https://generativelanguage.googleapis.com").replace("script-src 'self' blob:","script-src 'self' blob: 'wasm-unsafe-eval'")
 await writeFile(out+'/index.html',html)
 console.log(campus?'Connected build ready':classroom?'Offline classroom build ready':'Guest build ready')

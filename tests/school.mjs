@@ -3,7 +3,7 @@ import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 const key=randomUUID()
-const server=school({teacherKey:key,file:':memory:'})
+const server=school({teacherKey:key,file:':memory:',geminiKey:'mock-secret',provider:async()=>Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:'Mock explanation <b>plain</b>'}]}}]})})
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
 const url='http://127.0.0.1:'+server.address().port
 let browser
@@ -14,7 +14,7 @@ async function open(){
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
  p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,150))})
  await p.goto(url)
- await p.locator('[data-action=nav7]').click()
+ if(await p.locator('[data-action=nav7]').count())await p.locator('[data-action=nav7]').click()
  return p
 }
 const request=(p,fields)=>p.evaluate(async data=>{
@@ -85,11 +85,19 @@ try{
  assert.match(await teacher.innerText('.task'),/Correct before 0 → after 1/)
  await teacher.getByText('Class heatmap & interventions').click()
  const downloading=teacher.waitForEvent('download')
+ await teacher.click('[data-ai=insights]')
+ await teacher.getByText('Mock explanation <b>plain</b>').waitFor()
  await teacher.click('[data-do=xml]')
  assert.equal((await downloading).suggestedFilename(),'questions.xml')
  await teacher.screenshot({path:'campus/teacher.png'})
  console.log('Roles, enrollment, live delivery, answer embargo, isolation, duplicate prevention, grading passed')
  await student.click('[data-action=nav6]')
+ await student.click('[data-ai=lesson]')
+ await student.getByText('Mock explanation <b>plain</b>').waitFor()
+ await student.fill('#aiTopicInput','Black holes')
+ await student.fill('[data-ai-reply] textarea','Is the answer 8?')
+ await student.click('[data-ai-reply] button')
+ await student.getByText('Is the answer 8?').waitFor()
  await student.click('[data-plan=start]')
  assert.equal(await student.innerText('#planner h2'),'Derivative')
  await student.fill('[name=response]','0')
@@ -134,6 +142,8 @@ try{
  await student.locator('#study [aria-live]').getByText(/binary/i).first().waitFor({timeout:25000})
  await student.fill('#bookTools form input','Binary')
  await student.click('#bookTools form button')
+ await student.click('[data-ai=document]')
+ await student.getByText('Mock explanation <b>plain</b>').waitFor()
  assert.match(await student.innerText('.results'),/binary/i)
  await student.setViewportSize({width:375,height:800})
  for(const i of [0,2,6,7,5]){

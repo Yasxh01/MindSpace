@@ -38,6 +38,7 @@
 .project{font-size:clamp(20px,2.5vw,38px)}
 .project progress{height:24px}
 .project .bars{margin-block:34px}
+.ai-help{display:grid;gap:.55rem;justify-items:start;margin:1rem 0;overflow-wrap:anywhere}.ai-help [aria-live]{white-space:pre-wrap;line-height:1.55}.ai-help small{font-size:.85rem}
 
 #study form,#shelf>div,#shelf>div>div{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}#study input{min-width:0;flex:1 1 15rem;font:inherit;border:1px solid #92aba6;border-radius:12px;padding:.8rem}#study .toolbar{margin:1rem 0}#study p,#shelf button{overflow-wrap:anywhere;white-space:normal;max-width:100%}#study h4{margin-bottom:.5rem}#shelf{margin:12px 0}
 
@@ -80,3 +81,22 @@
  .schoolGrid .sheet{margin:8px auto}
 }
 @media(max-width:360px){nav button{font-size:11px}.brand{font-size:18px;gap:4px}.language{padding:0 8px}.hero>svg{width:33%}}
+.auth-shell{min-height:100vh;padding:24px 4% 48px;background:radial-gradient(circle at top right,#ebe6ff 0,#f7f7fc 48%,#fff 100%)}
+.auth-top{max-width:980px;margin:0 auto 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.auth-shell .brand{margin:0}
+.auth-center{max-width:980px;margin:0 auto;align-items:start}
+.topic-studio{margin:18px 0 26px;padding:18px 20px;border:1px solid #d4cdef;border-radius:20px;background:linear-gradient(135deg,#faf8ff 0,#f2f8ff 100%)}
+.topic-studio h3{margin:0 0 6px;font-size:20px}
+.topic-studio p{margin:0 0 12px;color:#4f4d69;font-size:15px}
+.topic-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.topic-row input{flex:1 1 240px;min-width:0;border:1px solid #b6afd9;border-radius:14px;padding:12px 14px;font:inherit;background:#fff}
+.topic-status{margin-top:8px;font-size:14px;color:#5236c9;min-height:20px}
+.ai-tutor{width:100%;justify-items:stretch}
+.ai-tutor .topic-row input{font-size:15px;padding:10px 12px}
+.ai-chat-log{display:grid;gap:8px;margin:4px 0}
+.ai-msg{padding:10px 14px;border-radius:14px;background:#fff;border:1px solid #d4cdef}
+.ai-msg.user{background:#ede9ff;border-color:#c6baf5}
+.ai-msg p{margin:4px 0 0;white-space:pre-wrap;font-size:15px;line-height:1.5}
+.ai-reply-form{display:grid;gap:8px}
+.ai-reply-form textarea{width:100%;box-sizing:border-box;border:1px solid #b6afd9;border-radius:12px;padding:10px 12px;font:inherit;background:#fff;resize:vertical}
+.ai-reply-form button{justify-self:start}
