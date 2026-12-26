@@ -10,18 +10,32 @@ return '<div class="steps">'+steps.map((s,i)=>'<span class="'+(i===step?'current
 }
 function render(){
 Reality.stop()
-const navLabels=[...labels,Reality.title]
+const navLabels=[...labels,Reality.title,'Study plan|अध्ययन योजना|Plan de estudio',Classes.title]
 document.documentElement.lang=['en','hi','es'][lang]
 const count=lessons.filter((_,i)=>done(i)).length
-root.innerHTML=`<aside><div class="brand">${logo}MindTrace</div><nav>${navLabels.map((l,j)=>{const i=j===4?5:j;return btn(icon(['home','book','map','chart','star'][j])+'<span>'+t(l)+'</span>','nav'+i,page===i||page===4&&i===1?'selected':'')}).join('')}</nav><div class="goal">${icon('star')} <b>${t('Lesson goal|पाठ का लक्ष्य|Meta de lecciones')}</b><progress max="3" value="${count}"></progress>${count} / 3 ${t(completed)}</div></aside>
-<main><header>${page===4?btn(icon('back')+t(lessons[id][1]),step>0&&step<4?'back':'nav1','back'):'<strong>'+t(page===5?Reality.title:labels[page])+'</strong>'}<div class="controls">${page===4&&window.speechSynthesis?btn(icon('sound')+'<span>'+t('Listen|सुनो|Escuchar')+'</span>','listen','listen'):''}<label class="language">${icon('globe')}<select aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header>${page===5?Reality.workspace():page===4?lesson():trackPicker()+dashboard()}</main>`
+root.innerHTML=`<aside><div class="brand">${logo}MindTrace</div><nav>${navLabels.map((l,j)=>{const i=j>=4?j+1:j;return btn(icon(['home','book','map','chart','star','check','classroom'][j])+'<span>'+t(l)+'</span>','nav'+i,page===i||page===4&&i===1?'selected':'')}).join('')}</nav><div class="goal">${icon('star')} <b>${t('Lesson goal|पाठ का लक्ष्य|Meta de lecciones')}</b><progress max="3" value="${count}"></progress>${count} / 3 ${t(completed)}</div></aside>
+<main><header>${page===4?btn(icon('back')+t(lessons[id][1]),step>0&&step<4?'back':'nav1','back'):'<strong>'+t(navLabels[page>4?page-1:page])+'</strong>'}<div class="controls">${page===4&&window.speechSynthesis?btn(icon('sound')+'<span>'+t('Listen|सुनो|Escuchar')+'</span>','listen','listen'):''}<label class="language">${icon('globe')}<select aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header>${page===7?'<div id="classes"></div>':page===6?'<div id="planner"></div>':page===5?Reality.workspace():page===4?lesson():trackPicker()+dashboard()}</main>`
 root.querySelectorAll('.choices button').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('active')))
 mountStudio()
 Reality.mount()
+if(page===2)root.querySelector('main').insertAdjacentHTML?.('afterbegin','<div id="planner"></div>')
+if(typeof document.querySelector==='function'){
+ if(page===0&&Classes.who())root.querySelector('.hero').insertAdjacentHTML('beforebegin',Classes.summary())
+ if(Classes.who())root.querySelector('aside').insertAdjacentHTML('beforeend',btn(t('Sign out|साइन आउट|Salir'),'signout','endSession'))
+ else if(Classes.enabled)root.querySelector('aside').insertAdjacentHTML('beforeend',btn(t('End session|सत्र समाप्त करें|Finalizar sesión'),'endSession','endSession'))
+ if(page===6||page===2)Planner.bind()
+ if(page===1)Library.mount()
+ Classes.mount()
+}
 if(page===2)root.querySelector('main').insertAdjacentHTML?.('beforeend',Reality.review())
-if(isClassroom)root.querySelector('aside').insertAdjacentHTML('beforeend',btn(t('End session|सत्र समाप्त करें|Finalizar sesión'),'endSession','endSession'))
+if(isClassroom&&!Classes.enabled)root.querySelector('aside').insertAdjacentHTML('beforeend',btn(t('End session|सत्र समाप्त करें|Finalizar sesión'),'endSession','endSession'))
 if(page===3){
-  if(!basic)window.mountCloud?.()
+  if(Classes.who()){
+    root.querySelector('[data-action=clear]')?.remove()
+    root.querySelector('.panel').insertAdjacentHTML('afterbegin','<p>Account history · Manage saved practice under My classes → Account.</p>')
+    return
+  }
+  if(!basic&&!Classes.enabled)window.mountCloud?.()
   root.querySelector('.panel:not(.cloud)')?.insertAdjacentHTML?.('afterbegin',
     '<p class="device">'+t('Progress on this device · Clear it before sharing this device.|इस डिवाइस की प्रगति · डिवाइस साझा करने से पहले इसे मिटाएँ।|Progreso en este dispositivo · Bórralo antes de compartir el dispositivo.')+'</p>')
 }
@@ -52,9 +66,10 @@ if(action.startsWith('lab')){
 }
 if(page===5)Reality.clear()
 switch(action.replace(/\d$/,'')){
+case 'signout':Classes.logout();return
 case 'endSession':
  if(confirm(t('Clear both tracks and notes for this tab?|दोनों स्तरों की प्रगति और नोट्स हटाएँ?|¿Borrar ambos niveles y las notas de esta pestaña?'))){
-   try{for(const key of ['mtCollegeHistory','mtHistory','mtTrack','mtLanguage'])sessionStorage.removeItem(key)}catch{}
+   try{for(const key of ['mtCollegeHistory','mtHistory','mtTrack','mtLanguage','mtGuestPractice','mtNotes:guest'])sessionStorage.removeItem(key)}catch{}
    location.reload()
  }
  return
@@ -73,12 +88,15 @@ case 'cert':confidence=n;break
 case 'teach':teaching=n;break
 case 'test':transfer=n;break
 case 'back':step--;break
-case 'next':step++;if(step===4){historyLog.push({id,pick,confidence,transfer,variant:transferVariant%2,pass:transfer===transferItem()[2]});save()}break
+case 'next':step++;if(step===4){historyLog.push({id,pick,confidence,transfer,variant:transferVariant%2,pass:transfer===transferItem()[2]});save();Planner.lessonRecord(historyLog.at(-1))}break
 }
 render()
 if(/^(pick|cert|teach|test)/.test(action))root.querySelector('[data-action="'+action+'"]').focus({preventScroll:true})
 else window.scrollTo(0,0)
 }
-function save(){try{progressStore()[historyKey()]=JSON.stringify(historyLog)}catch{}}
+function save(){if(!Classes.who())try{progressStore()[historyKey()]=JSON.stringify(historyLog)}catch{}}
 Reality.fromLink()
-render()
+if(Classes.enabled){
+ if(location.search.includes('workspace=classes'))page=7
+ Classes.init().then(render)
+}else render()

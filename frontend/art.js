@@ -1,4 +1,5 @@
 const paths = {
+classroom:'M2 9 12 4 22 9 12 14Z M6 12v5q6 5 12 0v-5 M22 9v9',
 home:'M3 10 12 3l9 7v10H15v-6H9v6H3Z',
 map:'M6 8v4h12V8M12 12v4M3 2h6v6H3zM15 2h6v6h-6zM9 16h6v6H9z',
 book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',

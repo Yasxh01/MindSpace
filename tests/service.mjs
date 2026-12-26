@@ -1,0 +1,64 @@
+import {school} from '../backend/school.mjs'
+import {mkdtemp,rm} from 'node:fs/promises'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {randomUUID} from 'node:crypto'
+import assert from 'node:assert/strict'
+const folder=await mkdtemp(join(tmpdir(),'mindtrace-'))
+const options={file:join(folder,'test.sqlite'),teacherKey:randomUUID()}
+let server,origin
+async function open(){
+ server=school(options)
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+ origin='http://127.0.0.1:'+server.address().port
+}
+const close=()=>new Promise(resolve=>server.close(resolve))
+function client(){
+ let cookie=''
+ return async (action,fields={},status=200,requestOrigin=origin)=>{
+   const response=await fetch(origin+'/api',{method:'POST',headers:{'Content-Type':'application/json',Origin:requestOrigin,cookie},body:JSON.stringify({action,...fields})})
+   if(response.headers.has('set-cookie'))cookie=response.headers.get('set-cookie').split(';')[0]
+   const result=await response.json()
+   assert.equal(response.status,status,action+' '+result.error)
+   return result
+ }
+}
+try{
+ await open()
+ const a=client(),b=client(),student=client(),credentials={name:'demo-user',password:randomUUID()}
+ await a('signup',{...credentials,role:'teacher'},403)
+ await a('signup',{...credentials,role:'teacher',key:options.teacherKey})
+ await b('signup',{...credentials,name:'other-teacher',role:'teacher',key:options.teacherKey})
+ await student('signup',{...credentials,name:'student'})
+ await student('state',{},403,'https://unrelated.invalid')
+ const c=(await a('create',{title:'CS'})).classes[0]
+ const cid=c.id
+ await student('join',{code:c.code})
+ await student('create',{title:'CS'},403)
+ await b('rotate',{cid},403)
+ const task={topic:'Math',prompt:'2+2',options:['3','4'],correct:1,cid}
+ await a('publish',{...task,due:1},400)
+ await a('publish',task)
+ const q=(await student('state')).classes[0].tasks[0]
+ assert.ok(!('correct' in q))
+ await student('answer',{task:q.id,cid,confidence:1,choice:1})
+ await student('practice',{topic:'Division',pass:true,confidence:1,lesson:{id:0,pick:1,transfer:0,basic:false,variant:1}})
+ await close()
+ await open()
+ const state=await student('state')
+ assert.equal(state.practice[0].lesson.variant,1)
+ assert.equal(state.classes[0].tasks[0].mine.grade,100)
+ await a('remove',{student:state.user.id,cid})
+ assert.equal((await student('state')).classes.length,0)
+ await student('clearPractice')
+ assert.equal((await student('state')).practice.length,0)
+ await a('logout')
+ await a('login',{...credentials,password:randomUUID()},401)
+ await a('login',credentials)
+ await a('erase',{name:credentials.name})
+ assert.equal((await a('state')).user,null)
+ console.log('Restart persistence, roles, deadlines, scoring, sign-in, removal and deletion passed')
+}finally{
+ if(server?.listening)await close()
+ await rm(folder,{recursive:true,force:true})
+}

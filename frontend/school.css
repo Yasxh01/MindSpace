@@ -1,0 +1,40 @@
+@media(min-width:841px){aside{overflow-y:auto}nav{gap:3px}nav button{padding:11px 14px}.brand{margin-bottom:24px}.goal{margin-top:22px}}
+@media(max-width:840px){nav{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:4px}nav button{flex-direction:row;font-size:12px;min-height:44px;padding:5px;line-height:1.25}nav .icon{width:16px;height:16px}main{padding-bottom:135px}}
+@media(max-width:475px){nav button{flex-direction:column;min-height:48px}nav .icon{display:none}}
+.sheet,#bookTools details{background:white;border:1px solid #e4e4f1;border-radius:18px;padding:clamp(16px,2vw,26px);margin:14px auto;overflow-wrap:anywhere}
+.schoolGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:16px;align-items:start}
+.schoolGrid .sheet{width:100%}
+.sheet h2,.sheet h3{margin:12px 0;line-height:1.3}
+.sheet p{color:#525574;line-height:1.6;margin:12px 0}
+.sheet.tinted{background:linear-gradient(125deg,#e4edff,#efeafd 65%,#e5fbf3)}
+.toolbar,.schedule{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px auto}
+.schedule{justify-content:space-between}
+.pill,.solid,.sheet summary,#bookTools summary{padding:10px 15px;min-height:44px;border-radius:12px;border:1px solid #dedbf6;background:#f7f6ff;color:#4b359d;font-size:15px;cursor:pointer;font-weight:600}
+.solid{background:#5540be;color:#fff}
+.sheet form,#bookTools form{display:grid;gap:12px;margin:16px 0}
+.sheet label,#bookTools label{display:block;font-weight:600}
+.sheet input:not([type=radio],[type=checkbox]),.sheet textarea,.sheet select,#bookTools input,#bookTools select{width:100%;display:block;min-width:0;font:inherit;cursor:auto;border-radius:10px;border:1px solid #bdbad8;background:#fff;color:#242344;padding:9px;margin-top:5px;min-height:46px;appearance:auto}
+.sheet input[type=hidden]{display:none!important}
+.sheet .radio{display:flex;gap:10px;align-items:center}
+.sheet .radio input{width:20px;height:20px}
+.gridScroll,.graphScroll{overflow:auto;max-height:470px}
+.sheet table{width:100%;text-align:center}
+.sheet th,.sheet td{padding:12px;min-width:90px;background:#f7f7fc}
+.sheet .pass{background:#d2f6e8;color:#144939}
+.sheet .miss{background:#ffdfce;color:#913314}
+#classes [role=status]:not(:empty),#planner [role=status]:not(:empty){position:sticky;top:5px;z-index:2;border-radius:12px;background:#e7e1ff;padding:12px;font-weight:600}
+.network{position:relative}
+.network button{position:absolute;border-radius:10px;background:#eeeff9;border:2px solid #dad9f7;width:164px;min-height:60px;font-size:14px;line-height:1.15;overflow-wrap:anywhere;padding:6px}
+.network .risk{border:2px dashed #aa5014}
+.bars{margin:14px 0}
+.sheet progress{display:block;width:100%;height:12px;accent-color:#7052c7}
+.sheet svg.plot{display:block;width:100%;max-height:405px;background:#f6f8ff;border-radius:15px}
+.sheet pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#f6f7fc}
+.sheet .viz{font-variant-numeric:tabular-nums}
+@media print{.sheet form,.pill,.solid,.toolbar{display:none}.gridScroll{overflow:visible;max-height:none}.sheet{break-inside:avoid}}
+.summaryGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.summaryGrid div{border-radius:15px;padding:12px;background:#ffffffc9;font-size:14px;overflow-wrap:anywhere}
+.summaryGrid b{display:block;font-size:26px;color:#49349d}
+.project{font-size:clamp(20px,2.5vw,38px)}
+.project progress{height:24px}
+.project .bars{margin-block:34px}

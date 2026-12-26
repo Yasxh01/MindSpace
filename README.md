@@ -1,8 +1,12 @@
 # MindTrace
 
+## Connected classrooms
+
+With Node.js 24, run `npm ci` and `npm start`, then open [MindTrace](http://127.0.0.1:4173). The terminal prints the private teacher invite. The [connected guide](CONNECTED.md) covers student and teacher accounts, live sessions, practice, OCR, exports and pilot limitations.
+
 ## Reality Lab for classrooms
 
-Use **`npm run classroom`** for the local-only edition, then open `classroom/index.html`. See the [instructor guide](CLASSROOM.md) for all eleven simulations, a sample activity, data handling and deployment checks. Run `npm run test:classroom` for the browser suite. The standard build below is separate.
+Use **`npm run classroom`** for the local-only edition, then open `classroom/index.html`. See the [instructor guide](CLASSROOM.md) for the eleven core simulations, a sample activity, data handling and deployment checks. Run `npm run test:classroom` for the browser suite. The standard build below is separate.
 
 College and Foundations are available from the track switcher. College opens by default. Foundations restores gravity, recursion and fractions with the original illustrations. The two tracks keep separate local histories. Only College supports the optional account backup.
 

@@ -22,8 +22,8 @@ function readLibrary(file){
   const trackAtStart=lessons
   pages=[]
   checks.clear()
-  if(file.size>10*1024*1024){
-    fileMessage='Choose a PDF under 10 MB.|10 MB से छोटी PDF चुनो।|Elige un PDF de menos de 10 MB.'
+  if(file.size>50*1024*1024){
+    fileMessage='Choose a PDF under 50 MB.|50 MB से छोटी PDF चुनो।|Elige un PDF de menos de 50 MB.'
     render()
     return
   }
@@ -37,23 +37,25 @@ function readLibrary(file){
     script.onerror=()=>{readerReady=null;reject(Error('load'))}
     document.head.append(script)
   })
-  readerReady.then(()=>window.readPages(file)).then(result=>{
+  readerReady.then(()=>window.readPages(file,Classes.enabled?['eng','hin','spa'][lang]:null)).then(result=>{
     if(trackAtStart!==lessons)return
     pages=result
     fileMessage=pages.some(Boolean)?'':'No text found. Try a PDF with selectable text.|लिखावट नहीं मिली। टेक्स्ट वाली PDF चुनो।|No se encontró texto. Prueba un PDF con texto seleccionable.'
   }).catch(e=>{
     if(trackAtStart!==lessons)return
-    fileMessage=e.message==='large'?'Try a shorter PDF (up to 40 pages).|छोटी PDF चुनो (40 पन्ने तक)।|Prueba un PDF más corto (máximo 40 páginas).':
+    fileMessage=e.message==='large'?'Try a shorter PDF (up to 400 pages).|छोटी PDF चुनो (400 पन्ने तक)।|Prueba un PDF más corto (máximo 400 páginas).':
     'Could not read this file. Try an unlocked text PDF.|फ़ाइल नहीं पढ़ सके। बिना पासवर्ड वाली टेक्स्ट PDF आजमाओ।|No se pudo leer. Prueba un PDF de texto sin contraseña.'
   }).finally(()=>{loading=false;if(page===1)render()})
 }
 function library(){
  const topics=findTopics(pages)
  return `<section class="panel library"><h2>${t(fileTitle)}</h2>
- <p>${t(basic?'Find gravity, recursion or fractions in a text PDF. Up to 40 pages and 10 MB. Your file stays here.|टेक्स्ट PDF में गुरुत्व, रिकर्शन या भिन्न खोजो। 40 पन्ने और 10 MB तक। फ़ाइल यहीं रहती है।|Busca gravedad, recursión o fracciones en un PDF de texto. Hasta 40 páginas y 10 MB. El archivo se queda aquí.':'Find derivatives, binary search or conditional probability in your notes. Your file stays here. Text PDFs only, up to 40 pages and 10 MB.|नोट्स में अवकलज, बाइनरी सर्च या सशर्त प्रायिकता खोजो। फ़ाइल यहीं रहती है। टेक्स्ट PDF, 40 पन्ने और 10 MB तक।|Busca derivadas, búsqueda binaria o probabilidad condicional en tus apuntes. El archivo se queda aquí. Solo PDF de texto, hasta 40 páginas y 10 MB.')}</p>
+ <p>${t(basic?'Find gravity, recursion or fractions in a text PDF. Up to 400 pages and 50 MB. Your file stays here.|टेक्स्ट PDF में गुरुत्व, रिकर्शन या भिन्न खोजो। 400 पन्ने और 50 MB तक। फ़ाइल यहीं रहती है।|Busca gravedad, recursión o fracciones en un PDF de texto. Hasta 400 páginas y 50 MB. El archivo se queda aquí.':'Find derivatives, binary search or conditional probability in your notes. Your file stays here. Text PDFs only, up to 400 pages and 50 MB.|नोट्स में अवकलज, बाइनरी सर्च या सशर्त प्रायिकता खोजो। फ़ाइल यहीं रहती है। टेक्स्ट PDF, 400 पन्ने और 50 MB तक।|Busca derivadas, búsqueda binaria o probabilidad condicional en tus apuntes. El archivo se queda aquí. Solo PDF de texto, hasta 400 páginas y 50 MB.')}</p>
  <label class="upload">${icon('book')}${t('Choose PDF|PDF चुनो|Elegir PDF')}<input aria-label="PDF" id="pdf" type="file" accept=".pdf,application/pdf" ${loading?'disabled':''}></label>
  ${pages.length?btn(t('Remove file|फ़ाइल हटाओ|Quitar archivo'),'forget','option'):''}
  <p role="status">${t(fileMessage)}</p>
+ ${Classes.enabled?'<p>Printed scans · local OCR on up to 12 image-only pages. Select the document language first.</p>':''}
+ ${pages.some(Boolean)?'<div id="bookTools"></div>':''}
  ${topics.map(({i,matches})=>`<article><strong>${t(lessons[i][0])} · ${t('Pages|पन्ने|Páginas')} ${matches.map(m=>m.page).join(', ')}</strong>${quickCheck(i,matches[0])}<p>${advice(i)}</p>${btn(t(lessons[i][1])+icon('arrow'),'start'+i,'option')}</article>`).join('')}
  ${!topics.length&&pages.some(Boolean)?t('No matching lessons yet. Pick one below.|अभी कोई मेल नहीं मिला। नीचे से पाठ चुनो।|Sin coincidencias. Elige una lección abajo.'):''}</section>`
 }

@@ -2,6 +2,8 @@
  "name": "mindtrace",
  "private": true,
  "scripts": {
+  "start": "node build.mjs --campus && node backend/school.mjs",
+  "test:school": "node build.mjs --campus && node tests/service.mjs && node tests/school.mjs",
   "build": "node build.mjs",
   "test": "node tests/test.cjs && node tests/models.test.cjs && node tests/cloud.test.mjs",
   "classroom": "node build.mjs --classroom",
@@ -10,7 +12,11 @@
  },
  "dependencies": {
   "@aws-amplifygen3/backend-client-js": "1.0.0",
-  "pdfjs-dist": "^6.5.438"
+  "@tesseract.js-data/eng": "^1.0.0",
+  "@tesseract.js-data/hin": "^1.0.0",
+  "@tesseract.js-data/spa": "^1.0.0",
+  "pdfjs-dist": "^6.5.438",
+  "tesseract.js": "^7.0.0"
  },
  "devDependencies": {
   "@electric-sql/pglite": "^0.3.14",

@@ -7,6 +7,9 @@ MindTrace-*.zip
 node_modules/
 dist/
 classroom/
+campus/
+*.sqlite*
+*.log
 MindTrace-Classroom.zip
 .secrets/
 amplify.local.json

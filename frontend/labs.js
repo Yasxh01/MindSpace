@@ -102,7 +102,7 @@ const Reality=(()=>{
     (answer===null?'':'<p><strong>'+ (answer===selected.answer?tr('Correct.','सही।','Correcto.'):tr('Revisit your prediction.','अनुमान पर फिर सोचें।','Revisa tu predicción.'))+'</strong> '+t(selected.explanation)+'</p>')
  }
  function workspace(){
-   if(!selected)return gallery()
+   if(!selected)return gallery()+Advanced.view()
    return `<div class="workbench">
      <div class="labButtons noPrint">${returnPage===4?btn(icon('back')+tr('Back to lesson','पाठ पर वापस','Volver a la lección'),'resume','option'):''}
      ${btn(t(title),'nav5','option')}${tool('share',tr('Share setup','सेटिंग साझा करें','Compartir ajustes'))}${tool('print',tr('Print worksheet','कार्यपत्रक छापें','Imprimir ficha'))}</div>
@@ -168,7 +168,8 @@ const Reality=(()=>{
    if(url.protocol==='file:')area.insertAdjacentHTML('beforeend','<p>'+tr('Append this fragment to the app address on another device.','इसे दूसरे डिवाइस पर ऐप के पते के अंत में जोड़ें।','Añade este fragmento a la dirección de la aplicación en otro dispositivo.')+'</p>')
  }
  function mount(){
-   if(!selected||page!==5)return
+   if(page!==5)return
+   if(!selected){Advanced.mount();return}
    draw()
    const box=one('.workbench')
    box.oninput=e=>{
