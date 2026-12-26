@@ -49,7 +49,7 @@ const Classes=(()=>{
    const cards=teacher()?
      [[t('Classes|कक्षाएँ|Clases'),state.classes.length],[t('Enrolments|नामांकन|Inscripciones'),state.classes.reduce((n,c)=>n+c.students.length,0)],[t('Live now|अभी लाइव|En vivo'),due.filter(q=>q.phase==='live').length]]:
      [[t(title),state.classes.length],[t('To do|बाकी|Pendientes'),due.filter(q=>!q.mine).length],[t('Submitted|जमा किए|Entregadas'),tasks.filter(q=>q.mine).length]]
-   return '<section class="sheet tinted"><small>'+esc(who().role)+'</small><h2>'+esc(who().name)+'</h2><div class="summaryGrid">'+cards.map(([k,v])=>'<div><b>'+v+'</b>'+k+'</div>').join('')+'</div><div class="toolbar">'+btn(t(title),'nav7','solid')+btn(t('Study plan|अध्ययन योजना|Plan de estudio'),'nav6','pill')+'</div></section>'
+   return '<section class="sheet tinted"><small>'+esc(who().role)+'</small><h2>'+esc(who().name)+'</h2><div class="summaryGrid">'+cards.map(([k,v])=>'<div><b>'+v+'</b>'+k+'</div>').join('')+'</div><div class="toolbar">'+btn(t(title),'nav7','solid')+btn(teacher()?t('Lesson & PDF Prep|पाठ और PDF तैयारी|Preparar PDF'):t('Practice|अभ्यास|Práctica'),teacher()?'nav1':'nav6','pill')+'</div></section>'
  }
  const labTitle=k=>t(Experiments.find(e=>e.key===k)?.title||'')
  const tasksFor=c=>c.tasks.filter(q=>q.phase!=='live')
@@ -135,11 +135,25 @@ const Classes=(()=>{
      return '<article><strong>'+esc(q.topic)+'</strong> · '+wrong.length+' incorrect · '+high+' confident errors'+
        (error===null?'':'<p>Revisit “'+esc(q.options[error])+'”. '+(q.lab?'Demonstrate '+labTitle(q.lab):'Ask for a counterexample')+' and repeat with a new example.</p>')+'</article>'
    })
+   const pairs=[]
+   if(c.students.length>=2&&tasks.length){
+     const prof=c.students.map(s=>({name:s.name,ok:tasks.filter(q=>q.answers.some(a=>a.uid===s.id&&a.choice===q.correct)).map(q=>q.topic),miss:tasks.filter(q=>q.answers.some(a=>a.uid===s.id&&a.choice!==q.correct)).map(q=>q.topic)}))
+     const used=new Set()
+     for(let i=0;i<prof.length;i++)if(!used.has(i)){
+       let best=-1,bestScore=0
+       for(let j=i+1;j<prof.length;j++)if(!used.has(j)){
+         const score=prof[i].ok.filter(x=>prof[j].miss.includes(x)).length+prof[j].ok.filter(x=>prof[i].miss.includes(x)).length
+         if(score>bestScore){bestScore=score;best=j}
+       }
+       if(best>=0){used.add(i);used.add(best);pairs.push(esc(prof[i].name)+' ↔ '+esc(prof[best].name)+(bestScore?' ('+t('complementary strengths|पूरक दक्षता|fortalezas complementarias')+')':''))}
+     }
+   }
    return '<details class="sheet"><summary>' + t('Class heatmap & interventions|कक्षा का प्रदर्शन और सहायता|Rendimiento e intervenciones') + '</summary><div class="gridScroll"><table><thead><tr><th>' + t('Learner|विद्यार्थी|Estudiante') + '</th>'+tasks.map(q=>'<th>'+esc(q.topic)+'</th>').join('')+'</tr></thead><tbody>'+
     c.students.map(s=>'<tr><th>'+esc(s.name)+'</th>'+tasks.map(q=>{
       const a=q.answers.find(a=>a.uid===s.id)
       return !a?'<td>—</td>':'<td class="'+(a.choice===q.correct?'pass':'miss')+'">'+a.grade+'%'+(a.choice!==q.correct&&a.confidence===2?' !':'')+'</td>'
     }).join('')+'</tr>').join('')+'</tbody></table></div><p>! High confidence error · — No submission</p>'+rows.join('')+
+    (pairs.length?'<article><strong>'+t('Suggested peer-teaching pairs|सुझाए गए सहपाठी जोड़े|Parejas sugeridas para tutoría')+'</strong><p>'+pairs.join(' · ')+'</p></article>':'')+
     c.students.map(s=>{
       const log=tasks.map(q=>[q,q.answers.find(a=>a.uid===s.id)]).filter(([,a])=>a)
       const mean=log.length?Math.round(log.reduce((sum,[,a])=>sum+a.grade,0)/log.length)+'%':'—'
@@ -298,7 +312,7 @@ const Classes=(()=>{
      if(page===7)paint()
    }catch{}
  }
- return {features:()=>state.features||{},api,title,account,who,enabled,mount,init,summary,aiReady,ask,aiButton,bindAI,logout:()=>execute('logout'),serverPractice:()=>state.practice||[],save:async entry=>{
+ return {features:()=>state.features||{},api,title,account,who,isTeacher:teacher,classesList:()=>state.classes||[],enabled,mount,init,summary,aiReady,ask,aiButton,bindAI,logout:()=>execute('logout'),serverPractice:()=>state.practice||[],save:async entry=>{
    if(!who())return
    await api('practice',entry)
    state.practice.push(entry)

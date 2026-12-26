@@ -49,9 +49,10 @@ function readLibrary(file){
   }).finally(()=>{loading=false;if(page===1)render()})
 }
 function library(){
- const topics=findTopics(pages)
- return `<section class="panel library"><h2>${t(fileTitle)}</h2>
- <p>${t('Study any subject from a PDF. Up to 400 pages and 50 MB. Files stay local unless you save or share them.|किसी भी विषय की PDF पढ़ें। 400 पन्ने और 50 MB तक।|Estudia cualquier tema. Hasta 400 páginas y 50 MB.')}</p><div id="shelf"></div>
+ const teacherMode=typeof Classes!=='undefined'&&Boolean(Classes.isTeacher?.())
+ const topics=teacherMode?[]:findTopics(pages)
+ return `<section class="panel library"><h2>${t(teacherMode?'Prepare teaching material from PDF|PDF से शिक्षण सामग्री तैयार करें|Prepara material docente desde PDF':fileTitle)}</h2>
+ <p>${t(teacherMode?'Upload a textbook, syllabus, or handout (up to 400 pages / 50 MB) to extract summaries, misconceptions, and live polls.|सारांश, भ्रांतियाँ और लाइव पोल बनाने के लिए पाठ्यपुस्तक या नोट्स (400 पन्ने / 50 MB तक) अपलोड करें।|Sube apuntes o libro (hasta 400 páginas / 50 MB) para extraer resúmenes y preguntas en vivo.':'Study any subject from a PDF. Up to 400 pages and 50 MB. Files stay local unless you save or share them.|किसी भी विषय की PDF पढ़ें। 400 पन्ने और 50 MB तक।|Estudia cualquier tema. Hasta 400 páginas y 50 MB.')}</p><div id="shelf"></div>
  <label class="upload">${icon('book')}${t('Choose PDF|PDF चुनो|Elegir PDF')}<input aria-label="PDF" id="pdf" type="file" accept=".pdf,application/pdf" ${loading?'disabled':''}></label>
  ${pages.length?btn(t('Remove file|फ़ाइल हटाओ|Quitar archivo'),'forget','option'):''}
  <p role="status">${t(fileMessage)}</p>

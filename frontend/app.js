@@ -1,7 +1,8 @@
 const root=document.getElementById('app')
 const isClassroom=!!document.querySelector?.('meta[name="mindtrace-mode"]')
 function progressStore(){return isClassroom?sessionStorage:localStorage}
-let lang=0, historyLog=[],page=0,id=0,step=0,pick=-1,confidence=-1,teaching=-1,transfer=-1,value=0,transferVariant=0,customLesson=null,customEntry=null
+let lang=0, historyLog=[],page=0,id=0,step=0,pick=-1,confidence=-1,teaching=-1,transfer=-1,value=0,transferVariant=0,customLesson=null,customEntry=null,teacherPlan=null
+const isTeacherRole=()=>typeof Classes!=='undefined'&&Boolean(Classes.isTeacher?.())
 let basic=false
 try{lang=Number(progressStore().mtLanguage)||0;basic=progressStore().mtTrack==='foundations'}catch{}
 const historyKey=()=>basic?'mtHistory':'mtCollegeHistory'
@@ -128,32 +129,88 @@ function lab(){
  const first=isRight?right:wrong
  return '<div><b>'+t('Your rule|आपका नियम|Tu regla')+'</b><div class="visual">'+collegeVisual(isRight)+'</div><p>'+parameter+'</p><strong>'+first+'</strong></div><div><b>'+t('Reference rule|संदर्भ नियम|Regla de referencia')+'</b><div class="visual">'+collegeVisual(true)+'</div><p>'+working+'</p><strong>'+right+'</strong></div>'
 }
+function renderTeacherPlan(){
+ if(!teacherPlan)return ''
+ const classes=typeof Classes!=='undefined'?Classes.classesList?.()||[]:[]
+ return `<div class="teach-plan-card">
+  <h4>${escapeText(teacherPlan.title)}</h4>
+  <p><b>${t('Objective|उद्देश्य|Objetivo')}:</b> ${escapeText(teacherPlan.objective)}</p>
+  <p><b>${t('Misconception to expose|उजागर करने योग्य भ्रांति|Error conceptual a exponer')}:</b> ${escapeText(teacherPlan.misconception)}</p>
+  <strong>${t('How to teach it|कैसे पढ़ाएँ|Cómo enseñarlo')}</strong>
+  <ol>${teacherPlan.teachingSteps.map(s=>'<li>'+escapeText(s)+'</li>').join('')}</ol>
+  <div class="plan-poll"><strong>${t('Ready live prediction poll|तैयार लाइव अनुमान प्रश्न|Pregunta en vivo lista')}</strong>
+   <p>${escapeText(teacherPlan.pollPrompt)}</p>
+   <ul>${teacherPlan.pollChoices.map((c,i)=>'<li>'+escapeText(c)+(i===teacherPlan.correctChoice?' ✓':'')+'</li>').join('')}</ul>
+   ${classes.length?`<div class="topic-row"><select id="planClassSelect">${classes.map(c=>'<option value="'+c.id+'">'+escapeText(c.title)+'</option>').join('')}</select><button type="button" class="primary" id="publishPlanPoll">${t('Publish Live Poll to Class|कक्षा में लाइव पोल भेजें|Publicar en clase en vivo')}</button></div>`:`<p>${btn(t('Create a class first|पहले कक्षा बनाएँ|Crea una clase primero'),'nav7','option')}</p>`}
+   <div id="planPublishStatus" class="topic-status" role="status"></div>
+  </div>
+ </div>`
+}
 function topicStudio(){
  if(isClassroom&&!Classes.enabled)return ''
  const serverReady=typeof Classes!=='undefined'&&Classes.aiReady()
+ const teacherMode=isTeacherRole()
  let hasKey=false
  try{hasKey=Boolean(sessionStorage.mtGeminiKey)}catch{}
- return `<section class="topic-studio"><h3>${t('Learn any topic with Gemini|Gemini के साथ कोई भी विषय सीखें|Aprende cualquier tema con Gemini')}</h3>
- <p>${t('Not limited to 3 topics — enter any concept to generate a full Predict → Explore → Teach Nova → Try it lesson.|सिर्फ 3 विषयों तक सीमित नहीं — कोई भी विषय लिखकर पूरा 5-चरण पाठ बनाएँ।|Sin límite de 3 temas: escribe cualquier concepto para crear una lección completa.')}</p>
- <form id="customTopicForm" class="topic-row"><input id="customTopic" required maxlength="100" placeholder="${t('e.g. Photosynthesis, QuickSort, Supply & Demand|जैसे: प्रकाश संश्लेषण, QuickSort, मुद्रास्फीति|ej. Fotosíntesis, QuickSort, Inflación')}">${serverReady||hasKey?'':`<input id="topicGeminiKey" type="password" placeholder="${t('Gemini API key (session only)|Gemini API कुंजी (केवल सत्र)|Clave API de Gemini')}">`}<button class="primary" type="submit">${t('Build lesson|पाठ बनाएँ|Crear lección')}</button></form>
- <div id="topicStatus" class="topic-status" role="status"></div></section>`
+ return `<section class="topic-studio"><h3>${t(teacherMode?'Create a teaching plan with Gemini|Gemini से शिक्षण योजना बनाएँ|Crea un plan de clase con Gemini':'Learn any topic with Gemini|Gemini के साथ कोई भी विषय सीखें|Aprende cualquier tema con Gemini')}</h3>
+ <p>${t(teacherMode?'Enter any topic to generate an objective, key student misconception to expose, step-by-step teaching guide, and a live class poll.|कोई भी विषय लिखें — उद्देश्य, छात्र की मुख्य भ्रांति, पढ़ाने के चरण और लाइव पोल तुरंत तैयार करें।|Escribe cualquier tema para generar objetivo, error conceptual, guía paso a paso y pregunta en vivo.':'Not limited to 3 topics — enter any concept to generate a full Predict → Explore → Teach Nova → Try it lesson.|सिर्फ 3 विषयों तक सीमित नहीं — कोई भी विषय लिखकर पूरा 5-चरण पाठ बनाएँ।|Sin límite de 3 temas: escribe cualquier concepto para crear una lección completa.')}</p>
+ <form id="customTopicForm" class="topic-row"><input id="customTopic" required maxlength="100" placeholder="${t(teacherMode?'e.g. Momentum, Photosynthesis, Recursion|जैसे: संवेग, प्रकाश संश्लेषण, रिकर्शन|ej. Momento lineal, Fotosíntesis, Recursión':'e.g. Photosynthesis, QuickSort, Supply & Demand|जैसे: प्रकाश संश्लेषण, QuickSort, मुद्रास्फीति|ej. Fotosíntesis, QuickSort, Inflación')}">${serverReady||hasKey?'':`<input id="topicGeminiKey" type="password" placeholder="${t('Gemini API key (session only)|Gemini API कुंजी (केवल सत्र)|Clave API de Gemini')}">`}<button class="primary" type="submit">${t(teacherMode?'Generate teaching plan|शिक्षण योजना बनाएँ|Generar plan de clase':'Build lesson|पाठ बनाएँ|Crear lección')}</button></form>
+ <div id="topicStatus" class="topic-status" role="status"></div>${teacherMode?renderTeacherPlan():''}</section>`
 }
-async function generateCustomTopic(topic,inlineKey){
+async function generateTeacherPlan(topic,inlineKey,excerpts=''){
  const clean=s=>String(s??'').replace(/\|/g,' ').trim()
  let key=inlineKey?.trim()||''
  try{if(key)sessionStorage.mtGeminiKey=key;else key=sessionStorage.mtGeminiKey||''}catch{}
  let raw
  if(typeof Classes!=='undefined'&&Classes.aiReady()){
-  raw=await Classes.ask({mode:'custom',topic,basic})
+  raw=await Classes.ask({mode:'teachPlan',topic,basic,...(excerpts?{excerpts:excerpts.slice(0,3000)}:{})})
+ }else{
+  if(!key)throw Error(t('Sign in or enter a Gemini API key first.|पहले साइन इन करें या Gemini API कुंजी दर्ज करें।|Inicia sesión o ingresa una clave API de Gemini.'))
+  const targetLang=['English','Hindi','Spanish'][lang]
+  const prompt=[
+   'Create a classroom teaching plan in JSON for an instructor on topic: '+JSON.stringify(topic),
+   excerpts?'Ground the plan directly in these PDF excerpts:\n'+excerpts.slice(0,3000):'',
+   'Level: '+(basic?'Foundations':'College')+'. Language: '+targetLang+'. Never use "|".',
+   'Return JSON with keys: title, objective (1 sentence), misconception (the #1 student misconception to expose), teachingSteps (array of 3-4 concise step strings: hook/predict, visual or counterexample, class discussion, check), pollPrompt (a diagnostic live-class question), pollChoices (array of 2-3 short strings), correctChoice (0-based integer).'
+  ].filter(Boolean).join('\n')
+  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+   method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+   body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.3,maxOutputTokens:1200}})
+  })
+  if(!res.ok)throw Error('Gemini HTTP '+res.status)
+  const data=await res.json()
+  raw=data?.candidates?.[0]?.content?.parts?.[0]?.text
+ }
+ const d=JSON.parse(raw)
+ if(!d||!Array.isArray(d.teachingSteps)||!Array.isArray(d.pollChoices)||d.pollChoices.length<2)throw Error('Invalid teaching plan format')
+ teacherPlan={
+  title:clean(d.title)||clean(topic),
+  objective:clean(d.objective),
+  misconception:clean(d.misconception),
+  teachingSteps:d.teachingSteps.map(clean).filter(Boolean).slice(0,5),
+  pollPrompt:clean(d.pollPrompt),
+  pollChoices:d.pollChoices.map(clean).filter(Boolean).slice(0,4),
+  correctChoice:Math.max(0,Math.min(d.pollChoices.length-1,Number(d.correctChoice)||0))
+ }
+ render()
+}
+async function generateCustomTopic(topic,inlineKey,excerpts=''){
+ const clean=s=>String(s??'').replace(/\|/g,' ').trim()
+ let key=inlineKey?.trim()||''
+ try{if(key)sessionStorage.mtGeminiKey=key;else key=sessionStorage.mtGeminiKey||''}catch{}
+ let raw
+ if(typeof Classes!=='undefined'&&Classes.aiReady()){
+  raw=await Classes.ask({mode:'custom',topic,basic,...(excerpts?{excerpts:excerpts.slice(0,3000)}:{})})
  }else{
   if(!key)throw Error(t('Sign in or enter a Gemini API key first.|पहले साइन इन करें या Gemini API कुंजी दर्ज करें।|Inicia sesión o ingresa una clave API de Gemini.'))
   const targetLang=['English','Hindi','Spanish'][lang]
   const prompt=[
    'Create a MindTrace conceptual misconception lesson as JSON for topic: '+JSON.stringify(topic),
+   excerpts?'Ground the lesson directly in these PDF excerpts:\n'+excerpts.slice(0,3000):'',
    'Track: '+(basic?'Foundations (clear everyday intuition)':'College (rigorous conceptual reasoning)'),
    'Language for all strings: '+targetLang+'. Never use the "|" character.',
    'Return JSON with keys: subject, title, tagline, predictPrompt, predictOptions (array of 2 short choices), correctPick (0 or 1), conceptName, explanation (1-2 sentences), sliderLabel, paramLabel, wrongOutcome, rightOutcome, teachChoices (array of 2 short rules where index equal to correctPick is right), conflictReply (1 sentence), successReply (1 sentence), ideas (2 short phrases separated by semicolon), transferPrompt, transferOptions (array of 2 short choices), correctTransfer (0 or 1).'
-  ].join('\n')
+  ].filter(Boolean).join('\n')
   const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
    body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.3,maxOutputTokens:1200}})
@@ -179,33 +236,62 @@ async function generateCustomTopic(topic,inlineKey){
 }
 function mountTopicStudio(){
  const form=document.getElementById('customTopicForm')
- if(!form)return
- form.onsubmit=async e=>{
-  e.preventDefault()
-  const topic=document.getElementById('customTopic').value.trim()
-  if(!topic)return
-  const key=document.getElementById('topicGeminiKey')?.value||''
-  const st=document.getElementById('topicStatus'),btnEl=form.querySelector('button')
-  btnEl.disabled=true
-  st.textContent=t('Building your interactive lesson with Gemini…|Gemini से आपका इंटरैक्टिव पाठ बन रहा है…|Creando tu lección interactiva con Gemini…')
-  try{await generateCustomTopic(topic,key)}
-  catch(err){st.textContent=err.message}
-  finally{btnEl.disabled=false}
+ if(form){
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   const topic=document.getElementById('customTopic').value.trim()
+   if(!topic)return
+   const key=document.getElementById('topicGeminiKey')?.value||''
+   const st=document.getElementById('topicStatus'),btnEl=form.querySelector('button')
+   btnEl.disabled=true
+   st.textContent=t(isTeacherRole()?'Generating your teaching plan with Gemini…|Gemini से शिक्षण योजना बन रही है…|Generando tu plan de clase con Gemini…':'Building your interactive lesson with Gemini…|Gemini से आपका इंटरैक्टिव पाठ बन रहा है…|Creando tu lección interactiva con Gemini…')
+   try{
+    if(isTeacherRole())await generateTeacherPlan(topic,key)
+    else await generateCustomTopic(topic,key)
+   }catch(err){st.textContent=err.message}
+   finally{btnEl.disabled=false}
+  }
+ }
+ const pub=document.getElementById('publishPlanPoll')
+ if(pub&&teacherPlan){
+  pub.onclick=async()=>{
+   const cid=Number(document.getElementById('planClassSelect')?.value)
+   const st=document.getElementById('planPublishStatus')
+   if(!cid)return
+   pub.disabled=true
+   st.textContent=t('Publishing live poll…|लाइव पोल प्रकाशित हो रहा है…|Publicando pregunta en vivo…')
+   try{
+    await Classes.api('publish',{cid,topic:teacherPlan.title.slice(0,100),prompt:teacherPlan.pollPrompt.slice(0,800),options:teacherPlan.pollChoices,correct:teacherPlan.correctChoice,live:'on'})
+    page=7;render();window.scrollTo(0,0)
+   }catch(err){st.textContent=err.message;pub.disabled=false}
+  }
  }
 }
 function cards(){return '<div class="cards">'+lessons.map((l,i)=>`<button class="card theme${i}" data-action="start${i}">${basic?foundations.scene(i):scene(i)}<span class="copy"><small>${t(l[0])}</small><strong>${t(l[1])}</strong><span>${t(l[2])}</span><b>${done(i)?icon('check')+t(completed):t('Start lesson|पाठ शुरू करो|Empezar')+icon('arrow')}</b></span></button>`).join('')+'</div>'}
 function dashboard(){
 const focus=lessons.findIndex((_,i)=>!done(i))
-if(page===0)return `<section class="hero"><div><small>✦ &nbsp;${t(basic?'Hi, I’m Nova!|नमस्ते, मैं नोवा हूँ!|¡Hola, soy Nova!':'College edition|कॉलेज संस्करण|Universidad')}</small><h1>${t(basic?'Let’s learn together!|चलो साथ सीखें!|¡Aprendamos juntos!':'Test your reasoning|अपना तर्क परखें|Pon a prueba tu razonamiento')}</h1><p>${t(basic?'Make a guess, try an experiment, then teach me what you discovered.|अनुमान लगाओ, प्रयोग करो और जो सीखा वह मुझे सिखाओ।|Haz una predicción, experimenta y enséñame lo que descubriste.':'Predict a result, explore the mathematics and defend your reasoning with Nova.|पूर्वानुमान लगाएँ, गणित समझें और नोवा के साथ अपना तर्क जाँचें।|Predice, explora las matemáticas y explica tu razonamiento con Nova.')}</p>${btn(t(focus<0?'Practice again|फिर अभ्यास करो|Practica de nuevo':'Start learning|सीखना शुरू करो|Empezar a aprender')+icon('arrow'),'start'+Math.max(focus,0))}${btn(icon('book')+t('Study a PDF|PDF पढ़ें|Estudiar un PDF'),'nav1','hero-pdf')}</div>${basic?foundations.nova:nova}</section>
+if(page===0){
+ if(isTeacherRole())return `<section class="hero"><div><small>✦ &nbsp;${t('Teacher workspace|शिक्षक कार्यक्षेत्र|Espacio docente')}</small><h1>${t('Plan lessons & expose misconceptions|पाठ बनाएँ और भ्रांतियाँ उजागर करें|Planifica clases y detecta errores')}</h1><p>${t('Generate teaching plans with Gemini, launch live prediction polls, and see where your class gets stuck.|Gemini से शिक्षण योजना बनाएँ, लाइव अनुमान पोल चलाएँ और देखें कक्षा कहाँ अटकती है।|Crea planes de clase con Gemini, lanza predicciones en vivo y detecta dudas de tu clase.')}</p>${btn(t('Open Classes|कक्षाएँ खोलें|Abrir Clases')+icon('arrow'),'nav7')}${btn(icon('book')+t('Prepare from PDF|PDF से तैयारी करें|Preparar desde PDF'),'nav1','hero-pdf')}</div>${nova}</section>
+${topicStudio()}`
+ return `<section class="hero"><div><small>✦ &nbsp;${t(basic?'Hi, I’m Nova!|नमस्ते, मैं नोवा हूँ!|¡Hola, soy Nova!':'College edition|कॉलेज संस्करण|Universidad')}</small><h1>${t(basic?'Let’s learn together!|चलो साथ सीखें!|¡Aprendamos juntos!':'Test your reasoning|अपना तर्क परखें|Pon a prueba tu razonamiento')}</h1><p>${t(basic?'Make a guess, try an experiment, then teach me what you discovered.|अनुमान लगाओ, प्रयोग करो और जो सीखा वह मुझे सिखाओ।|Haz una predicción, experimenta y enséñame lo que descubriste.':'Predict a result, explore the mathematics and defend your reasoning with Nova.|पूर्वानुमान लगाएँ, गणित समझें और नोवा के साथ अपना तर्क जाँचें।|Predice, explora las matemáticas y explica tu razonamiento con Nova.')}</p>${btn(t(focus<0?'Practice again|फिर अभ्यास करो|Practica de nuevo':'Start learning|सीखना शुरू करो|Empezar a aprender')+icon('arrow'),'start'+Math.max(focus,0))}${btn(icon('book')+t('Study a PDF|PDF पढ़ें|Estudiar un PDF'),'nav1','hero-pdf')}</div>${basic?foundations.nova:nova}</section>
 ${topicStudio()}<h2>${t('Core study modules|मुख्य अध्ययन मॉड्यूल|Módulos principales')}</h2>${cards()}`
-if(page===1)return topicStudio()+library()+cards()
+}
+if(page===1)return topicStudio()+library()+(isTeacherRole()?'':cards())
 if(page===2)return twin()
 return `<section class="panel"><h2>${lessons.filter((_,i)=>done(i)).length} / 3 · ${t(completed)}</h2>${historyLog.length?historyLog.slice().reverse().map(h=>'<article><strong>'+t(lessons[h.id][1])+'</strong>'+report(h)+'</article>').join('')+btn(t('Clear progress|प्रगति मिटाओ|Borrar progreso'),'clear','option'):'<p>'+t('Finish a lesson to see your progress here.|अपनी प्रगति देखने के लिए एक पाठ पूरा करो।|Termina una lección para ver tu progreso.')+'</p>'+btn(t(labels[1]),'nav1')}</section>`
+}
+function verdict(h,l){
+ const rightGuess=h.pick===l[5]
+ if(rightGuess&&h.pass&&h.confidence===2)return 'Verified understanding — prediction, explanation, and transfer aligned.|सत्यापित समझ — अनुमान, व्याख्या और अभ्यास सभी सही रहे।|Comprensión verificada: predicción, explicación y transferencia coinciden.'
+ if(rightGuess&&h.pass&&h.confidence===0)return 'Fragile (low confidence) — explain the rule again to build certainty.|नाज़ुक समझ — यकीन बढ़ाने के लिए नियम फिर समझाएँ।|Comprensión frágil: vuelve a explicar la regla para ganar seguridad.'
+ if(!rightGuess&&h.pass)return 'Misconception corrected — revised intuition after exploring the model.|भ्रांति सुधरी — प्रयोग के बाद सही नियम लागू किया।|Error corregido: ajustaste tu intuición tras explorar el modelo.'
+ if(!h.pass&&h.confidence===2)return 'High-confidence misconception — revisit the counterexample lab.|अधिक यकीन वाली भ्रांति — प्रयोगशाला का उदाहरण फिर देखें।|Error con alta confianza: revisa el contraejemplo en el laboratorio.'
+ return 'Needs practice — test another example before moving on.|अभ्यास आवश्यक — आगे बढ़ने से पहले एक और उदाहरण आज़माएँ।|Necesita práctica: prueba otro ejemplo antes de continuar.'
 }
 function report(h){
 const l=customLesson&&h===customEntry?customLesson:lessons[h.id]
 const choices=h.variant===1&&!customLesson?(basic?foundations.transfers:collegeTransfers)[h.id][1]:l[13]
-return '<p>'+t('First guess|पहला अनुमान|Predicción')+' · '+t(l[4][h.pick])+' ('+t(cert[h.confidence])+')</p><p>'+t('New question|नया सवाल|Nueva pregunta')+' · '+t(choices[h.transfer])+' — '+t(h.pass?completed:'Try again|फिर कोशिश करो|Inténtalo otra vez')+'</p>'
+return '<p>'+t('First guess|पहला अनुमान|Predicción')+' · '+t(l[4][h.pick])+' ('+t(cert[h.confidence])+')</p><p>'+t('New question|नया सवाल|Nueva pregunta')+' · '+t(choices[h.transfer])+' — '+t(h.pass?completed:'Try again|फिर कोशिश करो|Inténtalo otra vez')+'</p><p><strong>'+t('Diagnostic|निदान|Diagnóstico')+':</strong> '+t(verdict(h,l))+'</p>'
 }
 const cert=['Just guessing|बस अनुमान|Adivino','Pretty sure|लगभग यकीन|Creo que sí','Very sure|पूरा यकीन|Muy seguro']
 function options(arr,action,selected){return '<div class="choices">'+arr.map((a,i)=>btn(t(a),action+i,'option '+(selected===i?'active':''))).join('')+'</div>'}

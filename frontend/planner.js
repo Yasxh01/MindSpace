@@ -164,6 +164,9 @@ const Planner=(()=>{
    const weak=data.filter(d=>d.last&&!d.last.pass)
    const impacted=i=>ancestors(i).some(a=>weak.some(d=>d.i===a))
    const risk=log.filter(e=>!e.pass&&e.confidence===2).length
+   const lucky=log.filter(e=>e.pass&&e.confidence===0).length
+   const calibrated=log.filter(e=>e.pass&&e.confidence>=1).length
+   const predicted=data.filter(d=>impacted(d.i)&&(!d.seen||!d.last?.pass)).slice(0,4).map(d=>esc(display(d.name)))
    const depth=i=>(links[i]?.length?Math.max(...links[i].map(depth))+1:0)
    const levels=[]
    const coords=data.map(d=>{
@@ -172,7 +175,8 @@ const Planner=(()=>{
      return [level*205+5,(levels[level]-1)*88+8]
    })
    const w=levels.length*205,h=Math.max(...levels)*88+10
-   return '<section class="sheet"><h3>' + t('Knowledge graph|ज्ञान मानचित्र|Mapa de conocimientos') + '</h3><p>'+log.length+' attempts · '+risk+' confident errors. Dashed cards may be affected by an earlier mistake. Select a topic to practise.</p><div class="toolbar">'+button('−','zoom',-1)+button('+','zoom',1)+button(t('Today|आज|Hoy'),'today')+'</div><label>History · '+log.length+' / '+full.length+'<input data-history type="range" min="0" max="'+full.length+'" value="'+log.length+'"></label>'+
+   return '<section class="sheet"><h3>' + t('Knowledge graph|ज्ञान मानचित्र|Mapa de conocimientos') + '</h3><p>'+log.length+' attempts · '+risk+' confident errors · '+lucky+' low-confidence guesses · '+calibrated+' calibrated passes. Dashed cards signal likely upcoming difficulties from an earlier prerequisite gap.</p>'+
+   (predicted.length?'<p><strong>'+t('Predictive Cognitive Twin · likely upcoming trouble spots|संभावित आने वाली कठिनाइयाँ|Gemelo predictivo · posibles dificultades futuras')+':</strong> '+predicted.join(', ')+'</p>':'')+'<div class="toolbar">'+button('−','zoom',-1)+button('+','zoom',1)+button(t('Today|आज|Hoy'),'today')+'</div><label>History · '+log.length+' / '+full.length+'<input data-history type="range" min="0" max="'+full.length+'" value="'+log.length+'"></label>'+
    '<div class="graphScroll"><div class="network" style="width:'+w+'px;height:'+h+'px;zoom:'+zoom+'"><svg width="'+w+'" height="'+h+'" aria-hidden="true">'+
     data.map(({i})=>(links[i]||[]).map(k=>{
      const [x,y]=coords[k],[u,v]=coords[i]

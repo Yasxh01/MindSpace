@@ -18,10 +18,15 @@ if(typeof Classes!=='undefined'&&Classes.enabled&&!Classes.who()&&!guestMode){
  Classes.mount()
  return
 }
+const teacherView=isTeacherRole()
 const navLabels=[...labels,Reality.title,'Practice|अभ्यास|Práctica',Classes.title]
+const teacherNav=[[0,'Teacher Hub|शिक्षक केंद्र|Panel docente','home'],[1,'Lesson & PDF Prep|पाठ और PDF तैयारी|Preparar PDF','book'],[5,Reality.title,'star'],[7,Classes.title,'classroom']]
 const count=lessons.filter((_,i)=>done(i)).length
-root.innerHTML=`<aside><div class="brand">${logo}MindTrace</div><nav>${navLabels.map((l,j)=>{const i=j>=4?j+1:j;return btn(icon(['home','book','map','chart','star','check','classroom'][j])+'<span>'+t(l)+'</span>','nav'+i,page===i||page===4&&i===1?'selected':'')}).join('')}</nav><div class="goal">${icon('star')} <b>${t('Lesson goal|पाठ का लक्ष्य|Meta de lecciones')}</b><progress max="3" value="${count}"></progress>${count} / 3 ${t(completed)}</div></aside>
-<main><header>${page===4?btn(icon('back')+t(activeLesson()[1]),step>0&&step<4?'back':'nav1','back'):'<strong>'+t(navLabels[page>4?page-1:page])+'</strong>'}<div class="controls">${page===4&&window.speechSynthesis?btn(icon('sound')+'<span>'+t('Listen|सुनो|Escuchar')+'</span>','listen','listen'):''}<label class="language">${icon('globe')}<select aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header>${page===7?'<div id="classes"></div>':page===6?'<div id="planner"></div>':page===5?Reality.workspace():page===4?lesson():trackPicker()+dashboard()}</main>`
+const headerTitle=page===4?btn(icon('back')+t(activeLesson()[1]),step>0&&step<4?'back':'nav1','back'):'<strong>'+t(teacherView?(teacherNav.find(([i])=>i===page)?.[1]||Classes.title):navLabels[page>4?page-1:page])+'</strong>'
+const navHtml=teacherView?teacherNav.map(([i,l,ic])=>btn(icon(ic)+'<span>'+t(l)+'</span>','nav'+i,page===i?'selected':'')).join(''):navLabels.map((l,j)=>{const i=j>=4?j+1:j;return btn(icon(['home','book','map','chart','star','check','classroom'][j])+'<span>'+t(l)+'</span>','nav'+i,page===i||page===4&&i===1?'selected':'')}).join('')
+const goalHtml=teacherView?'':`<div class="goal">${icon('star')} <b>${t('Lesson goal|पाठ का लक्ष्य|Meta de lecciones')}</b><progress max="3" value="${count}"></progress>${count} / 3 ${t(completed)}</div>`
+root.innerHTML=`<aside><div class="brand">${logo}MindTrace</div><nav>${navHtml}</nav>${goalHtml}</aside>
+<main><header>${headerTitle}<div class="controls">${page===4&&window.speechSynthesis?btn(icon('sound')+'<span>'+t('Listen|सुनो|Escuchar')+'</span>','listen','listen'):''}<label class="language">${icon('globe')}<select aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header>${page===7?'<div id="classes"></div>':page===6?'<div id="planner"></div>':page===5?Reality.workspace():page===4?lesson():trackPicker()+dashboard()}</main>`
 root.querySelectorAll('.choices button').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('active')))
 mountStudio()
 mountTopicStudio()

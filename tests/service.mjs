@@ -72,6 +72,8 @@ try{
  assert.equal((await student('gemini',{mode:'feedback',lesson:0,text:'secant slope in the limit'})).text,'BOTH')
  assert.equal((await student('gemini',{mode:'lesson',topic:'Momentum',reply:'8 kg m/s',prior:'Tutor: What is 4*2?'})).text,'BOTH')
  assert.equal((await student('gemini',{mode:'custom',topic:'Osmosis'})).text,'BOTH')
+ await student('gemini',{mode:'teachPlan',topic:'Momentum'},403)
+ assert.equal((await a('gemini',{mode:'teachPlan',topic:'Momentum'})).text,'BOTH')
  assert.ok(!JSON.stringify(await student('state')).includes(options.geminiKey))
  const state=await student('state')
  assert.equal(state.practice[0].lesson.variant,1)

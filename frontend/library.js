@@ -1,6 +1,6 @@
 const Library=(()=>{
- const words=text=>text.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu)||[]
- const skip=new Set('the and this that from are for have with how can what who where why their which your into when una los del las que por para como है हैं और'.split(' '))
+ const words=text=>text.toLowerCase().match(/[\p{L}\p{M}]{4,}/gu)||[]
+ const skip=new Set('that this from have with what where when which their your into about explain does also using such been will were more very other than each some then only between through would could there como para sobre esta esto tiene pero porque también द्वारा लिए तथा होता होती नहीं'.split(' '))
  function keyTerms(text){
    const counts=new Map()
    for(const word of words(text))if(!skip.has(word))counts.set(word,1+(counts.get(word)||0))
@@ -17,37 +17,80 @@ const Library=(()=>{
  function mount(){
    const el=document.getElementById('bookTools')
    if(!el)return
-   let index=0,prior='',previousHits=[]
+   let index=0,prior='',previousHits=[],qaLog=[]
    const parts=[]
    pages.forEach((text,i)=>{
      const heading=text.match(/(?:chapter|unit|capítulo|अध्याय)\s+[\dIVX]+[^.]{0,50}/i)?.[0]
      if(!parts.length||heading||i-parts.at(-1).start>=10)parts.push({start:i,heading:heading||'Pages '+(i+1)+'–'+Math.min(i+10,pages.length),text:''})
      parts.at(-1).text+=' '+text
    })
+   const allowByok=!isClassroom||Classes.enabled
+   function sectionExcerpts(part){
+     return pages.slice(part.start,part.start+10).map((txt,offset)=>({i:part.start+offset,s:txt.replace(/\s+/g,' ').trim().slice(0,550)})).filter(x=>x.s).slice(0,5)
+   }
    function paint(){
      const part=parts[index],terms=keyTerms(part.text)
      const related=parts.filter(p=>p!==part&&keyTerms(p.text).some(x=>terms.includes(x)))
-     el.innerHTML='<details open><summary>'+t('Explore your notes|नोट्स खोजें|Explorar apuntes')+'</summary><form><label>' + t('Search by question or keyword|प्रश्न या शब्द से खोजें|Buscar por pregunta o palabra') + '<input type="search" required maxlength="200"></label><button class="solid">' + t('Find passages|अंश खोजें|Buscar fragmentos') + '</button></form><div class="results"></div>'+
+     const flashcards=terms.map(word=>{
+       const passage=part.text.split(/[.!?।]/).find(s=>s.toLowerCase().includes(word)&&s.trim().length>20)||''
+       if(!passage)return ''
+       const i=passage.toLowerCase().indexOf(word)
+       const excerpt=passage.slice(Math.max(0,i-90),i)+' ____ '+passage.slice(i+word.length,i+word.length+110)
+       return '<details><summary>'+escapeText(excerpt.trim())+'</summary><b>'+escapeText(word)+'</b></details>'
+     }).filter(Boolean).join('')
+     const qaHtml=qaLog.map(([q,a])=>'<div class="ai-msg"><b>'+escapeText(q)+'</b>'+a.split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>'<p>'+escapeText(s)+'</p>').join('')+'</div>').join('')
+     el.innerHTML='<details open><summary>'+t('Section passages & flashcards|खंड के अंश और फ्लैशकार्ड|Fragmentos y tarjetas por sección')+'</summary><form><label>' + t('Search passages or ask a question|अंश खोजें या प्रश्न पूछें|Buscar fragmentos o hacer una pregunta') + '<input type="search" required maxlength="200" placeholder="'+t('Keyword or question…|शब्द या प्रश्न…|Palabra clave o pregunta…')+'"></label><button class="solid">' + t('Find passages|अंश खोजें|Buscar fragmentos') + '</button></form><div class="results"></div>'+
        '<label>' + t('Section|खंड|Sección') + '<select>'+parts.map((p,i)=>'<option value="'+i+'" '+(index===i?'selected':'')+'>'+escapeText(p.heading)+'</option>').join('')+'</select></label>'+
-       '<p>'+terms.map(escapeText).join(' · ')+'</p><p>Connected by shared terms · '+(related.map(p=>escapeText(p.heading)).join(', ')||'—')+'</p>'+
-       terms.map(word=>{
-         const passage=part.text.split(/[.!?।]/).find(s=>s.toLowerCase().includes(word))||''
-         const i=passage.toLowerCase().indexOf(word)
-         const excerpt=passage.slice(Math.max(0,i-90),i)+' ____ '+passage.slice(i+word.length,i+word.length+110)
-         return '<details><summary>'+escapeText(excerpt)+'</summary><b>'+escapeText(word)+'</b></details>'
-       }).join('')+'</details>'
+       '<p class="pdf-terms">'+(terms.map(escapeText).join(' · ')||'—')+'</p><p>'+t('Related sections|संबंधित खंड|Secciones relacionadas')+' · '+(related.map(p=>escapeText(p.heading)).join(', ')||'—')+'</p>'+
+       flashcards+'</details>'
      const form=el.querySelector('form')
-     form.insertAdjacentHTML('afterend',Classes.aiButton('document','Ask about these notes|नोट्स के बारे में पूछें|Preguntar sobre los apuntes','Sends your question, recent conversation and matching excerpts to Google. Avoid private material.|Google को सवाल, हाल की बातचीत और अंश भेजता है। निजी जानकारी न दें।|Envía tu pregunta, conversación reciente y fragmentos a Google. Evita información privada.'))
-     Classes.bindAI(el,()=>{
-       const text=form.querySelector('input').value.trim()
-       if(!text)throw Error('Enter a question first.')
-       const hits=search(text)
-       const selected=hits.length?hits:previousHits
-       if(!selected.length)throw Error('No matching passages. Include a term from the PDF.')
-       previousHits=selected
-       const excerpts=selected.map(h=>'[p. '+(h.i+1)+'] '+h.s).join('\n')
-       return {text,excerpts,prior}
-     },({text},answer)=>{prior=(prior+'\nQuestion: '+text+'\nAnswer: '+answer).slice(-1200)})
+     if(Classes.aiReady()){
+       form.insertAdjacentHTML('afterend',Classes.aiButton('document','Ask about these notes|नोट्स के बारे में पूछें|Preguntar sobre los apuntes','Uses matching passages (or section overview) with page citations [p. N].|मिलते-जुलते अंश (या खंड सारांश) से [p. N] संदर्भ सहित उत्तर देता है।|Usa fragmentos coincidentes (o resumen) con citas [p. N].'))
+     }else if(allowByok){
+       form.insertAdjacentHTML('afterend','<div class="ai-help"><button type="button" class="pill" data-ai="document">Gemini · '+t('Ask about these notes|नोट्स के बारे में पूछें|Preguntar sobre los apuntes')+'</button><small>'+t('Uses your session Gemini key with page citations [p. N].|आपकी सत्र Gemini कुंजी से [p. N] संदर्भ सहित उत्तर देता है।|Usa tu clave de Gemini de sesión con citas [p. N].')+'</small><div aria-live="polite"></div></div>')
+     }
+     const live=el.querySelector('.ai-help [aria-live]')
+     if(live&&qaHtml)live.innerHTML='<div class="ai-chat-log">'+qaHtml+'</div>'
+     const aiBtn=el.querySelector('[data-ai=document]')
+     if(aiBtn&&live){
+       aiBtn.onclick=async e=>{
+         e.stopPropagation()
+         const text=form.querySelector('input').value.trim()||'Summarize the key ideas in this section.'
+         const hits=search(text)
+         const selected=hits.length?hits:(previousHits.length?previousHits:sectionExcerpts(part))
+         if(!selected.length){live.textContent='No text found in this section.';return}
+         previousHits=selected
+         const excerpts=selected.map(h=>'[p. '+(h.i+1)+'] '+h.s).join('\n')
+         aiBtn.disabled=true
+         live.textContent=t('Thinking…|सोच रहा हूँ…|Pensando…')
+         try{
+           let answer
+           if(Classes.aiReady()){
+             answer=(await Classes.api('gemini',{lang,mode:'document',text,excerpts,prior})).text
+           }else{
+             const key=(document.getElementById('pdfGeminiKey')?.value||sessionStorage.mtGeminiKey||'').trim()
+             if(!key)throw Error(t('Enter a Gemini API key above or sign in first.|ऊपर Gemini API कुंजी दर्ज करें या साइन इन करें।|Ingresa una clave de Gemini arriba o inicia sesión.'))
+             sessionStorage.mtGeminiKey=key
+             const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+               method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+               body:JSON.stringify({
+                 systemInstruction:{parts:[{text:'Answer clearly using ONLY the supplied PDF excerpts. Cite page numbers [p. N].'}]},
+                 contents:[{role:'user',parts:[{text:JSON.stringify({question:text,excerpts,prior})}]}],
+                 generationConfig:{maxOutputTokens:700}
+               })
+             })
+             if(!res.ok)throw Error('Gemini HTTP '+res.status)
+             const data=await res.json()
+             answer=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim()
+           }
+           prior=(prior+'\nQuestion: '+text+'\nAnswer: '+answer).slice(-1200)
+           qaLog.push([text,answer])
+           qaLog=qaLog.slice(-4)
+           live.innerHTML='<div class="ai-chat-log">'+qaLog.map(([q,a])=>'<div class="ai-msg"><b>'+escapeText(q)+'</b>'+a.split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>'<p>'+escapeText(s)+'</p>').join('')+'</div>').join('')+'</div>'
+         }catch(err){live.textContent=err.message}
+         finally{aiBtn.disabled=false}
+       }
+     }
    }
    el.onclick=e=>e.stopPropagation()
    el.onchange=e=>{e.stopPropagation();if(e.target.tagName==='SELECT'){index=+e.target.value;paint()}}

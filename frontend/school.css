@@ -100,3 +100,19 @@
 .ai-reply-form{display:grid;gap:8px}
 .ai-reply-form textarea{width:100%;box-sizing:border-box;border:1px solid #b6afd9;border-radius:12px;padding:10px 12px;font:inherit;background:#fff;resize:vertical}
 .ai-reply-form button{justify-self:start}
+.pdf-meta{margin:0 0 10px;color:#595773;font-size:14px}
+.pdf-key-row{display:grid;gap:6px;margin:10px 0}
+.pdf-key-row input{border:1px solid #b6afd9;border-radius:12px;padding:10px 12px;font:inherit;background:#fff;max-width:420px}
+.study-card,.study-note,.study-ai-card{margin:12px 0;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid #d4cdef}
+.study-card h4{margin:0 0 6px;color:#5236c9;font-size:15px}
+.study-card p,.study-note p,.study-ai-card p{margin:6px 0 0;line-height:1.55}
+.study-ai-card{background:linear-gradient(135deg,#faf8ff 0,#eef9f5 100%);border-color:#bde2d4}
+.study-ai-card strong{color:#15583f}
+.study-evidence{display:grid;gap:8px;margin:8px 0}
+.pdf-terms{color:#5236c9;font-weight:600}
+.teach-plan-card{margin-top:14px;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid #d4cdef}
+.teach-plan-card h4{margin:0 0 8px;font-size:18px;color:#3d2496}
+.teach-plan-card ol{margin:8px 0 12px;padding-left:20px;display:grid;gap:6px}
+.plan-poll{padding:12px 14px;border-radius:14px;background:#f7f5ff;border:1px solid #dcd5f5}
+.plan-poll ul{margin:6px 0 10px;padding-left:20px}
+.plan-poll select{border:1px solid #b6afd9;border-radius:12px;padding:10px 12px;font:inherit;background:#fff}
