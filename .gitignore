@@ -1,4 +1,9 @@
 MindTrace.zip
+MindTrace-*.zip
 .edge-test/
 .env*
 node_modules/
+dist/
+.secrets/
+amplify.local.json
+.amplify/

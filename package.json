@@ -1,0 +1,17 @@
+{
+ "name": "mindtrace",
+ "private": true,
+ "scripts": {
+  "build": "node build.mjs",
+  "test": "node test.cjs && node cloud.test.mjs"
+ },
+ "dependencies": {
+  "@aws-amplifygen3/backend-client-js": "1.0.0",
+  "pdfjs-dist": "^6.5.438"
+ },
+ "devDependencies": {
+  "@electric-sql/pglite": "^0.3.14",
+  "esbuild": "^0.27.0",
+  "playwright-core": "^1.55.0"
+ }
+}
