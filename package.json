@@ -3,7 +3,9 @@
  "private": true,
  "scripts": {
   "build": "node build.mjs",
-  "test": "node tests/test.cjs && node tests/cloud.test.mjs",
+  "test": "node tests/test.cjs && node tests/models.test.cjs && node tests/cloud.test.mjs",
+  "classroom": "node build.mjs --classroom",
+  "test:classroom": "npm run classroom && node tests/labs.test.mjs",
   "eval": "node tests/eval.mjs"
  },
  "dependencies": {
