@@ -1,13 +1,10 @@
 import { build } from 'esbuild'
-import { mkdir, copyFile, readFile, writeFile, rm } from 'node:fs/promises'
+import { mkdir, copyFile, readFile, writeFile } from 'node:fs/promises'
 const campus=process.argv.includes("--campus")
 const classroom=campus||process.argv.includes("--classroom")
 const out=campus?"campus":classroom?"classroom":"dist"
-const url = !classroom && process.env.AMPLIFY_BACKEND_URL
-const key = !classroom && process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY
-if (Boolean(url) !== Boolean(key)) throw Error('Both Amplify backend settings are required')
 await mkdir(out, { recursive:true })
-for(const f of ['school.css','planner.js','classes.js','library.js','advanced.js'])await copyFile('frontend/'+f,out+'/'+f)
+for(const f of ['school.css','planner.js','classes.js','study.js','library.js','advanced.js'])await copyFile('frontend/'+f,out+'/'+f)
 if(campus){
   await mkdir(out+'/ocr',{recursive:true})
   for(const lang of ['eng','spa','hin'])await copyFile('node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int/'+lang+'.traineddata.gz',out+'/ocr/'+lang+'.traineddata.gz')
@@ -27,12 +24,5 @@ if(classroom)html=html.replace('<head>',`<head>
 <meta name="mindtrace-mode" content="classroom">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">`)
 if(campus)html=html.replace('<head>','<head><meta name="mindtrace-server" content="enabled">').replace("script-src 'self' blob:","script-src 'self' blob: 'wasm-unsafe-eval'")
-if (url && key) {
-  await build({
-    entryPoints:['backend/cloud.mjs'], bundle:true, minify:true, outfile:out+'/cloud.js',
-    define:{BACKEND_URL:JSON.stringify(url), PUBLIC_KEY:JSON.stringify(key)}
-  })
-  html = html.replace('</head>','<script defer src="cloud.js"></script>\n</head>')
-} else await rm(out+'/cloud.js',{force:true})
 await writeFile(out+'/index.html',html)
-console.log(campus?'Connected build ready':classroom?'Offline classroom build ready':url?'Amplify account backups enabled':'Guest build ready')
+console.log(campus?'Connected build ready':classroom?'Offline classroom build ready':'Guest build ready')

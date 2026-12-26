@@ -1,8 +1,10 @@
 # MindTrace connected classroom
 
+The [pilot operations guide](ops/OPERATIONS.md) covers private PDFs, optional model explanations, email verification, external sign-in, WebSockets, automated snapshots, recovery and deployment.
+
 ## Start on one computer
 
-Install Node.js 24. Extract the entire connected ZIP to a writable folder. Double-click **Start-MindTrace.cmd** on Windows or run `node backend/school.mjs` from the extracted folder. The ZIP already contains the browser build. From a source checkout instead, run `npm ci` followed by `npm start`.
+Install Node.js 24. From this source checkout run `npm ci` followed by `npm start`. You can also use **Start-MindTrace.cmd** on Windows after installing dependencies. Earlier ZIP builds do not contain the new features.
 
 Open [MindTrace](http://127.0.0.1:4173) and keep the terminal open. Stop with Ctrl+C. No cloud account or AI key is required. Guest study works without registration. Guest progress and personal cards can disappear when the tab closes.
 
@@ -18,15 +20,15 @@ Open [MindTrace](http://127.0.0.1:4173) and keep the terminal open. Stop with Ct
 
 - The study plan uses a prerequisite map, practice history and scheduled reviews. Recall estimates are heuristics. Twenty practice topics use question templates. Learners can create their own cards. New controls are partly English-only.
 - The lab includes 11 core activities and 15 additional experiments, including a projected 3D trajectory, a small XOR network, chemistry and circuits. These are simplified teaching models.
-- PDF search returns matching passages with page references. Chapter grouping can fall back to page ranges. Printed OCR runs in the browser for up to 12 textless pages per document in English, Hindi or Spanish. Check recognized text before studying from it. Search does not generate semantic answers.
+- PDF search returns matching passages with page references. Chapter grouping can fall back to page ranges. Printed OCR runs in the browser for up to 12 textless pages per document in English, Hindi or Spanish. Check recognized text before studying from it. The separate Explain panel builds a lesson from relevant passages for any subject. Model-based simplification is optional.
 - Google Classroom sharing needs a reachable HTTPS URL. Moodle XML exports questions. Neither provides two-way grade or roster sync. Test imports in a disposable course first.
 
 ## Operating a pilot
 
-The server binds to loopback only. Other devices require an HTTPS reverse proxy on the server. Set `MT_ORIGIN` to the exact public HTTPS origin without a trailing slash. Configure the proxy to preserve the original Origin header. Keep the database and terminal output outside the web root. Set `MT_TEACHER_KEY` privately for a stable invite. `PORT` defaults to 4173. Check `/health` for basic service and database availability.
+Local startup binds to loopback. Other devices require an HTTPS reverse proxy on the server. Set `MT_ORIGIN` to the exact public HTTPS origin without a trailing slash. Configure the proxy to preserve the original Origin header. Keep the database and terminal output outside the web root. Set `MT_TEACHER_KEY` privately for a stable invite. `PORT` defaults to 4173. Check `/health` for basic service and database availability.
 
-Accounts, memberships, answers, grades and practice live in SQLite. Set `MT_DATABASE` to a protected persistent file or use `mindtrace.sqlite` in the launch folder. Stop the service before copying the database and any sidecar files together for backup. Test restores separately. Scheduled cleanup removes practice, audit entries and tasks older than 180 days from creation, including associated answers. Removing a learner deletes their answers for that class. Deleting a teacher account also deletes owned classes. Backups and exports need their own deletion schedule.
+Accounts, memberships, answers, grades and practice use Supabase PostgreSQL when SUPABASE_DB_URL is set. See [setup](ops/OPERATIONS.md#supabase). The following file settings apply to local SQLite mode. Set `MT_DATABASE` to a protected persistent file or use `mindtrace.sqlite` in the launch folder. Stop the service before copying the database and any sidecar files together for backup. Test restores separately. Scheduled cleanup removes practice, audit entries and tasks older than 180 days from creation, including associated answers. Removing a learner deletes their answers for that class. Deleting a teacher account also deletes owned classes. Backups and exports need their own deletion schedule.
 
-Use aliases and sample records until access, retention, recovery, accessibility, load and privacy have been reviewed for your deployment. There is no institution workspace, SSO or managed account recovery. The connected build defaults to local feedback.
+Use aliases and sample records until access, retention, recovery, accessibility, load and privacy have been reviewed for your deployment. There is no institution workspace. Optional provider sign-in and email recovery need configuration. The connected build defaults to local feedback.
 
 From source, run `npm test`, `npm run test:school` and `npm run test:classroom`. The browser suites use Edge. The connected tests use disposable data.

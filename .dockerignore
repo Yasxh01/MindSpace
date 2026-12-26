@@ -1,0 +1,9 @@
+**
+!package.json
+!package-lock.json
+!build.mjs
+!frontend/
+!frontend/**
+!backend/
+!backend/school.mjs
+!backend/platform.mjs

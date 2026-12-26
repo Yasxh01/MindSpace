@@ -122,6 +122,16 @@ try{
  const pdf=await sample.pdf()
  await student.setInputFiles('#pdf',{name:'scan.pdf',mimeType:'application/pdf',buffer:pdf})
  await student.locator('#bookTools form input').waitFor({timeout:25000})
+ await student.locator('#shelf button').first().click()
+ await student.getByText('scan.pdf',{exact:true}).waitFor()
+ await sample.setContent('<p>Photosynthesis is the process by which plants convert light into chemical energy. For example, leaves absorb sunlight.</p>')
+ await student.setInputFiles('#pdf',{name:'biology.pdf',mimeType:'application/pdf',buffer:await sample.pdf()})
+ await student.locator('#study [aria-live]').getByText(/chemical energy/).first().waitFor()
+ await student.fill('#study input','What is photosynthesis?')
+ await student.click('#study form button')
+ assert.match(await student.innerText('#study [aria-live]'),/chemical energy/)
+ await student.getByText('scan.pdf',{exact:true}).click()
+ await student.locator('#study [aria-live]').getByText(/binary/i).first().waitFor({timeout:25000})
  await student.fill('#bookTools form input','Binary')
  await student.click('#bookTools form button')
  assert.match(await student.innerText('.results'),/binary/i)
@@ -129,6 +139,13 @@ try{
  for(const i of [0,2,6,7,5]){
    await student.click('[data-action=nav'+i+']')
    assert.ok(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow page '+i)
+ }
+ assert.deepEqual(errors,[])
+ for(const choice of [1,2,0]){
+   await student.selectOption('.language select',String(choice))
+   await student.click('[data-action=nav6]')
+   assert.ok(await student.evaluate(()=>Array.from({length:20},(_,i)=>Planner.generate(i)).every(q=>q[0]&&q[2]&&Number.isFinite(q[1]))))
+   await student.click('[data-action=nav7]')
  }
  assert.deepEqual(errors,[])
  await student.click('[data-action=signout]')

@@ -17,6 +17,7 @@ root.innerHTML=`<aside><div class="brand">${logo}MindTrace</div><nav>${navLabels
 <main><header>${page===4?btn(icon('back')+t(lessons[id][1]),step>0&&step<4?'back':'nav1','back'):'<strong>'+t(navLabels[page>4?page-1:page])+'</strong>'}<div class="controls">${page===4&&window.speechSynthesis?btn(icon('sound')+'<span>'+t('Listen|सुनो|Escuchar')+'</span>','listen','listen'):''}<label class="language">${icon('globe')}<select aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header>${page===7?'<div id="classes"></div>':page===6?'<div id="planner"></div>':page===5?Reality.workspace():page===4?lesson():trackPicker()+dashboard()}</main>`
 root.querySelectorAll('.choices button').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('active')))
 mountStudio()
+if(typeof document.querySelector==="function")document.querySelector("nav .selected")?.setAttribute("aria-current","page")
 Reality.mount()
 if(page===2)root.querySelector('main').insertAdjacentHTML?.('afterbegin','<div id="planner"></div>')
 if(typeof document.querySelector==='function'){
@@ -24,7 +25,7 @@ if(typeof document.querySelector==='function'){
  if(Classes.who())root.querySelector('aside').insertAdjacentHTML('beforeend',btn(t('Sign out|साइन आउट|Salir'),'signout','endSession'))
  else if(Classes.enabled)root.querySelector('aside').insertAdjacentHTML('beforeend',btn(t('End session|सत्र समाप्त करें|Finalizar sesión'),'endSession','endSession'))
  if(page===6||page===2)Planner.bind()
- if(page===1)Library.mount()
+ if(page===1){Library.mount();Study.mount();Study.shelf()}
  Classes.mount()
 }
 if(page===2)root.querySelector('main').insertAdjacentHTML?.('beforeend',Reality.review())
@@ -35,8 +36,7 @@ if(page===3){
     root.querySelector('.panel').insertAdjacentHTML('afterbegin','<p>Account history · Manage saved practice under My classes → Account.</p>')
     return
   }
-  if(!basic&&!Classes.enabled)window.mountCloud?.()
-  root.querySelector('.panel:not(.cloud)')?.insertAdjacentHTML?.('afterbegin',
+  root.querySelector('.panel')?.insertAdjacentHTML?.('afterbegin',
     '<p class="device">'+t('Progress on this device · Clear it before sharing this device.|इस डिवाइस की प्रगति · डिवाइस साझा करने से पहले इसे मिटाएँ।|Progreso en este dispositivo · Bórralo antes de compartir el dispositivo.')+'</p>')
 }
 }
@@ -74,7 +74,7 @@ case 'endSession':
  }
  return
 case 'track':switchTrack(n===1);break
-case 'forget':pages=[];checks.clear();fileMessage='';break
+case 'forget':Study.setFile(null);pages=[];checks.clear();fileMessage='';break
 case 'quiz':checks.set(Math.floor(n/3),n%3===0);render();return
 case 'mic':recordVoice();return
 case 'explain':answerNova(document.getElementById('reply').value);return

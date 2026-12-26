@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    env_file: .env
+    environment:
+      MT_ORIGIN: https://${MT_DOMAIN:?Set MT_DOMAIN}
+      MT_TEACHER_KEY: ${MT_TEACHER_KEY:?Set MT_TEACHER_KEY}
+      MT_DATABASE: /data/mindtrace.sqlite
+      MT_BACKUP_DIR: /data/backups
+      PORT: 4173
+    volumes:
+      - data:/data
+  proxy:
+    image: caddy:2-alpine
+    network_mode: host
+    restart: unless-stopped
+    command: ["caddy", "reverse-proxy", "--from", "${MT_DOMAIN:?Set MT_DOMAIN}", "--to", "127.0.0.1:4173"]
+    volumes:
+      - certificates:/data
+volumes:
+  data:
+  certificates:

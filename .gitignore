@@ -12,5 +12,6 @@ campus/
 *.log
 MindTrace-Classroom.zip
 .secrets/
-amplify.local.json
-.amplify/
+
+.backups/
+*.partial

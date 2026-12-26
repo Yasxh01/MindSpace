@@ -7,6 +7,16 @@ import assert from 'node:assert/strict'
 const folder=await mkdtemp(join(tmpdir(),'mindtrace-'))
 const options={file:join(folder,'test.sqlite'),teacherKey:randomUUID()}
 let server,origin
+if(process.argv.includes('--postgres')){
+ const {PGlite}=await import('@electric-sql/pglite')
+ const {schema}=await import('../backend/postgres.mjs')
+ const {readFile}=await import('node:fs/promises')
+ const db=new PGlite()
+ const sql=await readFile(schema,'utf8')
+ await db.exec(sql)
+ await db.exec(sql)
+ options.postgresPool=db
+}
 async function open(){
  server=school(options)
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
@@ -60,5 +70,6 @@ try{
  console.log('Restart persistence, roles, deadlines, scoring, sign-in, removal and deletion passed')
 }finally{
  if(server?.listening)await close()
+ await options.postgresPool?.close()
  await rm(folder,{recursive:true,force:true})
 }

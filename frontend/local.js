@@ -30,7 +30,7 @@ function mountStudio(){
   if(typeof document.querySelector!=='function')return
   if(page===0){
     document.querySelector('.cards').insertAdjacentHTML('afterend','<div class="tools">'+
-      btn(icon('book')+t(fileTitle),'nav1','option')+btn(icon('map')+t(twinTitle),'nav2','option')+'</div>')
+      btn(icon('map')+t(twinTitle),'nav2','option')+'</div>')
   }
   if(page!==4||step!==2){
     answerParts=[false,false]

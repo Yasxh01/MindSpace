@@ -1,4 +1,8 @@
 @echo off
 cd /d "%~dp0"
-node backend/school.mjs
+if exist package.json (
+  call npm.cmd start
+) else (
+  node backend/school.mjs
+)
 pause

@@ -27,8 +27,8 @@ const Library=(()=>{
    function paint(){
      const part=parts[index],terms=keyTerms(part.text)
      const related=parts.filter(p=>p!==part&&keyTerms(p.text).some(x=>terms.includes(x)))
-     el.innerHTML='<details open><summary>'+t('Explore your notes|नोट्स खोजें|Explorar apuntes')+'</summary><form><label>Search by question or keyword<input type="search" required maxlength="200"></label><button class="solid">Find passages</button></form><div class="results"></div>'+
-       '<label>Section<select>'+parts.map((p,i)=>'<option value="'+i+'" '+(index===i?'selected':'')+'>'+escapeText(p.heading)+'</option>').join('')+'</select></label>'+
+     el.innerHTML='<details open><summary>'+t('Explore your notes|नोट्स खोजें|Explorar apuntes')+'</summary><form><label>' + t('Search by question or keyword|प्रश्न या शब्द से खोजें|Buscar por pregunta o palabra') + '<input type="search" required maxlength="200"></label><button class="solid">' + t('Find passages|अंश खोजें|Buscar fragmentos') + '</button></form><div class="results"></div>'+
+       '<label>' + t('Section|खंड|Sección') + '<select>'+parts.map((p,i)=>'<option value="'+i+'" '+(index===i?'selected':'')+'>'+escapeText(p.heading)+'</option>').join('')+'</select></label>'+
        '<p>'+terms.map(escapeText).join(' · ')+'</p><p>Connected by shared terms · '+(related.map(p=>escapeText(p.heading)).join(', ')||'—')+'</p>'+
        terms.map(word=>{
          const passage=part.text.split(/[.!?।]/).find(s=>s.toLowerCase().includes(word))||''

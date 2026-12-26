@@ -4,8 +4,7 @@ import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 
-const env={...process.env,AMPLIFY_BACKEND_URL:'https://example.invalid',AMPLIFY_BACKEND_PUBLISHABLE_KEY:'test'}
-execFileSync(process.execPath,['build.mjs'],{env})
+execFileSync(process.execPath,['build.mjs'])
 const server=createServer(async(req,res)=>{
   const file=req.url==='/'?'/index.html':req.url
   if(!/^\/[a-z]+\.(html|css|js)$/.test(file)){res.writeHead(404).end();return}
@@ -20,22 +19,15 @@ try{
  page.setDefaultTimeout(8000)
  const errors=[]
  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
- await page.route('https://example.invalid/**',route=>route.abort())
  await page.goto('http://127.0.0.1:'+server.address().port)
  await page.setViewportSize({width:390,height:844})
  const click=key=>page.locator('[data-action="'+key+'"]').first().click()
  await click('nav3')
- await page.locator('[data-cloud=open]').click()
- await page.locator('.cloud form').waitFor()
  for(const i of [0,1,2]){
    await page.locator('select').selectOption(String(i))
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  }
  await page.locator('select').selectOption('0')
- await page.fill('[name=email]','test@example.invalid')
- await page.fill('[name=password]','test-password-offline')
- await page.locator('button[value=login]').click()
- await page.getByText('Could not connect.',{exact:false}).waitFor()
  for(const action of ['nav0','start0','pick1','cert1','next','next','teach1','next','test0','next'])await click(action)
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.mtCollegeHistory)[0].pass),true)
  await click('nav2')
@@ -102,11 +94,10 @@ try{
  await page.reload()
  await page.getByText('Pizza fractions',{exact:true}).waitFor()
  await click('nav3')
- assert.equal(await page.locator('.cloud').count(),0)
  assert.equal(await page.locator('article').count(),0)
  await click('nav1')
  await page.setInputFiles('#pdf',{name:'basics.pdf',mimeType:'application/pdf',buffer:pdf})
- await page.getByText('No matching lessons yet.',{exact:false}).waitFor()
+ await page.locator('#study form').waitFor()
  for(const action of ['start2','pick0','cert1','next'])await click(action)
  await page.locator('input[type=range]').fill('4')
  await page.getByText('1/4',{exact:true}).waitFor()
@@ -116,12 +107,11 @@ try{
  for(const action of ['next','test0','next','nav3'])await click(action)
  assert.equal(await page.locator('article').count(),1)
  await click('track0')
- await page.locator('.cloud').waitFor()
  assert.equal(await page.locator('article').count(),1)
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.mtHistory)[0].id),2)
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.mtCollegeHistory)[0].id),0)
  assert.deepEqual(errors,[])
- console.log('Mobile cloud UI, three languages and offline guest fallback passed')
+ console.log('Mobile progress UI, three languages and offline guest fallback passed')
 }finally{
  await browser?.close()
  server.close()

@@ -89,12 +89,6 @@ header{min-height:70px;font-size:20px}
 .steps{gap:6px;font-size:14px}.steps span:not(.current){font-size:0;width:14px;height:14px;border-radius:50%;background:#d8d2ef}
 .listen span{display:none}h2{font-size:22px}.panel p{font-size:16px}.back{text-align:left}.path{gap:10px}.talk svg{width:125px;margin:auto}
 }
-.cloud form{display:grid;gap:12px;max-width:500px}
-.cloud input{border:1px solid #aaa5c6;border-radius:10px;height:46px;padding:8px;cursor:text}
-.cloud .choices{margin:10px 0}
-.account{overflow-wrap:anywhere}
-.cloud [role=status]:not(:empty){margin-top:12px;font-weight:600}
-.cloud button:disabled{opacity:.6}
 .panel .device{margin:0 0 18px;font-size:15px}
 .tools,.trail{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
 .tools .option{background:white;font-size:15px;color:var(--purple)}

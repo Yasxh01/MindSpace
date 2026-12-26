@@ -1,5 +1,8 @@
 const Advanced=(()=>{
  const titles=['Pendulum','Elastic collision','Circular orbit','Equation explorer','Matrix transform','Code stepper','Trees & graphs','Train a model','Molecular geometry','Balance equations','Periodic trends','Circuit builder','Logic gates','Neural network · XOR','3D flight']
+ const translatedTitles=[titles,
+ ['लोलक','प्रत्यास्थ टक्कर','वृत्ताकार कक्षा','समीकरण','मैट्रिक्स रूपांतरण','कोड के चरण','वृक्ष और ग्राफ','मॉडल प्रशिक्षण','आणविक ज्यामिति','समीकरण संतुलन','आवर्त प्रवृत्तियाँ','परिपथ बनाएं','लॉजिक गेट','तंत्रिका नेटवर्क · XOR','3D उड़ान'],
+ ['Péndulo','Colisión elástica','Órbita circular','Ecuaciones','Transformación matricial','Código paso a paso','Árboles y grafos','Entrenar un modelo','Geometría molecular','Equilibrar ecuaciones','Tendencias periódicas','Circuitos','Puertas lógicas','Red neuronal · XOR','Vuelo 3D']]
  const params=[
  [['Length (m)',1,10,3],['Gravity',1,25,10],['Angle °',1,12,10],['Time',0,100,10]],
  [['Mass A',1,10,3],['Mass B',1,10,1],['Time',0,100,40]],
@@ -211,7 +214,7 @@ const Advanced=(()=>{
    }
    return (s?'<svg class="plot" viewBox="0 0 500 220" role="img" aria-label="'+titles[i]+'">'+s+'</svg>':'')+'<pre>'+escapeText(info)+'</pre>'
  }
- function view(){return '<section class="sheet" id="advanced"><small>Experiment studio</small><h2>Build your own example</h2><label>Experiment<select id="mode">'+titles.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select></label><div id="bench"></div></section>'}
+ function view(){return '<section class="sheet" id="advanced"><small>' + t('Experiment studio|प्रयोगशाला|Laboratorio') + '</small><h2>' + t('Build your own example|अपना उदाहरण बनाएँ|Crea tu propio ejemplo') + '</h2><label>' + t('Experiment|प्रयोग|Experimento') + '<select id="mode">'+translatedTitles[lang].map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select></label><div id="bench"></div></section>'}
  function mount(){
    const box=document.getElementById('advanced')
    if(!box)return
@@ -222,7 +225,7 @@ const Advanced=(()=>{
      const i=+q('#mode').value
      q('#bench').innerHTML=(examples[i]?'<label>'+(i===3?'f(x) · use + − * / ^ and sin, cos, sqrt, exp, log':i===5?'Mini language · assignments and conditional jumps':'Training data · x,y')+'<textarea maxlength="12000" rows="5">'+examples[i]+'</textarea></label>':'')+
        (i===7?'<input type="file" accept=".csv" aria-label="CSV">':'')+'<div class="schoolGrid">'+params[i].map(([name,min,max,value])=>'<label>'+name+' <output></output><input type="range" min="'+min+'" max="'+max+'" value="'+value+'"></label>').join('')+'</div>'+
-       (i<3||i===14?'<button class="pill" id="simulate">Play / pause</button>':'')+'<div class="viz"></div>'
+       (i<3||i===14?'<button class="pill" id="simulate">' + t('Play / pause|चलाएँ / रोकें|Reproducir / pausar') + '</button>':'')+'<div class="viz"></div>'
      const controls=[...box.querySelectorAll('input[type=range]')]
      function paint(){
        const values=controls.map(el=>{el.previousElementSibling.textContent=el.value;return +el.value})

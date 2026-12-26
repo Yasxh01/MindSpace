@@ -39,6 +39,7 @@ function readLibrary(file){
   })
   readerReady.then(()=>window.readPages(file,Classes.enabled?['eng','hin','spa'][lang]:null)).then(result=>{
     if(trackAtStart!==lessons)return
+    Study.setFile(file)
     pages=result
     fileMessage=pages.some(Boolean)?'':'No text found. Try a PDF with selectable text.|लिखावट नहीं मिली। टेक्स्ट वाली PDF चुनो।|No se encontró texto. Prueba un PDF con texto seleccionable.'
   }).catch(e=>{
@@ -50,14 +51,14 @@ function readLibrary(file){
 function library(){
  const topics=findTopics(pages)
  return `<section class="panel library"><h2>${t(fileTitle)}</h2>
- <p>${t(basic?'Find gravity, recursion or fractions in a text PDF. Up to 400 pages and 50 MB. Your file stays here.|टेक्स्ट PDF में गुरुत्व, रिकर्शन या भिन्न खोजो। 400 पन्ने और 50 MB तक। फ़ाइल यहीं रहती है।|Busca gravedad, recursión o fracciones en un PDF de texto. Hasta 400 páginas y 50 MB. El archivo se queda aquí.':'Find derivatives, binary search or conditional probability in your notes. Your file stays here. Text PDFs only, up to 400 pages and 50 MB.|नोट्स में अवकलज, बाइनरी सर्च या सशर्त प्रायिकता खोजो। फ़ाइल यहीं रहती है। टेक्स्ट PDF, 400 पन्ने और 50 MB तक।|Busca derivadas, búsqueda binaria o probabilidad condicional en tus apuntes. El archivo se queda aquí. Solo PDF de texto, hasta 400 páginas y 50 MB.')}</p>
+ <p>${t('Study any subject from a PDF. Up to 400 pages and 50 MB. Files stay local unless you save or share them.|किसी भी विषय की PDF पढ़ें। 400 पन्ने और 50 MB तक।|Estudia cualquier tema. Hasta 400 páginas y 50 MB.')}</p><div id="shelf"></div>
  <label class="upload">${icon('book')}${t('Choose PDF|PDF चुनो|Elegir PDF')}<input aria-label="PDF" id="pdf" type="file" accept=".pdf,application/pdf" ${loading?'disabled':''}></label>
  ${pages.length?btn(t('Remove file|फ़ाइल हटाओ|Quitar archivo'),'forget','option'):''}
  <p role="status">${t(fileMessage)}</p>
- ${Classes.enabled?'<p>Printed scans · local OCR on up to 12 image-only pages. Select the document language first.</p>':''}
- ${pages.some(Boolean)?'<div id="bookTools"></div>':''}
+ ${Classes.enabled?'<p>'+t('Printed scans · local OCR on up to 12 image-only pages. Select the document language first.|स्कैन के लिए पहले भाषा चुनें। 12 चित्र पन्नों तक OCR।|Primero elige el idioma. OCR local de hasta 12 páginas escaneadas.')+'</p>':''}
+ ${pages.some(Boolean)?'<div id="study"></div><div id="bookTools"></div>':''}
  ${topics.map(({i,matches})=>`<article><strong>${t(lessons[i][0])} · ${t('Pages|पन्ने|Páginas')} ${matches.map(m=>m.page).join(', ')}</strong>${quickCheck(i,matches[0])}<p>${advice(i)}</p>${btn(t(lessons[i][1])+icon('arrow'),'start'+i,'option')}</article>`).join('')}
- ${!topics.length&&pages.some(Boolean)?t('No matching lessons yet. Pick one below.|अभी कोई मेल नहीं मिला। नीचे से पाठ चुनो।|Sin coincidencias. Elige una lección abajo.'):''}</section>`
+ </section>`
 }
 const checks=new Map()
 function quickCheck(i,{quote,word}){

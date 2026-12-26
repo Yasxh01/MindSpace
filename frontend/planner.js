@@ -1,6 +1,8 @@
 const Planner=(()=>{
  const day=86400000
  const names=['Addition','Multiplication','Division','Powers','Fractions','Percentages','Slope','Derivative','Definite integral','Conditional probability','Binary search','Recursion','Gravity','Matrices','Gradient descent','Momentum','Voltage','Pendulum','Accuracy','Mean']
+ const translated=[names,'जोड़|गुणा|भाग|घात|भिन्न|प्रतिशत|ढाल|अवकलज|निश्चित समाकल|सशर्त प्रायिकता|बाइनरी खोज|रिकर्शन|गुरुत्व|मैट्रिक्स|ग्रेडिएंट डिसेंट|संवेग|वोल्टेज|लोलक|सटीकता|माध्य'.split('|'),'Suma|Multiplicación|División|Potencias|Fracciones|Porcentajes|Pendiente|Derivada|Integral definida|Probabilidad condicional|Búsqueda binaria|Recursión|Gravedad|Matrices|Descenso de gradiente|Momento|Voltaje|Péndulo|Precisión|Media'.split('|')]
+ const display=name=>translated[lang]?.[names.indexOf(name)]||name
  const links=[[],[0],[1],[1],[2],[4],[2],[3,6],[7],[5],[3],[1],[1],[0,1],[7],[12],[1],[12,3],[5],[0,2]]
  const labKeys=['','','','','fraction','probability','calculus','calculus','calculus','probability','binary','recursion','flight','vector','descent','flight','','flight','classifier','overfit']
  const esc=v=>escapeText(String(v??'')).replaceAll('"','&quot;')
@@ -39,7 +41,28 @@ const Planner=(()=>{
      const item=local(noteKey())[i-names.length]
      return [item.prompt,item.answer,item.explanation]
    }
-   return questions[i]
+   const q=questions[i]
+   if(!lang)return q
+   const label=display(names[i])
+   const prompts=[null,null,null,null,
+     '1 / '+(a+1)+' → '+t('decimal|दशमलव|decimal'),
+     a+' / '+(a+b)+' → %',
+     '(0, '+b+'), ('+x+', '+(a*x+b)+')',
+     'f(x) = '+a+'x² + '+b+'x. f′('+x+') = ?',
+     '∫ '+(2*a)+'x dx, 0 → '+x,
+     '|A ∩ B| = '+a+', |B| = '+(a+b)+', P(A | B) = ?',
+     t('Maximum comparisons|अधिकतम तुलनाएँ|Comparaciones máximas')+' · n = '+(2**a-1),
+     'f('+a+') → f(n−1) → f(0). '+t('Calls?|कुल कॉल?|¿Llamadas?'),
+     'v₀ = 0, g = 9.8 m/s², t = '+a+' s. v = ?',
+     '['+a+' '+b+'; 0 1] × ['+c+', '+x+']ᵀ. '+t('First component|पहला घटक|Primera componente'),
+     'L(x) = x², x = '+x+', η = 0.1. x₁ = ?',
+     'm = '+a+' kg, v = '+b+' m/s. p = ?',
+     'R = '+a+' Ω, I = '+b+' A. V = ?',
+     'L = '+a+' m, g = 9.81 m/s². T = ?',
+     '✓ '+a+', ✗ '+b+' → %',
+     [a,b,c,x].join(', ')]
+   const tips=['a + b','a × b','a ÷ b','a² = a × a','1 / n','100 × a / n','Δy / Δx','f′(x) = 2 × '+a+'x + '+b,'['+a+'x²]₀ˣ','|A ∩ B| / |B|','⌊log₂(n)⌋ + 1','n + 1','v = gt','a₁₁x₁ + a₁₂x₂','x₁ = x − η(2x)','p = mv','V = IR','T = 2π√(L/g)','100 × ✓ / (✓ + ✗)','Σx / n']
+   return [label+' · '+(prompts[i]||q[0]),q[1],tips[i]]
  }
  function stats(log,now=Date.now()){
    let streak=0
@@ -81,16 +104,16 @@ const Planner=(()=>{
    const due=info.filter(a=>a.due&&a.due<=Date.now()).sort((a,b)=>a.due-b.due)
    const p=path(goal)
    const lab=Experiments.findIndex(l=>l.key===labKeys[selected])
-   return '<div class="sheet tinted"><small>'+t('Revision planner|पुनरावृत्ति|Repaso')+'</small><h2>'+esc(list[goal])+'</h2><p>'+(p.length>1?'Recommended path · '+p.map(i=>esc(list[i])).join(' → '):'Ready for practice')+'</p><div class="toolbar">'+
-    button(t('Start recommended exercise|अभ्यास शुरू करें|Empezar práctica'),'start',p[0])+(p.length>1?button('Skip to goal','start',goal):'')+(lab>=0?button('Open experiment','lab',lab):'')+'</div>'+
+   return '<div class="sheet tinted"><small>'+t('Revision planner|पुनरावृत्ति|Repaso')+'</small><h2>'+esc(display(list[goal]))+'</h2><p>'+(p.length>1?t('Recommended path · |सुझाया क्रम · |Ruta sugerida · ')+p.map(i=>esc(display(list[i]))).join(' → '):t('Ready for practice|अभ्यास के लिए तैयार|Listo para practicar'))+'</p><div class="toolbar">'+
+    button(t('Start recommended exercise|अभ्यास शुरू करें|Empezar práctica'),'start',p[0])+(p.length>1?button(t('Skip to goal|लक्ष्य पर जाएँ|Ir a la meta'),'start',goal):'')+(lab>=0?button(t('Open experiment|प्रयोग खोलें|Abrir experimento'),'lab',lab):'')+'</div>'+
     '</div>'+
-    (question?'<section class="sheet"><small>'+esc(list[selected])+' · Level '+info[selected].level+'</small><h3>'+esc(question[0])+'</h3>'+
-    (answer===null?'<form data-response><label>Answer · round numbers to two decimals<input name="response" required maxlength="250" autocomplete="off"></label><label>Confidence<select name="confidence">'+cert.map((c,i)=>'<option value="'+i+'">'+t(c)+'</option>').join('')+'</select></label><button class="solid">Check answer</button></form>':
-    '<p><strong>'+(answer?'Correct':'Review')+' · '+esc(typeof question[1]==='number'?Number(question[1].toFixed(2)):question[1])+'</strong></p><p>'+esc(question[2])+'</p><div class="toolbar">'+button('Next exercise','start',p[0])+button('Finish','finish')+'</div>')+'</section>':'')+
-    '<div class="schoolGrid"><section class="sheet"><h3>Study plan · '+due.length+' due</h3><p>After a correct answer, review in 1, 3, 7, 14 and 30 days. Errors return immediately.</p>'+
-    [...due,...info.filter(a=>a.due>Date.now()).sort((a,b)=>a.due-b.due)].map(a=>'<div class="schedule">'+button(esc(a.name),'choose',a.i)+(a.due<=Date.now()?'Due now':new Date(a.due).toLocaleDateString())+'</div>').join('')+
-    '<label>Choose a topic<select data-topics>'+list.map((v,i)=>'<option value="'+i+'" '+(i===goal?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label></section>'+
-    '<section class="sheet"><h3>Make a study card</h3><form data-card>'+['Topic','Question','Answer','Explanation'].map(s=>'<label>'+s+'<input required name="'+s+'" maxlength="'+(s==='Topic'?80:250)+'"></label>').join('')+'<button class="solid">Save on this device</button></form></section></div>'
+    (question?'<section class="sheet"><small>'+esc(display(list[selected]))+' · Level '+info[selected].level+'</small><h3>'+esc(question[0])+'</h3>'+
+    (answer===null?'<form data-response><label>' + t('Answer · round numbers to two decimals|उत्तर · दो दशमलव तक|Respuesta · redondea a dos decimales') + '<input name="response" required maxlength="250" autocomplete="off"></label><label>' + t('Confidence|आत्मविश्वास|Confianza') + '<select name="confidence">'+cert.map((c,i)=>'<option value="'+i+'">'+t(c)+'</option>').join('')+'</select></label><button class="solid">' + t('Check answer|उत्तर जाँचें|Comprobar respuesta') + '</button></form>':
+    '<p><strong>'+(answer?'Correct':'Review')+' · '+esc(typeof question[1]==='number'?Number(question[1].toFixed(2)):question[1])+'</strong></p><p>'+esc(question[2])+'</p><div class="toolbar">'+button(t('Next exercise|अगला अभ्यास|Siguiente ejercicio'),'start',p[0])+button(t('Finish|समाप्त|Terminar'),'finish')+'</div>')+'</section>':'')+
+    '<div class="schoolGrid"><section class="sheet"><h3>'+t('Study plan|अध्ययन योजना|Plan de estudio')+' · '+due.length+' '+t('due|बाकी|pendientes')+'</h3><p>'+t('After a correct answer, review in 1, 3, 7, 14 and 30 days. Errors return immediately.|सही उत्तर के बाद 1, 3, 7, 14 और 30 दिन पर दोहराएँ। गलत उत्तर तुरंत दोहराएँ।|Repasa a los 1, 3, 7, 14 y 30 días. Repite los errores de inmediato.')+'</p>'+
+    [...due,...info.filter(a=>a.due>Date.now()).sort((a,b)=>a.due-b.due)].map(a=>'<div class="schedule">'+button(esc(display(a.name)),'choose',a.i)+(a.due<=Date.now()?t('Due now|अभी अभ्यास करें|Repasar ahora'):new Date(a.due).toLocaleDateString())+'</div>').join('')+
+    '<label>' + t('Choose a topic|विषय चुनें|Elige un tema') + '<select data-topics>'+list.map((v,i)=>'<option value="'+i+'" '+(i===goal?'selected':'')+'>'+esc(display(v))+'</option>').join('')+'</select></label></section>'+
+    '<section class="sheet"><h3>' + t('Make a study card|अध्ययन कार्ड बनाएँ|Crear ficha') + '</h3><form data-card>'+['Topic','Question','Answer','Explanation'].map(s=>'<label>'+t(({Topic:'Topic|विषय|Tema',Question:'Question|प्रश्न|Pregunta',Answer:'Answer|उत्तर|Respuesta',Explanation:'Explanation|व्याख्या|Explicación'})[s])+'<input required name="'+s+'" maxlength="'+(s==='Topic'?80:250)+'"></label>').join('')+'<button class="solid">' + t('Save on this device|इस डिवाइस पर सहेजें|Guardar en este dispositivo') + '</button></form></section></div>'
  }
  function map(){
    const list=skills(),full=records()
@@ -110,14 +133,14 @@ const Planner=(()=>{
      return [level*205+5,(levels[level]-1)*88+8]
    })
    const w=levels.length*205,h=Math.max(...levels)*88+10
-   return '<section class="sheet"><h3>Knowledge graph</h3><p>'+log.length+' attempts · '+risk+' confident errors. Dashed cards may be affected by an earlier mistake. Select a topic to practise.</p><div class="toolbar">'+button('−','zoom',-1)+button('+','zoom',1)+button('Today','today')+'</div><label>History · '+log.length+' / '+full.length+'<input data-history type="range" min="0" max="'+full.length+'" value="'+log.length+'"></label>'+
+   return '<section class="sheet"><h3>' + t('Knowledge graph|ज्ञान मानचित्र|Mapa de conocimientos') + '</h3><p>'+log.length+' attempts · '+risk+' confident errors. Dashed cards may be affected by an earlier mistake. Select a topic to practise.</p><div class="toolbar">'+button('−','zoom',-1)+button('+','zoom',1)+button(t('Today|आज|Hoy'),'today')+'</div><label>History · '+log.length+' / '+full.length+'<input data-history type="range" min="0" max="'+full.length+'" value="'+log.length+'"></label>'+
    '<div class="graphScroll"><div class="network" style="width:'+w+'px;height:'+h+'px;zoom:'+zoom+'"><svg width="'+w+'" height="'+h+'" aria-hidden="true">'+
     data.map(({i})=>(links[i]||[]).map(k=>{
      const [x,y]=coords[k],[u,v]=coords[i]
      return '<path d="M'+(x+164)+' '+(y+30)+' C'+(x+195)+' '+(y+30)+' '+(u-30)+' '+(v+30)+' '+u+' '+(v+30)+'" stroke="#9387d9" fill="none" stroke-width="2"/>'
     }).join('')).join('')+'</svg>'+
-    data.map(({i,name,last,strength})=>'<button data-plan="choose" data-id="'+i+'" class="'+(last?.pass?'pass':last?'miss':'')+(impacted(i)?' risk':'')+'" style="left:'+coords[i][0]+'px;top:'+coords[i][1]+'px">'+esc(name)+'<br>'+(last?strength+'%':'Untested')+'</button>').join('')+'</div></div>'+
-    '<p>Estimated recall uses recent correct streaks and elapsed time. It is a scheduling estimate, not a validated grade.</p></section>'
+    data.map(({i,name,last,strength})=>'<button data-plan="choose" data-id="'+i+'" class="'+(last?.pass?'pass':last?'miss':'')+(impacted(i)?' risk':'')+'" style="left:'+coords[i][0]+'px;top:'+coords[i][1]+'px">'+esc(display(name))+'<br>'+(last?strength+'%':t('Untested|अभ्यास बाकी|Sin evaluar'))+'</button>').join('')+'</div></div>'+
+    '<p>'+t('Recall estimates use correct streaks and elapsed time.|अनुमान सही उत्तरों और बीते समय पर आधारित है।|La estimación usa aciertos consecutivos y tiempo transcurrido.')+'</p></section>'
  }
  function bind(){
    const host=document.getElementById('planner')
