@@ -1,62 +1,100 @@
 const root=document.getElementById('app')
 let lang=0, historyLog=[],page=0,id=0,step=0,pick=-1,confidence=-1,teaching=-1,transfer=-1,value=0
-try{lang=Number(localStorage.mtLanguage)||0;historyLog=JSON.parse(localStorage.mtHistory||'[]')}catch{}
+let basic=false
+try{lang=Number(localStorage.mtLanguage)||0;basic=localStorage.mtTrack==='foundations'}catch{}
+const historyKey=()=>basic?'mtHistory':'mtCollegeHistory'
+const trackHistory=[[],[]]
+for(const [i,key] of ['mtCollegeHistory','mtHistory'].entries()){
+ try{const rows=JSON.parse(localStorage[key]||'[]');if(Array.isArray(rows))trackHistory[i]=rows}catch{}
+}
+historyLog=trackHistory[Number(basic)]
 const t=s=>s.split('|')[lang]??s
 const labels=['Home|होम|Inicio','My lessons|मेरे पाठ|Lecciones','Mind map|ज्ञान मानचित्र|Mapa mental','Progress|प्रगति|Progreso']
-const lessons=[
+const collegeLessons=[
 [
-'Science|विज्ञान|Ciencias','A ball in flight|हवा में गेंद|Una pelota en el aire',
-'Explore how gravity works.|देखो गुरुत्वाकर्षण कैसे काम करता है।|Descubre cómo funciona la gravedad.',
-'You throw a ball straight up. At the very top, which way does gravity pull?|गेंद सीधे ऊपर फेंकी। सबसे ऊपर गुरुत्वाकर्षण किस ओर खींचता है?|Lanzas una pelota hacia arriba. En lo más alto, ¿hacia dónde tira la gravedad?',
-['It stops pulling|खींचना बंद करता है|Deja de tirar','Down|नीचे|Hacia abajo'],1,
-'Gravity|गुरुत्वाकर्षण|Gravedad',
-'The ball stops for a moment. Gravity keeps pulling down, so the ball starts to fall.|गेंद एक पल के लिए रुकती है। गुरुत्वाकर्षण नीचे खींचता रहता है, इसलिए गेंद गिरने लगती है।|La pelota se detiene un instante. La gravedad sigue tirando hacia abajo y la pelota empieza a caer.',
-'Move the ball through its flight.|गेंद को रास्ते पर चलाओ।|Mueve la pelota por su recorrido.',
-['Gravity stops when a ball stops.|गेंद रुकते ही गुरुत्वाकर्षण रुक जाता है।|La gravedad se detiene al parar la pelota.','Gravity pulls even when a ball is still.|गेंद स्थिर हो तब भी गुरुत्वाकर्षण खींचता है।|La gravedad actúa incluso si la pelota está quieta.'],
-'At the top, I think the ball will stay in the air. What would make it fall?|मुझे लगता है गेंद ऊपर ही रहेगी। उसे कौन गिराएगा?|Creo que se quedará en el aire. ¿Qué la haría caer?',
-'Now I can explain why the ball comes back down!|अब मुझे समझ आया कि गेंद नीचे क्यों आती है!|¡Ahora sé por qué vuelve a bajar!',
-'At the highest point of a jump, does gravity still pull you down?|छलांग के सबसे ऊँचे बिंदु पर भी क्या गुरुत्वाकर्षण नीचे खींचता है?|En lo más alto de un salto, ¿la gravedad aún tira de ti hacia abajo?',
-['Yes|हाँ|Sí','No|नहीं|No'],0
-],
-[
-'Coding|कोडिंग|Programación','Recursion|रिकर्शन|Recursión',
-'Discover how a countdown stops.|जानो उलटी गिनती कैसे रुकती है।|Descubre cómo parar una cuenta atrás.',
-'A program prints a number, then calls itself with one less. What stops it at zero?|प्रोग्राम एक संख्या दिखाता है और खुद को एक कम संख्या के साथ बुलाता है। शून्य पर इसे क्या रोकेगा?|Un programa muestra un número y se llama con uno menos. ¿Qué lo detiene en cero?',
-['A rule to stop at zero|शून्य पर रुकने का नियम|Una regla para parar en cero','Zero stops it by itself|शून्य अपने आप रोकता है|El cero lo detiene solo'],0,
-'Stopping rules|रुकने के नियम|Reglas de parada',
-'A stopping rule is called a base case. Without it, the next number after zero is −1 and the calls keep going.|रुकने का नियम बेस केस कहलाता है। इसके बिना शून्य के बाद −1 आता है और गिनती जारी रहती है।|La regla de parada se llama caso base. Sin ella, después del cero viene −1 y las llamadas siguen.',
-'Slide to run the countdown.|गिनती चलाने के लिए खिसकाओ।|Desliza para iniciar la cuenta.',
-['Check for zero before calling again.|फिर बुलाने से पहले शून्य की जाँच करो।|Comprueba si es cero antes de volver a llamar.','Just subtract one each time.|हर बार बस एक घटाओ।|Solo resta uno cada vez.'],
-'I reached −1. What check did I miss?|मैं −1 पर पहुँच गया। कौन सी जाँच छूट गई?|Llegué a −1. ¿Qué olvidé comprobar?',
-'I checked for zero and stopped!|मैंने शून्य देखा और रुक गया!|¡Comprobé el cero y paré!',
-'Start at 8 and subtract 2 each time. Which rule ends the calls at 2?|8 से शुरू करके हर बार 2 घटाओ। 2 पर रुकने का नियम क्या है?|Empieza en 8 y resta 2 cada vez. ¿Qué regla detiene las llamadas en 2?',
-['Stop at 0|0 पर रुको|Parar en 0','Stop at 2|2 पर रुको|Parar en 2'],1
-],
-[
-'Math|गणित|Matemáticas','Pizza fractions|पिज़्ज़ा के हिस्से|Fracciones de pizza',
-'Compare slices of the same pizza.|एक पिज़्ज़ा के हिस्सों की तुलना करो।|Compara porciones de una pizza.',
-'Two pizzas are the same size. Which slice is bigger?|दो पिज़्ज़ा बराबर हैं। कौन सा हिस्सा बड़ा है?|Dos pizzas son del mismo tamaño. ¿Qué porción es mayor?',
-['1/8','1/4'],1,'Equal parts|बराबर हिस्से|Partes iguales',
-'Cut the same pizza into more equal slices and each slice gets smaller.|एक ही पिज़्ज़ा के जितने ज़्यादा बराबर टुकड़े होंगे, हर टुकड़ा उतना ही छोटा होगा।|Al cortar la misma pizza en más partes iguales, cada una es más pequeña.',
-'Change the number of slices.|टुकड़ों की संख्या बदलो।|Cambia el número de porciones.',
-['More slices make each one bigger.|ज़्यादा टुकड़े मतलब हर टुकड़ा बड़ा।|Más porciones hacen cada una más grande.','More equal slices make each one smaller.|ज़्यादा बराबर टुकड़े मतलब हर टुकड़ा छोटा।|Más porciones iguales hacen cada una más pequeña.'],
-'Then 8 friends get bigger slices than 4 friends. Can that work with one pizza?|तो 8 दोस्तों को 4 दोस्तों से बड़ा हिस्सा मिलेगा। एक पिज़्ज़ा से कैसे?|Entonces 8 amigos reciben más que 4. ¿Cómo con una sola pizza?',
-'Now I see why one quarter is bigger!|अब समझ आया कि चौथाई बड़ा क्यों है!|¡Ahora sé por qué un cuarto es mayor!',
-'Which is more of the same chocolate bar?|उसी चॉकलेट का कौन सा हिस्सा बड़ा है?|¿Qué parte de la misma barra de chocolate es mayor?',
-['1/3','1/6'],0
+'Calculus|कलन|Cálculo','Instantaneous change|तात्कालिक परिवर्तन|Cambio instantáneo',
+'Compare the tangent and the secant.|स्पर्शरेखा और छेदक की तुलना करें।|Compara la tangente y la secante.',
+'For f(x) = x², what is the instantaneous rate at x = 3?|f(x) = x² में x = 3 पर तात्कालिक दर क्या है?|Para f(x) = x², ¿cuál es la tasa instantánea en x = 3?',
+['9','6'],1,'Derivative|अवकलज|Derivada',
+'The height is x². The secant slope is ((x+h)² − x²)/h = 2x + h. As h approaches zero, the slope approaches 2x.|ऊँचाई x² है। छेदक का ढाल ((x+h)² − x²)/h = 2x + h है। h के शून्य की ओर जाने पर ढाल 2x के पास आता है।|La altura es x². La pendiente secante es ((x+h)² − x²)/h = 2x + h. Cuando h tiende a cero, la pendiente tiende a 2x.',
+'Vary h at x = 3.|x = 3 पर h बदलें।|Cambia h con x = 3.',
+['Use the height x².|ऊँचाई x² लें।|Usa la altura x².','Take the limit of the secant slope.|छेदक के ढाल की सीमा लें।|Calcula el límite de la pendiente secante.'],
+'At x = −1 the height is positive. Is the curve rising?|x = −1 पर ऊँचाई धनात्मक है। क्या वक्र बढ़ रहा है?|En x = −1 la altura es positiva. ¿La curva sube?',
+'The slope can be negative even at positive heights.|धनात्मक ऊँचाई पर भी ढाल ऋणात्मक हो सकता है।|La pendiente puede ser negativa con altura positiva.',
+'Position s(t) = t² metres. What is the velocity at 5 seconds?|स्थिति s(t) = t² मीटर है। 5 सेकंड पर वेग क्या है?|Posición s(t) = t² metros. ¿Velocidad a los 5 segundos?',
+['10 m/s','25 m/s'],0
+],[
+'Algorithms|एल्गोरिदम|Algoritmos','Binary search|बाइनरी सर्च|Búsqueda binaria',
+'Trace how a search space shrinks.|देखें खोज क्षेत्र कैसे घटता है।|Explora cómo se reduce la búsqueda.',
+'For a sorted array, doubling n from 15 to 30 changes worst-case binary search probes from 4 to…|क्रमबद्ध ऐरे में n को 15 से 30 करने पर बाइनरी सर्च की अधिकतम जाँच 4 से कितनी होगी?|En una lista ordenada, si n pasa de 15 a 30, el máximo de consultas binarias pasa de 4 a…',
+['5','8'],0,'Logarithmic growth|लघुगणकीय वृद्धि|Crecimiento logarítmico',
+'Each midpoint probe discards at least half of the remaining sorted array. For n ≥ 1 the maximum is ⌊log₂ n⌋ + 1 probes.|हर मध्य जाँच से बचे हुए क्रमबद्ध ऐरे का कम से कम आधा भाग हटता है। n ≥ 1 के लिए अधिकतम ⌊log₂ n⌋ + 1 जाँच हैं।|Cada consulta central descarta al menos la mitad de la lista ordenada restante. Para n ≥ 1 el máximo es ⌊log₂ n⌋ + 1.',
+'Change the array size.|ऐरे का आकार बदलें।|Cambia el tamaño de la lista.',
+['Halving the range gives logarithmic growth.|क्षेत्र आधा करने से लघुगणकीय वृद्धि होती है।|Reducir a la mitad produce crecimiento logarítmico.','Twice the data always means twice the probes.|दोगुने डेटा में जाँच हमेशा दोगुनी होती है।|El doble de datos siempre duplica las consultas.'],
+'How many candidates survive one midpoint probe?|एक मध्य जाँच के बाद कितने विकल्प बचते हैं?|¿Cuántos candidatos quedan tras una consulta central?',
+'Doubling the input adds one worst-case probe.|इनपुट दोगुना करने पर अधिकतम एक जाँच और लगती है।|Duplicar la entrada añade una consulta al máximo.',
+'At most how many probes for 1,023 sorted keys?|1,023 क्रमबद्ध कुंजियों के लिए अधिकतम कितनी जाँच होंगी?|¿Máximo de consultas para 1023 claves ordenadas?',
+['20','10'],1
+],[
+'Statistics|सांख्यिकी|Estadística','Conditional probability|सशर्त प्रायिकता|Probabilidad condicional',
+'Choose the right reference group.|सही संदर्भ समूह चुनें।|Elige el grupo de referencia.',
+'Of 100 students, 40 code and 12 both code and tutor. What is P(tutor given coder)?|100 छात्रों में 40 कोडिंग करते हैं और 12 कोडिंग व शिक्षण दोनों। कोडिंग करने वालों में शिक्षक कितने प्रतिशत हैं?|De 100 estudiantes, 40 programan y 12 programan y dan tutorías. ¿Qué porcentaje de quienes programan da tutorías?',
+['12%','30%'],1,'Reference group|संदर्भ समूह|Grupo de referencia',
+'P(A given B) = P(A ∩ B) / P(B) for P(B) > 0. Restrict the denominator to B. Here 12 of 40 gives 30%.|P(B) > 0 पर P(A given B) = P(A ∩ B) / P(B)। हर में केवल B समूह लें। यहाँ 40 में से 12 यानी 30%।|P(A dado B) = P(A ∩ B) / P(B) si P(B) > 0. Limita el denominador a B. Aquí 12 de 40 da 30%.',
+'Vary the number of coders. Keep the overlap at 12.|कोडिंग करने वालों की संख्या बदलें। दोनों करने वाले 12 ही रखें।|Cambia el número de programadores. Mantén 12 en común.',
+['Divide by the whole population.|कुल संख्या से भाग दें।|Divide por la población total.','Divide the overlap by the given group size.|दोनों में शामिल संख्या को दिए समूह की संख्या से भाग दें।|Divide la intersección por el tamaño del grupo dado.'],
+'Should students outside the given group count?|क्या दिए समूह से बाहर के छात्रों को गिनें?|¿Cuentan quienes están fuera del grupo dado?',
+'The condition sets the denominator.|शर्त हर तय करती है।|La condición determina el denominador.',
+'Of 200 files, 50 are PDFs and 10 are encrypted PDFs. What fraction of PDFs are encrypted?|200 फ़ाइलों में 50 PDF हैं जिनमें 10 एन्क्रिप्टेड हैं। कितने प्रतिशत PDF एन्क्रिप्टेड हैं?|De 200 archivos, 50 son PDF y 10 son PDF cifrados. ¿Qué porcentaje de los PDF está cifrado?',
+['20%','5%'],0
 ]]
+let lessons=basic?foundations.lessons:collegeLessons
+function switchTrack(isBasic){
+ if(basic===isBasic)return
+ trackHistory[Number(basic)]=historyLog
+ basic=isBasic
+ lessons=basic?foundations.lessons:collegeLessons
+ historyLog=trackHistory[Number(basic)]
+ checks.clear()
+ pages=[]
+ fileMessage=''
+ try{localStorage.mtTrack=basic?'foundations':'college'}catch{}
+}
+function trackPicker(){
+ return '<div class="tracks">'+['College|कॉलेज|Universidad','Foundations|बुनियादी पाठ|Fundamentos'].map((name,i)=>
+ '<button data-action="track'+i+'" aria-pressed="'+(Number(basic)===i)+'">'+t(name)+'</button>').join('')+'</div>'
+}
 const done=i=>historyLog.some(h=>h.id===i&&h.pass)
 const btn=(txt,action,cls='primary')=>`<button class="${cls}" data-action="${action}">${txt}</button>`
 const next=()=>btn(t('Next|आगे|Siguiente')+icon('arrow'),'next')
 const steps=['Predict|अनुमान|Predice','Explore|खोजो|Explora','Teach Nova|नोवा को सिखाओ|Enseña a Nova','Try it|आजमाओ|Practica','Review|समीक्षा|Repasa']
 const completed='Completed|पूरा हुआ|Completado'
-function cards(){return '<div class="cards">'+lessons.map((l,i)=>`<button class="card theme${i}" data-action="start${i}">${scene(i)}<span class="copy"><small>${t(l[0])}</small><strong>${t(l[1])}</strong><span>${t(l[2])}</span><b>${done(i)?icon('check')+t(completed):t('Start lesson|पाठ शुरू करो|Empezar')+icon('arrow')}</b></span></button>`).join('')+'</div>'}
+function experiment(l){
+ const [min,max]=basic?[[0,100],[0,5],[2,8]][id]:[[1,200],[1,1024],[12,100]][id]
+ return '<h2>'+t(l[6])+'</h2><p>'+t(l[7])+'</p><div id="lab" aria-live="polite">'+lab()+'</div><label>'+t(l[8])+'<input type="range" min="'+min+'" max="'+max+'" value="'+value+'"></label>'
+}
+function lab(){
+ if(basic)return (id===2?'<b class="slice">1/'+value+'</b>':'')+foundations.lab()
+ const h=value/100
+ const probes=Math.floor(Math.log2(value))+1
+ const percent=(1200/value).toFixed(1)+'%'
+ const data=[
+   ['h = '+h.toFixed(2),'f(3) = 9','f′(3) = 6','Δf / h = '+(6+h).toFixed(2)],
+   ['n = '+value,'4 × n / 15 ≈ '+(4*value/15).toFixed(1),'⌊log₂ n⌋ + 1 = '+probes,
+     Array.from({length:probes},(_,j)=>Math.floor(value/(2**j))).join(' → ')],
+   ['B = '+value,'12 / 100 = 12%','12 / '+value+' = '+percent,'P(A ∩ B) = 12%']
+ ][id]
+ const [parameter,wrong,right,working]=data
+ const first=pick===lessons[id][5]?right:wrong
+ return '<div><b>'+t('Your rule|आपका नियम|Tu regla')+'</b><p>'+parameter+'</p><strong>'+first+'</strong></div><div><b>'+t('Reference rule|संदर्भ नियम|Regla de referencia')+'</b><p>'+working+'</p><strong>'+right+'</strong></div>'
+}
+function cards(){return '<div class="cards">'+lessons.map((l,i)=>`<button class="card theme${i}" data-action="start${i}">${basic?foundations.scene(i):scene(i)}<span class="copy"><small>${t(l[0])}</small><strong>${t(l[1])}</strong><span>${t(l[2])}</span><b>${done(i)?icon('check')+t(completed):t('Start lesson|पाठ शुरू करो|Empezar')+icon('arrow')}</b></span></button>`).join('')+'</div>'}
 function dashboard(){
 const focus=lessons.findIndex((_,i)=>!done(i))
-if(page===0)return `<section class="hero"><div><small>✦ &nbsp;${t('Hi, I’m Nova!|नमस्ते, मैं नोवा हूँ!|¡Hola, soy Nova!')}</small><h1>${t('Let’s learn together!|चलो साथ सीखें!|¡Aprendamos juntos!')}</h1><p>${t('Make a guess, try an experiment, then teach me what you discovered.|अनुमान लगाओ, प्रयोग करो और जो सीखा वह मुझे सिखाओ।|Haz una predicción, experimenta y enséñame lo que descubriste.')}</p>${btn(t(focus<0?'Practice again|फिर अभ्यास करो|Practica de nuevo':'Start learning|सीखना शुरू करो|Empezar a aprender')+icon('arrow'),'start'+Math.max(focus,0))}</div>${nova}</section>
-<h2>${t('Pick a lesson|पाठ चुनो|Elige una lección')}</h2>${cards()}`
-if(page===1)return cards()
-if(page===2)return lessons.map((l,i)=>`<section class="panel path theme${i}"><small>${t(l[0])}</small><strong>${t(l[6])}</strong>${icon('arrow')}${btn(t(l[1]),'start'+i,'option')}${done(i)?icon('check')+t(completed):''}</section>`).join('')
+if(page===0)return `<section class="hero"><div><small>✦ &nbsp;${t(basic?'Hi, I’m Nova!|नमस्ते, मैं नोवा हूँ!|¡Hola, soy Nova!':'College edition|कॉलेज संस्करण|Universidad')}</small><h1>${t(basic?'Let’s learn together!|चलो साथ सीखें!|¡Aprendamos juntos!':'Test your reasoning|अपना तर्क परखें|Pon a prueba tu razonamiento')}</h1><p>${t(basic?'Make a guess, try an experiment, then teach me what you discovered.|अनुमान लगाओ, प्रयोग करो और जो सीखा वह मुझे सिखाओ।|Haz una predicción, experimenta y enséñame lo que descubriste.':'Predict a result, explore the mathematics and defend your reasoning with Nova.|पूर्वानुमान लगाएँ, गणित समझें और नोवा के साथ अपना तर्क जाँचें।|Predice, explora las matemáticas y explica tu razonamiento con Nova.')}</p>${btn(t(focus<0?'Practice again|फिर अभ्यास करो|Practica de nuevo':'Start learning|सीखना शुरू करो|Empezar a aprender')+icon('arrow'),'start'+Math.max(focus,0))}</div>${basic?foundations.nova:nova}</section>
+<h2>${t('Study modules|अध्ययन मॉड्यूल|Módulos')}</h2>${cards()}`
+if(page===1)return library()+cards()
+if(page===2)return twin()
 return `<section class="panel"><h2>${lessons.filter((_,i)=>done(i)).length} / 3 · ${t(completed)}</h2>${historyLog.length?historyLog.slice().reverse().map(h=>'<article><strong>'+t(lessons[h.id][1])+'</strong>'+report(h)+'</article>').join('')+btn(t('Clear progress|प्रगति मिटाओ|Borrar progreso'),'clear','option'):'<p>'+t('Finish a lesson to see your progress here.|अपनी प्रगति देखने के लिए एक पाठ पूरा करो।|Termina una lección para ver tu progreso.')+'</p>'+btn(t(labels[1]),'nav1')}</section>`
 }
 function report(h){
@@ -65,17 +103,3 @@ return '<p>'+t('First guess|पहला अनुमान|Predicción')+' · '
 }
 const cert=['Just guessing|बस अनुमान|Adivino','Pretty sure|लगभग यकीन|Creo que sí','Very sure|पूरा यकीन|Muy seguro']
 function options(arr,action,selected){return '<div class="choices">'+arr.map((a,i)=>btn(t(a),action+i,'option '+(selected===i?'active':''))).join('')+'</div>'}
-function lab(){
-const a=pick===lessons[id][5]
-const visual=correct=>{
-if(id===0){
-let p=value/100,y=122-380*p*(1-p)
-if(!correct&&p>=.5)y=27
-return svg('210 160',`<path d="M30 137H180" stroke="#6eb99f" stroke-width="5"/><circle cx="105" cy="${y}" r="13" fill="#f47b39"/>${correct||p<.5?'<path d="M144 '+(y-12)+'v24l-6-6m6 6 6-6" stroke="#5236c9" stroke-width="4" fill="none"/>':''}`)
-}
-if(id===1)return '<strong>'+Array.from({length:Math.min(value+1,correct?4:6)},(_,i)=>3-i).join(' → ')+'</strong>'
-const n=value,angle=2*Math.PI/n
-return svg('210 160',`<g transform="translate(105 80)"><circle r="67" fill="#ffe3ad"/><path d="M0 0V-67A67 67 0 ${!correct&&n>4?1:0} 1 ${67*Math.sin(correct?angle:angle* n*n/16)} ${-67*Math.cos(correct?angle:angle*n*n/16)}Z" fill="#ef843d"/>${Array.from({length:n},(_,j)=>'<path d="M0 0V-67" stroke="white" stroke-width="2" transform="rotate('+360*j/n+')"/>').join('')}</g>`)
-}
-return [false,true].map(real=>'<div><b>'+t(real?'What happens|असल में|Resultado':'Your idea|तुम्हारा विचार|Tu idea')+'</b><div class="visual">'+visual(real||a)+'</div></div>').join('')
-}

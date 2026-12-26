@@ -89,3 +89,34 @@ header{min-height:70px;font-size:20px}
 .steps{gap:6px;font-size:14px}.steps span:not(.current){font-size:0;width:14px;height:14px;border-radius:50%;background:#d8d2ef}
 .listen span{display:none}h2{font-size:22px}.panel p{font-size:16px}.back{text-align:left}.path{gap:10px}.talk svg{width:125px;margin:auto}
 }
+.cloud form{display:grid;gap:12px;max-width:500px}
+.cloud input{border:1px solid #aaa5c6;border-radius:10px;height:46px;padding:8px;cursor:text}
+.cloud .choices{margin:10px 0}
+.account{overflow-wrap:anywhere}
+.cloud [role=status]:not(:empty){margin-top:12px;font-weight:600}
+.cloud button:disabled{opacity:.6}
+.panel .device{margin:0 0 18px;font-size:15px}
+.tools,.trail{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.tools .option{background:white;font-size:15px;color:var(--purple)}
+.upload{display:inline-flex;position:relative;align-items:center;gap:10px;padding:14px 20px;background:var(--purple);color:white;border-radius:16px;font-weight:600;margin:6px 10px 6px 0}
+.upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+.upload:focus-within{outline:3px solid #4285ff}
+.library blockquote,.chat blockquote{margin:12px 0;padding:12px 18px;border-left:4px solid #9783ef;background:#f7f5ff;overflow-wrap:anywhere}
+.trail span,.compare div{border-radius:14px;background:#f1eeff;padding:10px 16px}
+.trail{align-items:center}
+.evidence{padding:18px 0;margin-bottom:20px;border-block:1px solid var(--line)}
+.compare{margin:16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.compare div+div{background:#ddf8ed}
+.compare strong{display:block;margin-top:8px}
+.twin small+h2{margin-top:12px}
+.chat textarea{display:block;border:2px solid #d4cdef;border-radius:16px;resize:vertical;padding:12px;font:inherit;width:100%;margin-top:8px}
+.chat label{display:block;margin-top:14px;font-weight:600}
+.chat [hidden]{display:none}
+.chat input[type=checkbox]{display:inline-block;width:20px;height:20px;vertical-align:middle}
+.chat .tools{margin-top:10px}
+.chat{border-bottom:1px solid var(--line);padding-bottom:12px}
+@media(max-width:520px){.compare{grid-template-columns:1fr}.tools button{flex:auto}.chat .option{padding:10px}}
+.tracks{display:flex;gap:4px;background:#ebe9f5;border-radius:16px;padding:4px;width:fit-content;max-width:100%;margin:0 0 22px}
+.tracks button{min-height:44px;border-radius:12px;padding:8px clamp(10px,3vw,24px);color:#595773}
+.tracks button[aria-pressed=true]{background:#fff;color:#5434bf;box-shadow:0 1px 4px #26124518}
+#lab .slice{grid-column:1/-1}
