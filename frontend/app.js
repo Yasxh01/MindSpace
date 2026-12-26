@@ -1,7 +1,9 @@
 const root=document.getElementById('app')
 const isClassroom=!!document.querySelector?.('meta[name="mindtrace-mode"]')
 function progressStore(){return isClassroom?sessionStorage:localStorage}
-let lang=0, historyLog=[],page=0,id=0,step=0,pick=-1,confidence=-1,teaching=-1,transfer=-1,value=0,transferVariant=0,customLesson=null,customEntry=null,teacherPlan=null
+let lang=0, historyLog=[],page=0,id=0,step=0,pick=-1,confidence=-1,teaching=-1,transfer=-1,value=0,transferVariant=0,customLesson=null,customEntry=null,teacherPlan=null,ttDraftExtras=null
+const escText=v=>escapeText(String(v??'')).replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const trackTitles=['College|कॉलेज|Universidad','Foundations|बुनियादी पाठ|Fundamentos']
 const isTeacherRole=()=>typeof Classes!=='undefined'&&Boolean(Classes.isTeacher?.())
 let basic=false
 try{lang=Number(progressStore().mtLanguage)||0;basic=progressStore().mtTrack==='foundations'}catch{}
@@ -50,6 +52,42 @@ const collegeLessons=[
 'The condition sets the denominator.|शर्त हर तय करती है।|La condición determina el denominador.',
 'Of 200 files, 50 are PDFs and 10 are encrypted PDFs. What fraction of PDFs are encrypted?|200 फ़ाइलों में 50 PDF हैं जिनमें 10 एन्क्रिप्टेड हैं। कितने प्रतिशत PDF एन्क्रिप्टेड हैं?|De 200 archivos, 50 son PDF y 10 son PDF cifrados. ¿Qué porcentaje de los PDF está cifrado?',
 ['20%','5%'],0
+],[
+'Machine Learning|मशीन लर्निंग|Aprendizaje automático','Gradient descent|ग्रेडिएंट डिसेंट|Descenso de gradiente',
+'Test when step size converges or diverges.|जानें कदम का आकार कब घटता है और कब बढ़ता है।|Comprueba cuándo el paso converge o diverge.',
+'For L(x) = x², you use learning rate η = 1.2 from x = 4. Does it reach 0?|L(x) = x² के लिए x = 4 से सीखने की दर η = 1.2 रखने पर क्या यह 0 तक पहुँचेगा?|Para L(x) = x², con tasa η = 1.2 desde x = 4, ¿llega a 0?',
+['Yes, faster convergence|हाँ, जल्दी पहुँचेगा|Sí, converge más rápido','No, steps overshoot and grow|नहीं, कदम उछलकर बढ़ते हैं|No, los pasos se pasan y crecen'],1,'Step size stability|कदम की स्थिरता|Estabilidad del paso',
+'Update rule x ← x(1 − 2η). When η ≥ 1, ∣1 − 2η∣ ≥ 1 so the error oscillates or explodes instead of shrinking.|नियम x ← x(1 − 2η) है। जब η ≥ 1 होता है, ∣1 − 2η∣ ≥ 1 होने से मान 0 के पास जाने के बजाय उछलता या बढ़ता है।|La regla es x ← x(1 − 2η). Si η ≥ 1, ∣1 − 2η∣ ≥ 1 y el error oscila o crece.',
+'Adjust learning rate η (%).|सीखने की दर η (%) बदलें।|Cambia la tasa η (%).',
+['Bigger η always converges faster.|बड़ी η हमेशा जल्दी हल देती है।|Una η mayor siempre converge más rápido.','Above η = 1, steps overshoot and diverge.|η = 1 से ऊपर कदम लक्ष्य लांघकर बढ़ते हैं।|Por encima de η = 1, el paso diverge.'],
+'Try η = 120% in the model: does ∣x∣ shrink or explode?|मॉडल में η = 120% रखकर देखें: क्या ∣x∣ घटता है या बढ़ता है?|Prueba η = 120% en el modelo: ¿∣x∣ disminuye o explota?',
+'Large learning rates destabilize gradient descent.|बड़ी सीखने की दर ग्रेडिएंट डिसेंट को अस्थिर बनाती है।|Una tasa demasiado alta desestabiliza el descenso.',
+'For L(x) = x² starting at x = 3, what happens with η = 1.0?|x = 3 से L(x) = x² पर η = 1.0 से क्या होगा?|Para L(x) = x² desde x = 3, ¿qué pasa con η = 1.0?',
+['Converges in 1 step|1 चरण में 0 पर पहुँचता है|Converge en 1 paso','Oscillates forever between 3 and −3|3 और −3 के बीच हमेशा झूलता है|Oscila entre 3 y −3 para siempre'],1
+],[
+'Linear Algebra|रैखिक बीजगणित|Álgebra lineal','Matrix determinants|मैट्रिक्स सारणिक|Determinantes',
+'See how linear transforms scale area.|देखें रैखिक रूपांतरण क्षेत्रफल कैसे बदलते हैं।|Observa cómo escala el área una transformación.',
+'Scaling both x and y axes by k = 2 changes a square’s area by…|x और y दोनों अक्षों को k = 2 से बढ़ाने पर वर्ग का क्षेत्रफल कितने गुना होगा?|Escalar x e y por k = 2 cambia el área de un cuadrado en…',
+['4× (k²)|4 गुना (k²)|4× (k²)','2× (k)|2 गुना (k)|2× (k)'],0,'Area scaling|क्षेत्रफल पैमाना|Escala de área',
+'In 2D, scaling both axes by k multiplies area by det(kI) = k², and det = 0 collapses area to a line or point.|2D में दोनों अक्ष k गुना करने पर क्षेत्रफल det(kI) = k² गुना होता है और det = 0 क्षेत्रफल को शून्य कर देता है।|En 2D, escalar ambos ejes por k multiplica el área por det(kI) = k², y det = 0 colapsa el área.',
+'Change scale factor k (%).|पैमाना गुणांक k (%) बदलें।|Cambia el factor de escala k (%).',
+['Area scales by the determinant k².|क्षेत्रफल सारणिक k² से बढ़ता है।|El área escala por el determinante k².','Area scales linearly by k.|क्षेत्रफल केवल k गुना बढ़ता है।|El área escala linealmente por k.'],
+'Check a 2 × 2 square: its sides become 2 and 2. What is 2 × 2?|2 × 2 वर्ग देखें: दोनों भुजाएँ 2 गुना हुईं। 2 × 2 क्या है?|Mira un cuadrado ampliado al doble: ¿cuánto es 2 × 2?',
+'Yes! The determinant measures signed area scaling.|हाँ! सारणिक क्षेत्रफल के पैमाने को मापता है।|¡Sí! El determinante mide la escala del área.',
+'If you scale a 2D shape by k = 3 in both axes, its area multiplies by…|दोनों अक्षों में k = 3 से पैमाना बढ़ाने पर 2D आकृति का क्षेत्रफल कितने गुना होगा?|Si escalas ambos ejes por k = 3, el área se multiplica por…',
+['9','3'],0
+],[
+'Physics|भौतिकी|Física','Projectile peak|प्रक्षेप्य का शीर्ष|Cima del proyectil',
+'Separate velocity and acceleration at the apex.|शीर्ष पर वेग और त्वरण को अलग करके देखें।|Distingue velocidad y aceleración en la cima.',
+'A ball is launched at an angle. At the exact top of its path, vertical acceleration is…|एक गेंद कोण पर फेंकी गई। रास्ते के ठीक शीर्ष पर ऊर्ध्वाधर त्वरण कितना होगा?|Se lanza una pelota en ángulo. En lo más alto, la aceleración vertical es…',
+['0 m/s²','−9.81 m/s²'],1,'Constant gravity|निरंतर गुरुत्व|Gravedad constante',
+'At the peak, vertical velocity momentarily hits 0, while horizontal velocity continues and gravity still pulls down at −9.81 m/s².|शीर्ष पर ऊर्ध्वाधर वेग क्षण भर 0 होता है, पर क्षैतिज वेग चलता रहता है और गुरुत्व −9.81 m/s² नीचे खींचता रहता है।|En la cima, v_y = 0 un instante, pero v_x sigue y la gravedad mantiene −9.81 m/s².',
+'Scrub flight progress (%).|उड़ान की प्रगति (%) खिसकाएँ।|Desliza el progreso del vuelo (%).',
+['Gravity switches off at the peak.|शीर्ष पर गुरुत्व बंद हो जाता है।|La gravedad se apaga en la cima.','Vertical velocity is 0, while gravity stays −9.81 m/s².|ऊर्ध्वाधर वेग 0 है, पर गुरुत्व −9.81 m/s² रहता है।|v_y es 0, pero la gravedad sigue siendo −9.81 m/s².'],
+'If acceleration were zero while vertical velocity is zero, why would it ever start falling?|अगर वेग और त्वरण दोनों 0 होते, तो गेंद नीचे कैसे आती?|Si aceleración y velocidad fueran cero, ¿por qué bajaría?',
+'Right! Zero vertical velocity does not mean zero acceleration.|सही! शून्य वेग का अर्थ शून्य त्वरण नहीं है।|¡Exacto! Velocidad cero no significa aceleración cero.',
+'At the peak of a pitched baseball’s arc, which vector is zero?|फेंकी गई गेंद के शीर्ष बिंदु पर कौन सा सदिश शून्य होता है?|En la cima del lanzamiento, ¿qué vector es cero?',
+['Gravitational acceleration|गुरुत्वीय त्वरण|Aceleración gravitatoria','Vertical velocity|ऊर्ध्वाधर वेग|Velocidad vertical'],1
 ]]
 const collegeTransfers=[
  ['Area A(r) = r² cm². What is the instantaneous rate of change at r = 4 cm?|क्षेत्रफल A(r) = r² सेमी² है। r = 4 सेमी पर तात्कालिक परिवर्तन दर क्या है?|Área A(r) = r² cm². ¿Cuál es la tasa instantánea en r = 4 cm?',
@@ -57,7 +95,13 @@ const collegeTransfers=[
  ['Doubling a sorted dictionary from 500 to 1,000 entries changes worst-case binary search checks by…|क्रमबद्ध शब्दकोश को 500 से 1,000 करने पर बाइनरी सर्च की अधिकतम जाँच में क्या अंतर आएगा?|Duplicar un diccionario ordenado de 500 a 1000 entradas cambia el máximo de consultas binarias en…',
   ['Twice as many|दोगुनी|El doble','1 more check|1 अतिरिक्त जाँच|1 consulta más'],1],
  ['Of 80 applicants, 20 have portfolios and 5 of those have internships. What is P(internship given portfolio)?|80 आवेदकों में 20 के पास पोर्टफोलियो है और उनमें से 5 के पास इंटर्नशिप। पोर्टफोलियो वालों में इंटर्नशिप की प्रायिकता क्या है?|De 80 aspirantes, 20 tienen portafolio y 5 de ellos tienen prácticas. ¿Cuál es P(prácticas dado portafolio)?',
-  ['25%','6.25%'],0]
+  ['25%','6.25%'],0],
+ ['On L(x) = x², what happens when η = 1.1 from x = 2?|x = 2 से L(x) = x² पर η = 1.1 रखने से क्या होता है?|En L(x) = x² desde x = 2, ¿qué pasa con η = 1.1?',
+  ['Shrinks smoothly to 0|धीरे-धीरे 0 पर पहुँचता है|Disminuye hacia 0','Overshoots and diverges|लक्ष्य लांघकर बढ़ता है|Se pasa y diverge'],1],
+ ['A 3 × 3 transformation scales all lengths by 0.5. How does 2D area change?|यदि रूपांतरण सभी लंबाइयों को 0.5 गुना करे, तो 2D क्षेत्रफल कैसे बदलता है?|Si una transformación escala los lados por 0.5, ¿cómo cambia el área 2D?',
+  ['0.25× (1/4)','0.5× (1/2)'],0],
+ ['At the apex of a jump, what keeps pulling you back to the floor?|छलांग के शीर्ष पर आपको वापस नीचे कौन खींचता है?|En lo más alto de un salto, ¿qué te hace volver al suelo?',
+  ['Zero net force|शून्य बल|Fuerza neta nula','Downward gravitational acceleration|नीचे का गुरुत्वीय त्वरण|Aceleración gravitatoria hacia abajo'],1]
 ]
 function activeLesson(){return customLesson||lessons[id]}
 function transferItem(){
@@ -79,7 +123,7 @@ function switchTrack(isBasic){
  try{progressStore().mtTrack=basic?'foundations':'college'}catch{}
 }
 function trackPicker(){
- return '<div class="tracks">'+['College|कॉलेज|Universidad','Foundations|बुनियादी पाठ|Fundamentos'].map((name,i)=>
+ return '<div class="tracks">'+trackTitles.map((name,i)=>
  '<button data-action="track'+i+'" aria-pressed="'+(Number(basic)===i)+'">'+t(name)+'</button>').join('')+'</div>'
 }
 const done=i=>historyLog.some(h=>h.id===i&&h.pass)
@@ -88,7 +132,7 @@ const next=()=>btn(t('Next|आगे|Siguiente')+icon('arrow'),'next')
 const steps=['Predict|अनुमान|Predice','Explore|खोजो|Explora','Teach Nova|नोवा को सिखाओ|Enseña a Nova','Try it|आजमाओ|Practica','Review|समीक्षा|Repasa']
 const completed='Completed|पूरा हुआ|Completado'
 function experiment(l){
- const [min,max]=customLesson?[1,100]:basic?[[0,100],[0,5],[2,8]][id]:[[1,200],[1,1024],[12,100]][id]
+ const [min,max]=customLesson?[1,100]:basic?[[0,100],[0,5],[2,8],[0,100],[0,90],[1,10]][id]:[[1,200],[1,1024],[12,100],[5,150],[0,300],[0,100]][id]
  return '<h2>'+t(l[6])+'</h2><p>'+t(l[7])+'</p><div id="lab" aria-live="polite">'+lab()+'</div><label>'+t(l[8])+'<input type="range" min="'+min+'" max="'+max+'" value="'+value+'"></label>'
 }
 function collegeVisual(isRight){
@@ -104,8 +148,21 @@ function collegeVisual(isRight){
   const bars=isRight?Array.from({length:Math.min(probes,6)},(_,j)=>`<rect x="20" y="${12+j*16}" width="${Math.max(8,170/(2**j)).toFixed(1)}" height="11" rx="4" fill="#5236c9" opacity="${(1-j*0.12).toFixed(2)}"/>`).join(''):`<rect x="20" y="48" width="${Math.max(12,170*value/1024).toFixed(1)}" height="20" rx="6" fill="#ef843d"/>`
   return svg('210 120',`<rect x="20" y="10" width="170" height="98" rx="8" fill="#f5f3ff"/>${bars}`)
  }
- const bW=Math.max(20,170*value/100),oW=170*12/100
- return svg('210 120',`<rect x="20" y="24" width="170" height="28" rx="6" fill="#e6e3f5"/><rect x="20" y="62" width="${bW.toFixed(1)}" height="28" rx="6" fill="#9783ef"/><rect x="20" y="${isRight?62:24}" width="${oW.toFixed(1)}" height="28" rx="6" fill="#ef843d"/>`)
+ if(id===2){
+  const bW=Math.max(20,170*value/100),oW=170*12/100
+  return svg('210 120',`<rect x="20" y="24" width="170" height="28" rx="6" fill="#e6e3f5"/><rect x="20" y="62" width="${bW.toFixed(1)}" height="28" rx="6" fill="#9783ef"/><rect x="20" y="${isRight?62:24}" width="${oW.toFixed(1)}" height="28" rx="6" fill="#ef843d"/>`)
+ }
+ if(id===3){
+  const eta=value/100,f=Math.abs(1-2*eta),pts=Array.from({length:6},(_,k)=>4*(1-2*eta)**k).map(x=>Math.max(-6,Math.min(6,x)))
+  const path=isRight?pts.map((x,k)=>(30+k*30)+','+(100-x*x*2.2).toFixed(1)).join(' '):'30,30 180,95'
+  return svg('210 120',`<path d="M20 105H190" stroke="#d4cdef" stroke-width="2"/><polyline points="${path}" fill="none" stroke="${isRight?(f>=1?'#ef843d':'#5236c9'):'#18865c'}" stroke-width="3"/>`)
+ }
+ if(id===4){
+  const k=value/100,s=Math.min(86,28*k),w=isRight?s:28*k,h=isRight?s:28
+  return svg('210 120',`<rect x="22" y="72" width="28" height="28" fill="#d4cdef" stroke="#5236c9" stroke-width="2"/><rect x="82" y="${100-h}" width="${Math.max(2,w).toFixed(1)}" height="${Math.max(2,h).toFixed(1)}" fill="${isRight?'#9ce5cf':'#ffcfb3'}" stroke="#18865c" stroke-width="2"/>`)
+ }
+ const p=value/100,x=30+150*p,y=102-280*p*(1-p)
+ return svg('210 120',`<path d="M30 102Q105-38 180 102" fill="none" stroke="#9387d9" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#ef843d"/>${isRight||p<.45||p>.55?`<path d="M${x.toFixed(1)} ${(y+10).toFixed(1)}v22l-5-5m5 5 5-5" stroke="#5236c9" stroke-width="3" fill="none"/>`:''}`)
 }
 function lab(){
  if(customLesson){
@@ -115,14 +172,16 @@ function lab(){
   return '<div><b>'+t('Your rule|आपका नियम|Tu regla')+'</b><div class="visual">'+vis(isRight)+'</div><p>'+escapeText(m.paramLabel)+' = '+value+'%</p><strong>'+escapeText(isRight?m.rightOutcome:m.wrongOutcome)+'</strong></div><div><b>'+t('Reference rule|संदर्भ नियम|Regla de referencia')+'</b><div class="visual">'+vis(true)+'</div><p>'+escapeText(m.paramLabel)+' = '+value+'%</p><strong>'+escapeText(m.rightOutcome)+'</strong></div>'
  }
  if(basic)return (id===2?'<b class="slice">1/'+value+'</b>':'')+foundations.lab()
- const h=value/100
- const probes=Math.floor(Math.log2(value))+1
- const percent=(1200/value).toFixed(1)+'%'
+ const h=value/100,probes=Math.floor(Math.log2(value))+1,percent=(1200/value).toFixed(1)+'%'
+ const eta=value/100,x4=4*(1-2*eta)**4,k=value/100,p=value/100
  const data=[
    ['h = '+h.toFixed(2),'f(3) = 9','f′(3) = 6','Δf / h = '+(6+h).toFixed(2)],
    ['n = '+value,'4 × n / 15 ≈ '+(4*value/15).toFixed(1),'⌊log₂ n⌋ + 1 = '+probes,
      Array.from({length:probes},(_,j)=>Math.floor(value/(2**j))).join(' → ')],
-   ['B = '+value,'12 / 100 = 12%','12 / '+value+' = '+percent,'P(A ∩ B) = 12%']
+   ['B = '+value,'12 / 100 = 12%','12 / '+value+' = '+percent,'P(A ∩ B) = 12%'],
+   ['η = '+eta.toFixed(2),'Converges faster',Math.abs(1-2*eta)>=1?'Diverges (x₄ = '+x4.toFixed(1)+')':'Converges (x₄ = '+x4.toFixed(2)+')','∣1 − 2η∣ = '+Math.abs(1-2*eta).toFixed(2)],
+   ['k = '+k.toFixed(2),'Area × '+k.toFixed(2),'Area × '+(k*k).toFixed(2),'det(kI) = '+(k*k).toFixed(2)],
+   ['t = '+value+'%',Math.abs(p-.5)<.06?'a_y = 0 m/s²':'a_y = −9.81 m/s²','a_y = −9.81 m/s²','v_y = '+((.5-p)*20).toFixed(1)+' m/s']
  ][id]
  const [parameter,wrong,right,working]=data
  const isRight=pick===lessons[id][5]
@@ -141,7 +200,7 @@ function renderTeacherPlan(){
   <div class="plan-poll"><strong>${t('Ready live prediction poll|तैयार लाइव अनुमान प्रश्न|Pregunta en vivo lista')}</strong>
    <p>${escapeText(teacherPlan.pollPrompt)}</p>
    <ul>${teacherPlan.pollChoices.map((c,i)=>'<li>'+escapeText(c)+(i===teacherPlan.correctChoice?' ✓':'')+'</li>').join('')}</ul>
-   ${classes.length?`<div class="topic-row"><select id="planClassSelect">${classes.map(c=>'<option value="'+c.id+'">'+escapeText(c.title)+'</option>').join('')}</select><button type="button" class="primary" id="publishPlanPoll">${t('Publish Live Poll to Class|कक्षा में लाइव पोल भेजें|Publicar en clase en vivo')}</button></div>`:`<p>${btn(t('Create a class first|पहले कक्षा बनाएँ|Crea una clase primero'),'nav7','option')}</p>`}
+   ${classes.length?`<div class="topic-row"><select id="planClassSelect">${classes.map(c=>'<option value="'+c.id+'">'+escapeText(c.title)+'</option>').join('')}</select><button type="button" class="primary" id="publishPlanPoll">${t('Publish Live Poll to Class|कक्षा में लाइव पोल भेजें|Publicar en clase en vivo')}</button><button type="button" class="pill" id="planToTopic">${t('Draft Student Topic from Plan|योजना से छात्र विषय भरें|Usar plan como tema')}</button></div>`:`<div class="topic-row">${btn(t('Create a class first|पहले कक्षा बनाएँ|Crea una clase primero'),'nav7','option')}<button type="button" class="pill" id="planToTopic">${t('Draft Student Topic from Plan|योजना से छात्र विषय भरें|Usar plan como tema')}</button></div>`}
    <div id="planPublishStatus" class="topic-status" role="status"></div>
   </div>
  </div>`
@@ -194,8 +253,7 @@ async function generateTeacherPlan(topic,inlineKey,excerpts=''){
  }
  render()
 }
-async function generateCustomTopic(topic,inlineKey,excerpts=''){
- const clean=s=>String(s??'').replace(/\|/g,' ').trim()
+async function requestTopicData(topic,inlineKey,excerpts=''){
  let key=inlineKey?.trim()||''
  try{if(key)sessionStorage.mtGeminiKey=key;else key=sessionStorage.mtGeminiKey||''}catch{}
  let raw
@@ -221,16 +279,11 @@ async function generateCustomTopic(topic,inlineKey,excerpts=''){
  }
  const d=JSON.parse(raw)
  if(!d||!Array.isArray(d.predictOptions)||d.predictOptions.length<2||!Array.isArray(d.teachChoices)||d.teachChoices.length<2||!Array.isArray(d.transferOptions)||d.transferOptions.length<2)throw Error('Invalid lesson format')
- const correctPick=Number(d.correctPick)===1?1:0
- const correctTransfer=Number(d.correctTransfer)===1?1:0
- customLesson=[
-  clean(d.subject)||'Custom',clean(d.title)||clean(topic),clean(d.tagline)||clean(d.conceptName),
-  clean(d.predictPrompt),[clean(d.predictOptions[0]),clean(d.predictOptions[1])],correctPick,
-  clean(d.conceptName)||clean(d.title),clean(d.explanation),clean(d.sliderLabel)||clean(d.paramLabel)||'Adjust parameter',
-  [clean(d.teachChoices[0]),clean(d.teachChoices[1])],clean(d.conflictReply),clean(d.successReply),
-  clean(d.transferPrompt),[clean(d.transferOptions[0]),clean(d.transferOptions[1])],correctTransfer
- ]
- customLesson.meta={paramLabel:clean(d.paramLabel)||'Level',wrongOutcome:clean(d.wrongOutcome)||clean(d.predictOptions[1-correctPick]),rightOutcome:clean(d.rightOutcome)||clean(d.predictOptions[correctPick]),ideas:clean(d.ideas)||clean(d.explanation)}
+ return d
+}
+async function generateCustomTopic(topic,inlineKey,excerpts=''){
+ const d=await requestTopicData(topic,inlineKey,excerpts)
+ customLesson=toCustomLesson(topic,topic,d)
  customEntry=null;page=4;step=0;value=50;pick=confidence=teaching=transfer=-1
  render();window.scrollTo(0,0)
 }
@@ -266,19 +319,179 @@ function mountTopicStudio(){
    }catch(err){st.textContent=err.message;pub.disabled=false}
   }
  }
+ mountTeacherTopics()
 }
-function cards(){return '<div class="cards">'+lessons.map((l,i)=>`<button class="card theme${i}" data-action="start${i}">${basic?foundations.scene(i):scene(i)}<span class="copy"><small>${t(l[0])}</small><strong>${t(l[1])}</strong><span>${t(l[2])}</span><b>${done(i)?icon('check')+t(completed):t('Start lesson|पाठ शुरू करो|Empezar')+icon('arrow')}</b></span></button>`).join('')+'</div>'}
+function toCustomLesson(subject,title,d){
+ const clean=v=>String(v||'').replace(/\|/g,'/').trim()
+ const correctPick=Number(d.correctPick)===1?1:0
+ const correctTransfer=Number(d.correctTransfer)===1?1:0
+ const lesson=[
+  clean(d.subject??subject)||'Custom',clean(d.title??title)||'Custom Topic',clean(d.tagline)||clean(d.conceptName)||clean(title),
+  clean(d.predictPrompt),[clean(d.predictOptions?.[0]),clean(d.predictOptions?.[1])],correctPick,
+  clean(d.conceptName)||clean(d.title??title),clean(d.explanation),clean(d.sliderLabel)||clean(d.paramLabel)||'Adjust parameter',
+  [clean(d.teachChoices?.[0]),clean(d.teachChoices?.[1])],clean(d.conflictReply),clean(d.successReply),
+  clean(d.transferPrompt),[clean(d.transferOptions?.[0]),clean(d.transferOptions?.[1])],correctTransfer
+ ]
+ lesson.meta={paramLabel:clean(d.paramLabel)||'Level',wrongOutcome:clean(d.wrongOutcome)||clean(d.predictOptions?.[1-correctPick]),rightOutcome:clean(d.rightOutcome)||clean(d.predictOptions?.[correctPick]),ideas:clean(d.ideas)||clean(d.explanation)}
+ return lesson
+}
+function openTeacherTopic(topicId){
+ const item=(typeof Classes!=='undefined'&&Classes.topicsList?Classes.topicsList():[]).find(x=>x.id===topicId)
+ if(!item)return false
+ customLesson=toCustomLesson(item.subject,item.title,item.lesson)
+ customEntry=null;page=4;step=0;value=50;pick=confidence=teaching=transfer=-1
+ return true
+}
+function teacherTopicBuilder(){
+ if(!isTeacherRole())return ''
+ const classes=Classes.classesList?.()||[]
+ const topics=Classes.topicsList?.()||[]
+ const classTitle=cid=>cid==null?t('All classes|सभी कक्षाएँ|Todas las clases'):(classes.find(c=>c.id===cid)?.title||t('Class|कक्षा|Clase'))
+ const trackLabel=tr=>tr===0?t(trackTitles[0]):tr===1?t(trackTitles[1]):t('Both tracks|दोनों ट्रैक|Ambos niveles')
+ return `<section class="topic-studio teach-topics"><h3>${t('Create & publish a student topic|छात्रों के लिए विषय बनाएँ और प्रकाशित करें|Crea y publica un tema para estudiantes')}</h3>
+ <p>${t('Build a 5-step Predict → Explore → Teach Nova → Try it lesson for enrolled students, or auto-fill fields with Gemini.|नामांकित छात्रों के लिए 5-चरणीय पाठ बनाएँ या Gemini से फ़ील्ड भरें।|Crea una lección interactiva de 5 pasos para tus estudiantes o autocomplétala con Gemini.')}</p>
+ <form id="teacherTopicForm" class="teach-topic-form">
+  <div class="teach-topic-meta">
+   <label>${t('Subject|विषय|Materia')}<input id="ttSubject" required maxlength="60" placeholder="e.g. Calculus, Biology"></label>
+   <label>${t('Topic title|विषय का नाम|Título')}<input id="ttTitle" required maxlength="90" placeholder="e.g. Chain rule, Enzyme kinetics"></label>
+   <label>${t('Target class|कक्षा|Clase')}<select id="ttClass"><option value="">${t('All my classes|मेरी सभी कक्षाएँ|Todas mis clases')}</option>${classes.map(c=>'<option value="'+c.id+'">'+escText(c.title)+' ('+escText(c.code)+')</option>').join('')}</select></label>
+   <label>${t('Track|ट्रैक|Nivel')}<select id="ttTrack"><option value="2">${t('Both tracks|दोनों ट्रैक|Ambos niveles')}</option><option value="0">${t(trackTitles[0])}</option><option value="1">${t(trackTitles[1])}</option></select></label>
+  </div>
+  <div class="topic-row"><button type="button" class="pill" id="ttAutoFill">${t('Auto-fill fields with Gemini|Gemini से फ़ील्ड भरें|Autocompletar con Gemini')}</button><span id="ttFormStatus" class="topic-status" role="status"></span></div>
+  <label>${t('Prediction question|अनुमान प्रश्न|Pregunta de predicción')}<input id="ttPredictPrompt" required maxlength="260" placeholder="${t('Ask what happens before exploring…|प्रयोग से पहले क्या होगा पूछें…|Pregunta qué ocurrirá antes de explorar…')}"></label>
+  <div class="teach-topic-grid">
+   <label>${t('Choice A|विकल्प A|Opción A')}<input id="ttOptA" required maxlength="120" placeholder="${t('First choice|पहला विकल्प|Primera opción')}"></label>
+   <label>${t('Choice B|विकल्प B|Opción B')}<input id="ttOptB" required maxlength="120" placeholder="${t('Second choice|दूसरा विकल्प|Segunda opción')}"></label>
+   <label>${t('Correct answer|सही उत्तर|Respuesta correcta')}<select id="ttCorrect"><option value="0">${t('Choice A|विकल्प A|Opción A')}</option><option value="1">${t('Choice B|विकल्प B|Opción B')}</option></select></label>
+  </div>
+  <label>${t('Core rule & explanation|सही नियम और व्याख्या|Regla clave y explicación')}<textarea id="ttExplanation" rows="2" required maxlength="500" placeholder="${t('Explain why the right answer holds and why the misconception fails…|बताएँ सही उत्तर क्यों सही है और भ्रांति क्यों गलत…|Explica por qué la regla funciona y por qué falla el error…')}"></textarea></label>
+  <label>${t('Transfer check question (optional)|अगला जाँच प्रश्न (वैकल्पिक)|Pregunta de transferencia (opcional)')}<input id="ttTransferPrompt" maxlength="260" placeholder="${t('New question using the same rule (uses prediction question if empty)|नए उदाहरण पर प्रश्न (खाली रहने पर ऊपर वाला प्रश्न)|Nueva pregunta con la misma regla (opcional)')}"></label>
+  <div class="topic-row"><button type="submit" class="primary">${t('Publish topic for students|छात्रों के लिए विषय प्रकाशित करें|Publicar tema para estudiantes')}</button></div>
+ </form>
+ ${topics.length?`<h4>${t('Published student topics|प्रकाशित विषय|Temas publicados')} (${topics.length})</h4><div class="teach-topic-list">${topics.map(item=>`<div class="teach-topic-item"><div><strong>${escText(item.title)}</strong><small>${escText(item.subject)} · ${escText(classTitle(item.cid))} · ${escText(trackLabel(item.track))}</small></div><div class="toolbar"><button type="button" class="pill" data-action="topicStart-${item.id}">${t('Preview|पूर्वावलोकन|Vista previa')}</button><button type="button" class="pill" data-topic-del="${item.id}">${t('Delete|हटाएँ|Eliminar')}</button></div></div>`).join('')}</div>`:''}
+ </section>`
+}
+function teacherCards(){
+ if(isTeacherRole())return ''
+ const list=(typeof Classes!=='undefined'&&Classes.topicsList?Classes.topicsList():[]).filter(item=>item.track===2||item.track===(basic?1:0))
+ if(!list.length)return ''
+ return `<h2>${t('From your teacher|आपके शिक्षक द्वारा|De tu profesor')}</h2><div class="cards">`+list.map((item,i)=>`<button class="card theme${i%3}" data-action="topicStart-${item.id}">${basic?foundations.scene(i%6):scene(i%6)}<span class="copy"><small>${escText(item.subject)} · ${escText(item.author)}</small><strong>${escText(item.title)}</strong><span>${escText(item.lesson.tagline)}</span><b>${t('Start lesson|पाठ शुरू करो|Empezar')+icon('arrow')}</b></span></button>`).join('')+'</div>'
+}
+function mountTeacherTopics(){
+ if(!isTeacherRole())return
+ const form=document.getElementById('teacherTopicForm')
+ if(form){
+  const statusEl=document.getElementById('ttFormStatus')
+  const autoBtn=document.getElementById('ttAutoFill')
+  if(autoBtn){
+   autoBtn.onclick=async()=>{
+    const title=document.getElementById('ttTitle')?.value.trim()
+    if(!title){statusEl.textContent=t('Enter a topic title first.|पहले विषय का नाम लिखें।|Escribe primero el título del tema.');return}
+    autoBtn.disabled=true
+    statusEl.textContent=t('Drafting lesson fields with Gemini…|Gemini से विषय विवरण तैयार हो रहे हैं…|Preparando campos con Gemini…')
+    try{
+     const d=await requestTopicData(title,document.getElementById('topicGeminiKey')?.value||'')
+     const clean=v=>String(v||'').replace(/\|/g,'/').trim()
+     const cp=Number(d.correctPick)===1?1:0
+     if(document.getElementById('ttSubject')&&!document.getElementById('ttSubject').value.trim())document.getElementById('ttSubject').value=clean(d.subject)||'Custom'
+     document.getElementById('ttTitle').value=clean(d.title)||title
+     document.getElementById('ttPredictPrompt').value=clean(d.predictPrompt)
+     document.getElementById('ttOptA').value=clean(d.predictOptions?.[0])
+     document.getElementById('ttOptB').value=clean(d.predictOptions?.[1])
+     document.getElementById('ttCorrect').value=String(cp)
+     document.getElementById('ttExplanation').value=clean(d.explanation)
+     document.getElementById('ttTransferPrompt').value=clean(d.transferPrompt)
+     ttDraftExtras={
+      tagline:clean(d.tagline),sliderLabel:clean(d.sliderLabel),paramLabel:clean(d.paramLabel),
+      wrongOutcome:clean(d.wrongOutcome),rightOutcome:clean(d.rightOutcome),
+      teachChoices:[clean(d.teachChoices?.[0]),clean(d.teachChoices?.[1])],
+      conflictReply:clean(d.conflictReply),successReply:clean(d.successReply),ideas:clean(d.ideas),
+      transferOptions:[clean(d.transferOptions?.[0]),clean(d.transferOptions?.[1])],
+      correctTransfer:Number(d.correctTransfer)===1?1:0
+     }
+     statusEl.textContent=t('Fields filled — review and click Publish topic.|फ़ील्ड भर दिए गए — जाँचें और प्रकाशित करें।|Campos rellenados: revisa y publica el tema.')
+    }catch(err){statusEl.textContent=err.message}
+    finally{autoBtn.disabled=false}
+   }
+  }
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   const submitBtn=form.querySelector('button[type=submit]')
+   const optA=document.getElementById('ttOptA').value.trim()
+   const optB=document.getElementById('ttOptB').value.trim()
+   const correct=Number(document.getElementById('ttCorrect').value)===1?1:0
+   const pred=document.getElementById('ttPredictPrompt').value.trim()
+   const expl=document.getElementById('ttExplanation').value.trim()
+   const trans=document.getElementById('ttTransferPrompt').value.trim()||pred
+   const cidVal=document.getElementById('ttClass').value
+   const ex=ttDraftExtras||{}
+   const payload={
+    cid:cidVal?Number(cidVal):null,
+    track:Number(document.getElementById('ttTrack').value),
+    subject:document.getElementById('ttSubject').value.trim(),
+    title:document.getElementById('ttTitle').value.trim(),
+    tagline:ex.tagline||expl.slice(0,110),
+    predictPrompt:pred,
+    predictOptions:[optA,optB],
+    correctPick:correct,
+    conceptName:document.getElementById('ttTitle').value.trim(),
+    explanation:expl,
+    sliderLabel:ex.sliderLabel||'Explore the relationship with the slider.',
+    paramLabel:ex.paramLabel||'Level',
+    wrongOutcome:ex.wrongOutcome||[optA,optB][1-correct],
+    rightOutcome:ex.rightOutcome||[optA,optB][correct],
+    teachChoices:ex.teachChoices?.[0]&&ex.teachChoices?.[1]?ex.teachChoices:[optA,optB],
+    conflictReply:ex.conflictReply||'Check the core rule and try again.',
+    successReply:ex.successReply||'Great reasoning! You stated the core principle.',
+    ideas:ex.ideas||([optA,optB][correct]+'; '+expl.slice(0,80)),
+    transferPrompt:trans,
+    transferOptions:ex.transferOptions?.[0]&&ex.transferOptions?.[1]?ex.transferOptions:[optA,optB],
+    correctTransfer:typeof ex.correctTransfer==='number'?ex.correctTransfer:correct
+   }
+   submitBtn.disabled=true
+   statusEl.textContent=t('Publishing topic…|विषय प्रकाशित हो रहा है…|Publicando tema…')
+   try{
+    await Classes.saveTopic(payload)
+    ttDraftExtras=null
+    render()
+   }catch(err){statusEl.textContent=err.message;submitBtn.disabled=false}
+  }
+ }
+ document.querySelectorAll?.('[data-topic-del]')?.forEach(delBtn=>{
+  delBtn.onclick=async()=>{
+   delBtn.disabled=true
+   try{await Classes.removeTopic(Number(delBtn.dataset.topicDel));render()}
+   catch{delBtn.disabled=false}
+  }
+ })
+ const p2t=document.getElementById('planToTopic')
+ if(p2t&&teacherPlan){
+  p2t.onclick=()=>{
+   const title=teacherPlan.title||'Custom Topic'
+   if(document.getElementById('ttSubject'))document.getElementById('ttSubject').value=title.split(/[:\-–]/)[0].trim().slice(0,60)||'Class Topic'
+   if(document.getElementById('ttTitle'))document.getElementById('ttTitle').value=title.slice(0,90)
+   if(document.getElementById('ttPredictPrompt'))document.getElementById('ttPredictPrompt').value=teacherPlan.pollPrompt||''
+   if(document.getElementById('ttOptA'))document.getElementById('ttOptA').value=teacherPlan.pollChoices?.[0]||''
+   if(document.getElementById('ttOptB'))document.getElementById('ttOptB').value=teacherPlan.pollChoices?.[1]||''
+   if(document.getElementById('ttCorrect'))document.getElementById('ttCorrect').value=String(Number(teacherPlan.correctChoice)===1?1:0)
+   if(document.getElementById('ttExplanation'))document.getElementById('ttExplanation').value=((teacherPlan.misconception?teacherPlan.misconception+'. ':'')+(teacherPlan.objective||'')).trim().slice(0,500)
+   ttDraftExtras=null
+   document.getElementById('teacherTopicForm')?.scrollIntoView({behavior:'smooth',block:'nearest'})
+  }
+ }
+}
+function cards(){return '<div class="cards">'+lessons.map((l,i)=>`<button class="card theme${i%3}" data-action="start${i}">${basic?foundations.scene(i):scene(i)}<span class="copy"><small>${t(l[0])}</small><strong>${t(l[1])}</strong><span>${t(l[2])}</span><b>${done(i)?icon('check')+t(completed):t('Start lesson|पाठ शुरू करो|Empezar')+icon('arrow')}</b></span></button>`).join('')+'</div>'}
 function dashboard(){
 const focus=lessons.findIndex((_,i)=>!done(i))
 if(page===0){
  if(isTeacherRole())return `<section class="hero"><div><small>✦ &nbsp;${t('Teacher workspace|शिक्षक कार्यक्षेत्र|Espacio docente')}</small><h1>${t('Plan lessons & expose misconceptions|पाठ बनाएँ और भ्रांतियाँ उजागर करें|Planifica clases y detecta errores')}</h1><p>${t('Generate teaching plans with Gemini, launch live prediction polls, and see where your class gets stuck.|Gemini से शिक्षण योजना बनाएँ, लाइव अनुमान पोल चलाएँ और देखें कक्षा कहाँ अटकती है।|Crea planes de clase con Gemini, lanza predicciones en vivo y detecta dudas de tu clase.')}</p>${btn(t('Open Classes|कक्षाएँ खोलें|Abrir Clases')+icon('arrow'),'nav7')}${btn(icon('book')+t('Prepare from PDF|PDF से तैयारी करें|Preparar desde PDF'),'nav1','hero-pdf')}</div>${nova}</section>
-${topicStudio()}`
+${topicStudio()}${teacherTopicBuilder()}`
  return `<section class="hero"><div><small>✦ &nbsp;${t(basic?'Hi, I’m Nova!|नमस्ते, मैं नोवा हूँ!|¡Hola, soy Nova!':'College edition|कॉलेज संस्करण|Universidad')}</small><h1>${t(basic?'Let’s learn together!|चलो साथ सीखें!|¡Aprendamos juntos!':'Test your reasoning|अपना तर्क परखें|Pon a prueba tu razonamiento')}</h1><p>${t(basic?'Make a guess, try an experiment, then teach me what you discovered.|अनुमान लगाओ, प्रयोग करो और जो सीखा वह मुझे सिखाओ।|Haz una predicción, experimenta y enséñame lo que descubriste.':'Predict a result, explore the mathematics and defend your reasoning with Nova.|पूर्वानुमान लगाएँ, गणित समझें और नोवा के साथ अपना तर्क जाँचें।|Predice, explora las matemáticas y explica tu razonamiento con Nova.')}</p>${btn(t(focus<0?'Practice again|फिर अभ्यास करो|Practica de nuevo':'Start learning|सीखना शुरू करो|Empezar a aprender')+icon('arrow'),'start'+Math.max(focus,0))}${btn(icon('book')+t('Study a PDF|PDF पढ़ें|Estudiar un PDF'),'nav1','hero-pdf')}</div>${basic?foundations.nova:nova}</section>
-${topicStudio()}<h2>${t('Core study modules|मुख्य अध्ययन मॉड्यूल|Módulos principales')}</h2>${cards()}`
+${topicStudio()}${teacherCards()}<h2>${t('Core study modules|मुख्य अध्ययन मॉड्यूल|Módulos principales')}</h2>${cards()}`
 }
-if(page===1)return topicStudio()+library()+(isTeacherRole()?'':cards())
+if(page===1)return topicStudio()+(isTeacherRole()?teacherTopicBuilder():'')+library()+(isTeacherRole()?'':teacherCards()+cards())
 if(page===2)return twin()
-return `<section class="panel"><h2>${lessons.filter((_,i)=>done(i)).length} / 3 · ${t(completed)}</h2>${historyLog.length?historyLog.slice().reverse().map(h=>'<article><strong>'+t(lessons[h.id][1])+'</strong>'+report(h)+'</article>').join('')+btn(t('Clear progress|प्रगति मिटाओ|Borrar progreso'),'clear','option'):'<p>'+t('Finish a lesson to see your progress here.|अपनी प्रगति देखने के लिए एक पाठ पूरा करो।|Termina una lección para ver tu progreso.')+'</p>'+btn(t(labels[1]),'nav1')}</section>`
+return `<section class="panel"><h2>${lessons.filter((_,i)=>done(i)).length} / ${lessons.length} · ${t(completed)}</h2>${historyLog.length?historyLog.slice().reverse().map(h=>'<article><strong>'+t(lessons[h.id][1])+'</strong>'+report(h)+'</article>').join('')+btn(t('Clear progress|प्रगति मिटाओ|Borrar progreso'),'clear','option'):'<p>'+t('Finish a lesson to see your progress here.|अपनी प्रगति देखने के लिए एक पाठ पूरा करो।|Termina una lección para ver tu progreso.')+'</p>'+btn(t(labels[1]),'nav1')}</section>`
 }
 function verdict(h,l){
  const rightGuess=h.pick===l[5]

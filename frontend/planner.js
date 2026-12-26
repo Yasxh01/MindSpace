@@ -88,7 +88,7 @@ const Planner=(()=>{
    }catch{notice='Could not save progress. Check your connection.'}
  }
  function lessonRecord(h){
-   const key=(basic?[12,11,4]:[7,10,9])[h.id]
+   const key=(basic?[12,11,4,8,13,9]:[7,10,9,14,13,12])[h.id]??0
    record(names[key],h.pass,h.confidence,{...h,basic})
  }
  const button=(label,key,id='')=>'<button type="button" class="pill" data-plan="'+key+'" data-id="'+id+'">'+label+'</button>'
@@ -172,18 +172,21 @@ const Planner=(()=>{
    const coords=data.map(d=>{
      const level=depth(d.i)
      levels[level]=(levels[level]||0)+1
-     return [level*205+5,(levels[level]-1)*88+8]
+     return [level*188+8,(levels[level]-1)*74+8]
    })
-   const w=levels.length*205,h=Math.max(...levels)*88+10
-   return '<section class="sheet"><h3>' + t('Knowledge graph|ज्ञान मानचित्र|Mapa de conocimientos') + '</h3><p>'+log.length+' attempts · '+risk+' confident errors · '+lucky+' low-confidence guesses · '+calibrated+' calibrated passes. Dashed cards signal likely upcoming difficulties from an earlier prerequisite gap.</p>'+
-   (predicted.length?'<p><strong>'+t('Predictive Cognitive Twin · likely upcoming trouble spots|संभावित आने वाली कठिनाइयाँ|Gemelo predictivo · posibles dificultades futuras')+':</strong> '+predicted.join(', ')+'</p>':'')+'<div class="toolbar">'+button('−','zoom',-1)+button('+','zoom',1)+button(t('Today|आज|Hoy'),'today')+'</div><label>History · '+log.length+' / '+full.length+'<input data-history type="range" min="0" max="'+full.length+'" value="'+log.length+'"></label>'+
+   const w=levels.length*188+12,h=Math.max(...levels)*74+12
+   return '<section class="sheet"><h3>' + t('Knowledge graph|ज्ञान मानचित्र|Mapa de conocimientos') + '</h3>'+
+   '<div class="graph-stats"><span><b>'+log.length+'</b> '+t('attempts|प्रयास|intentos')+'</span><span class="st-pass"><b>'+calibrated+'</b> '+t('calibrated|सटीक|calibrados')+'</span><span class="st-warn"><b>'+lucky+'</b> '+t('low confidence|कम यकीन|baja confianza')+'</span><span class="st-risk"><b>'+risk+'</b> '+t('confident errors|आत्मविश्वासी त्रुटि|errores seguros')+'</span></div>'+
+   (predicted.length?'<p><strong>'+t('Predictive Cognitive Twin · likely upcoming trouble spots|संभावित आने वाली कठिनाइयाँ|Gemelo predictivo · posibles dificultades futuras')+':</strong> '+predicted.join(', ')+'</p>':'')+
+   '<div class="graph-legend"><span><i class="lg-pass"></i>'+t('Mastered|सक्षम|Dominado')+'</span><span><i class="lg-miss"></i>'+t('Needs review|दोहराएँ|Repasar')+'</span><span><i class="lg-risk"></i>'+t('Prerequisite risk|आधार जोखिम|Riesgo previo')+'</span><span><i class="lg-none"></i>'+t('Untested|बाकी|Sin evaluar')+'</span></div>'+
+   '<div class="toolbar">'+button('−','zoom',-1)+button('+','zoom',1)+button(t('Fit|फ़िट|Ajustar'),'fit')+button(t('Today|आज|Hoy'),'today')+'</div><label>History · '+log.length+' / '+full.length+'<input data-history type="range" min="0" max="'+full.length+'" value="'+log.length+'"></label>'+
    '<div class="graphScroll"><div class="network" style="width:'+w+'px;height:'+h+'px;zoom:'+zoom+'"><svg width="'+w+'" height="'+h+'" aria-hidden="true">'+
     data.map(({i})=>(links[i]||[]).map(k=>{
      const [x,y]=coords[k],[u,v]=coords[i]
-     return '<path d="M'+(x+164)+' '+(y+30)+' C'+(x+195)+' '+(y+30)+' '+(u-30)+' '+(v+30)+' '+u+' '+(v+30)+'" stroke="#9387d9" fill="none" stroke-width="2"/>'
+     return '<path d="M'+(x+150)+' '+(y+27)+' C'+(x+172)+' '+(y+27)+' '+(u-22)+' '+(v+27)+' '+u+' '+(v+27)+'" stroke="#b5ace8" fill="none" stroke-width="1.8" opacity=".8"/>'
     }).join('')).join('')+'</svg>'+
-    data.map(({i,name,last,strength})=>'<button data-plan="choose" data-id="'+i+'" class="'+(last?.pass?'pass':last?'miss':'')+(impacted(i)?' risk':'')+'" style="left:'+coords[i][0]+'px;top:'+coords[i][1]+'px">'+esc(display(name))+'<br>'+(last?strength+'%':t('Untested|अभ्यास बाकी|Sin evaluar'))+'</button>').join('')+'</div></div>'+
-    '<p>'+t('Recall estimates use correct streaks and elapsed time.|अनुमान सही उत्तरों और बीते समय पर आधारित है।|La estimación usa aciertos consecutivos y tiempo transcurrido.')+'</p></section>'
+    data.map(({i,name,last,strength})=>'<button data-plan="choose" data-id="'+i+'" class="'+(last?.pass?'pass':last?'miss':'')+(impacted(i)?' risk':'')+(i===goal?' current':'')+'" style="left:'+coords[i][0]+'px;top:'+coords[i][1]+'px"><b>'+esc(display(name))+'</b><span>'+(last?strength+'%':t('Untested|बाकी|Sin evaluar'))+'</span></button>').join('')+'</div></div>'+
+    '<p>'+t('Select any topic node to practise or trace its prerequisites. Recall estimates use correct streaks and elapsed time.|अभ्यास या पूर्वापेक्षा देखने के लिए किसी विषय पर क्लिक करें।|Selecciona cualquier tema para practicar o ver sus requisitos previos.')+'</p></section>'
  }
  function bind(){
    const host=document.getElementById('planner')
@@ -229,6 +232,7 @@ const Planner=(()=>{
        case 'finish':question=null;break
        case 'clearAi':aiChat=[];break
        case 'zoom':zoom=Math.max(.45,Math.min(1.6,zoom+i*.15));break
+       case 'fit':zoom=zoom<1?1:.76;break
        case 'today':past=Infinity;break
      }
      bind()

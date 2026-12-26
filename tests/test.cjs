@@ -18,8 +18,9 @@ for(const track of [0,1]){
  const key=track?'mtHistory':'mtCollegeHistory'
  for(let lang=0;lang<3;lang++){
  language(lang)
- for(let i=0;i<3;i++){
-  const choice=[1,0,1][i], final=[0,1,0][i]
+ const nLessons=6
+ for(let i=0;i<nLessons;i++){
+  const choice=[1,0,1,1,0,1][i], final=[0,1,0,1,0,1][i]
   for(let pass=0;pass<=1;pass++){
    click('start'+i)
    click('pick'+(pass?choice:1-choice))
@@ -47,4 +48,4 @@ for(const track of [0,1]){
  assert.equal(context.localStorage[key],'[]')
 }
 }
-console.log('36 lesson paths passed')
+console.log('72 lesson paths passed')

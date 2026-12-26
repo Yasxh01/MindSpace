@@ -22,7 +22,10 @@ function scene(i){
 const graph=[
  '<path d="M42 16Q180 254 318 16M140 137L312 45" stroke-width="5" stroke="#256a91" fill="none"/><circle cx="244" cy="81" r="8" fill="#256a91"/>',
  [8,4,2,1].map((n,row)=>Array.from({length:n},(_,j)=>'<rect x="'+(180-17*n+j*34)+'" y="'+(16+row*32)+'" width="27" height="22" rx="5" fill="#704ecb" opacity="'+(.4+row*.2)+'"/>').join('')).join(''),
- '<circle cx="146" cy="75" r="62" fill="#dd7a37" opacity=".7"/><circle cx="214" cy="75" r="62" fill="#8245b3" opacity=".7"/>'
+ '<circle cx="146" cy="75" r="62" fill="#dd7a37" opacity=".7"/><circle cx="214" cy="75" r="62" fill="#8245b3" opacity=".7"/>',
+ '<path d="M48 22Q180 228 312 22" stroke="#5236c9" stroke-width="4" fill="none"/><path d="M84 62L252 114L126 128" stroke="#e06f2b" stroke-width="3" fill="none"/><circle cx="180" cy="126" r="7" fill="#18865c"/>',
+ '<rect x="115" y="45" width="60" height="60" fill="#b7aee8" stroke="#5236c9" stroke-width="3"/><polygon points="185,30 265,30 295,115 215,115" fill="#9ce5cf" stroke="#18865c" stroke-width="3" opacity=".85"/>',
+ '<path d="M55 125Q180-55 305 125" stroke="#256a91" stroke-width="4" stroke-dasharray="7 5" fill="none"/><circle cx="180" cy="35" r="11" fill="#ef843d"/><path d="M180 50v38l-7-7m7 7 7-7" stroke="#5236c9" stroke-width="4" fill="none"/>'
 ][i]
-return svg('360 150','<rect width="360" height="150" fill="'+['#cbefff','#e7e0ff','#ffedc9'][i]+'"/>'+graph)
+return svg('360 150','<rect width="360" height="150" fill="'+['#cbefff','#e7e0ff','#ffedc9'][i%3]+'"/>'+graph)
 }

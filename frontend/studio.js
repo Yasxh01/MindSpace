@@ -5,7 +5,10 @@ const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll(
 const terms=[
  /derivative|secant|tangent|derivada|pendiente|अवकलज|स्पर्शरेखा/iu,
  /binary search|logarithmic|búsqueda binaria|बाइनरी सर्च|लघुगणकीय/iu,
- /conditional probability|probabilidad condicional|सशर्त प्रायिकता/iu]
+ /conditional probability|probabilidad condicional|सशर्त प्रायिकता/iu,
+ /gradient descent|learning rate|overshoot|descenso de gradiente|tasa de aprendizaje|ग्रेडिएंट डिसेंट|सीखने की दर/iu,
+ /determinant|matrix|matrices|area factor|determinante|matriz|मैट्रिक्स|सारणिक/iu,
+ /projectile|peak|gravity|vertical velocity|proyectil|cima|gravedad|प्रक्षेप्य|शीर्ष|गुरुत्व/iu]
 let pages=[],loading=false,fileMessage='',readerReady
 function findTopics(texts){
   return (basic?foundations.terms:terms).map((pattern,i)=>{
@@ -65,8 +68,8 @@ const checks=new Map()
 function quickCheck(i,{quote,word}){
  const answer=checks.get(i)
  const hidden=quote.replace((basic?foundations.terms:terms)[i],'______')
- const options=[word,...lessons.filter((_,j)=>j!==i).map(l=>t(l[6]))]
- const order=[(i+1)%3,i,(i+2)%3]
+ const options=[word,...lessons.filter((_,j)=>j!==i).slice(0,2).map(l=>t(l[6]))]
+ const order=i%2?[1,0,2]:[2,0,1]
  return '<blockquote>…'+escapeText(answer===undefined?hidden:quote)+'…</blockquote>'+
   (answer===undefined?'<b>'+t('Which word belongs in the gap?|खाली जगह में कौन सा शब्द आएगा?|¿Qué palabra falta?')+'</b><div class="choices">'+
    order.map(j=>btn(escapeText(options[j]),'quiz'+(3*i+j),'option')).join('')+'</div>':
@@ -93,13 +96,16 @@ function advice(i){
 const challenges=[
  ['f(x) = x², f′(−2) = ?','4','−4'],
  ['15 → 60 · '+ 'Maximum probes?|अधिकतम जाँच?|¿Máximo de consultas?','16','6'],
- ['P(A ∩ B) = 0.1, P(B) = 0.5, P(A ∣ B) = ?','0.1','0.2']]
+ ['P(A ∩ B) = 0.1, P(B) = 0.5, P(A ∣ B) = ?','0.1','0.2'],
+ ['f(x) = x², x = 4, α = 0.25 · Next x?|f(x) = x², x = 4, α = 0.25 · अगला x?|f(x) = x², x = 4, α = 0.25 · ¿Siguiente x?','3','2'],
+ ['[[3, 1], [1, 2]] · Area factor?|[[3, 1], [1, 2]] · क्षेत्रफल गुणक?|[[3, 1], [1, 2]] · ¿Factor de área?','6','5'],
+ ['Vertical throw at peak · Acceleration?|शीर्ष पर ऊर्ध्वाधर प्रक्षेपण · त्वरण?|Lanzamiento vertical en la cima · ¿Aceleración?','0 m/s²','9.8 m/s²']]
 function twin(){
- const order=[0,1,2].sort((a,b)=>priority(b)-priority(a))
+ const order=lessons.map((_,i)=>i).sort((a,b)=>priority(b)-priority(a))
  return '<section class="panel twin"><h2>'+t(twinTitle)+'</h2><p>'+t('A model of your answers, not a grade. Start with the first card.|तुम्हारे जवाबों का मॉडल है, अंक नहीं। पहले कार्ड से शुरू करो।|Un modelo de tus respuestas, sin nota. Empieza por la primera tarjeta.')+'</p></section>'+
  order.map(i=>{
    const l=lessons[i],a=attempts(i),h=a.at(-1),c=(basic?foundations.challenges:challenges)[i]
-   return `<section class="panel twin theme${i}"><small>${t(l[0])}</small><h2>${t(l[6])}</h2><p>${advice(i)}</p>
+   return `<section class="panel twin theme${i%3}"><small>${t(l[0])}</small><h2>${t(l[6])}</h2><p>${advice(i)}</p>
    ${h?`<div class="trail">${a.slice(-6).map(x=>'<span>'+t(x.pick===l[5]?'✓':'?')+' → '+(x.pass?'✓':'?')+'</span>').join('')}</div>
    <p>${t('Recent attempts · first guess → new question. A ? means more practice.|हाल के प्रयास · अनुमान → नया सवाल। ? का मतलब अभ्यास करो।|Intentos recientes · predicción → nueva pregunta. ? indica que conviene practicar.')}</p>
    ${reasoning(i,h,a)}
@@ -112,7 +118,7 @@ function reasoning(i,h,a){
  const l=lessons[i]
  const rule=l[9][h.pick]
  const count=a.filter(x=>x.pick!==l[5]&&x.confidence===2).length
- const nextTopic=basic?['Projectile motion|प्रक्षेप्य गति|Movimiento de proyectiles','Nested folders|फ़ोल्डर के अंदर फ़ोल्डर|Carpetas anidadas','Ratios|अनुपात|Proporciones'][i]:['Optimization|अनुकूलन|Optimización','Complexity|जटिलता|Complejidad','Bayes’ rule|बेयज़ का नियम|Regla de Bayes'][i]
+ const nextTopic=basic?['Projectile motion|प्रक्षेप्य गति|Movimiento de proyectiles','Nested folders|फ़ोल्डर के अंदर फ़ोल्डर|Carpetas anidadas','Ratios|अनुपात|Proporciones','Binary search|बाइनरी सर्च|Búsqueda binaria','Vector transforms|सदिश रूपांतरण|Transformaciones vectoriales','Conditional probability|सशर्त प्रायिकता|Probabilidad condicional'][i]:['Optimization|अनुकूलन|Optimización','Complexity|जटिलता|Complejidad','Bayes’ rule|बेयज़ का नियम|Regla de Bayes','Momentum|संवेग|Momento','Eigenvalues|आइगेनमान|Valores propios','Orbital motion|कक्षीय गति|Movimiento orbital'][i]
  return `<div class="evidence">
   <strong>${t('Possible rule behind your guess|अनुमान का संभावित नियम|Posible regla detrás de tu predicción')}</strong>
   <p>${t(rule)}</p>

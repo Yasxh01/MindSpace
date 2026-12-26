@@ -17,6 +17,10 @@ export async function snapshot(db,dir){
  for(const old of (await readdir(dir)).filter(f=>/^mindtrace-\d{13}\.sqlite$/.test(f)).sort().slice(0,-7))await unlink(join(dir,old))
  return dest
 }
+export function oidcDisplayName(claims,info){
+ const raw=claims?.name||info?.name||[claims?.given_name||info?.given_name,claims?.family_name||info?.family_name].filter(Boolean).join(' ')||claims?.preferred_username||info?.preferred_username||(claims?.email||info?.email)?.split('@')[0]
+ return String(raw||'').replace(/[|\r\n\t<>]+/g,' ').replace(/\s+/g,' ').trim().slice(0,40)
+}
 export function platform({db,pg,get,all,run,origin,token,digest,derive,requireThat:check,field,env,mail}){
  if(db)db.exec(`
  CREATE TABLE IF NOT EXISTS documents(id INTEGER PRIMARY KEY AUTOINCREMENT,uid INTEGER REFERENCES users ON DELETE CASCADE,title TEXT,data BLOB,created INTEGER);
@@ -90,6 +94,33 @@ export function platform({db,pg,get,all,run,origin,token,digest,derive,requireTh
    return {ok:true}
  }
  const pending=new Map()
+ async function uniqueAccountName(base,fallback){
+   const stem=String(base||'').trim().slice(0,40)
+   if(!stem)return fallback
+   for(let i=0;i<20;i++){
+     const suffix=i===0?'':i<10?' '+i:' '+token(2)
+     const candidate=(stem.slice(0,40-suffix.length).trim()+suffix).trim()
+     if(candidate&&!(await get('select id from users where name=?',candidate)))return candidate
+   }
+   return fallback
+ }
+ async function resolveIdentity({provider,subject,claims,info}){
+   check(subject)
+   const display=oidcDisplayName(claims,info)
+   let uid=(await get('select uid from identities where provider=? and subject=?',provider,subject))?.uid
+   if(!uid){
+     const accountName=await uniqueAccountName(display,provider+'-'+token(6))
+     uid=(await run("insert into users(name,role,salt,verifier) values(?,'student',?,?)",accountName,token(16),token(64))).lastInsertRowid
+     await run('insert into identities values(?,?,?)',provider,subject,uid)
+   }else if(display){
+     const current=(await get('select name from users where id=?',uid))?.name||''
+     if(current.startsWith(provider+'-')&&/^[a-f0-9]{12}$/.test(current.slice(provider.length+1))){
+       const upgraded=await uniqueAccountName(display,current)
+       if(upgraded&&upgraded!==current)await run('update users set name=? where id=?',upgraded,uid)
+     }
+   }
+   return uid
+ }
  async function auth(req,res,base){
    const url=new URL(req.url,base)
    const [, ,name,callback]=url.pathname.split('/')
@@ -104,19 +135,20 @@ export function platform({db,pg,get,all,run,origin,token,digest,derive,requireTh
      const code_challenge=await oidc.calculatePKCECodeChallenge(verifier)
      pending.set(state,{client,verifier,nonce,name,until:Date.now()+300000})
      res.setHeader('Set-Cookie','mt_flow='+state+'; HttpOnly; SameSite=Lax; Max-Age=300; Path=/auth/'+name+secure)
-     return redirect(oidc.buildAuthorizationUrl(client,{redirect_uri:base+'/auth/'+name+'/callback',scope:'openid profile',state,nonce,code_challenge,code_challenge_method:'S256'}).href)
+     return redirect(oidc.buildAuthorizationUrl(client,{redirect_uri:base+'/auth/'+name+'/callback',scope:'openid profile email',state,nonce,code_challenge,code_challenge_method:'S256'}).href)
    }
    const state=url.searchParams.get('state'),p=pending.get(state)
    check(callback==='callback'&&p&&p.name===name&&p.until>Date.now()&&req.headers.cookie?.split(/; */).includes('mt_flow='+state))
    pending.delete(state)
    const result=await oidc.authorizationCodeGrant(p.client,url,{pkceCodeVerifier:p.verifier,expectedState:state,expectedNonce:p.nonce,idTokenExpected:true})
-   const subject=result.claims()?.sub
+   const claims=result.claims()
+   const subject=claims?.sub
    check(subject)
-   let uid=(await get('select uid from identities where provider=? and subject=?',name,subject))?.uid
-   if(!uid){
-     uid=(await run("insert into users(name,role,salt,verifier) values(?,'student',?,?)",name+'-'+token(6),token(16),token(64))).lastInsertRowid
-     await run('insert into identities values(?,?,?)',name,subject,uid)
+   let info=null
+   if(!oidcDisplayName(claims,null)&&result.access_token){
+     info=await oidc.fetchUserInfo(p.client,result.access_token,subject).catch(()=>null)
    }
+   const uid=await resolveIdentity({provider:name,subject,claims,info})
    const key=token()
    await run('insert into sessions values(?,?,?)',digest(key),uid,Date.now()+43200000)
    res.setHeader('Set-Cookie','mt_sid='+key+'; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200'+secure)
@@ -185,5 +217,5 @@ export function platform({db,pg,get,all,run,origin,token,digest,derive,requireTh
    const timer=setInterval(()=>pulse().catch(()=>console.error('Socket cleanup failed')),25000).unref()
    server.on('close',()=>{clearInterval(timer);sockets.close()})
  }
- return {config,documents,auth,account,notify,attach,limit,sockets}
+ return {config,documents,auth,account,notify,attach,limit,sockets,resolveIdentity}
 }

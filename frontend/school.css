@@ -1,4 +1,4 @@
-@media(min-width:841px){aside{overflow-y:auto}nav{gap:3px}nav button{padding:11px 14px}.brand{margin-bottom:24px}.goal{margin-top:22px}}
+@media(min-width:841px){aside{overflow-y:auto}nav{gap:3px}nav button{padding:11px 14px}.brand{margin-bottom:24px}.goal{margin-top:22px}main{padding-bottom:90px}}
 @media(max-width:840px){nav{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:4px}nav button{flex-direction:row;font-size:12px;min-height:44px;padding:5px;line-height:1.25}nav .icon{width:16px;height:16px}main{padding-bottom:135px}}
 @media(max-width:475px){nav button{flex-direction:column;min-height:48px}nav .icon{display:none}}
 .sheet,#bookTools details{background:white;border:1px solid #e4e4f1;border-radius:18px;padding:clamp(16px,2vw,26px);margin:14px auto;overflow-wrap:anywhere}
@@ -17,15 +17,27 @@
 .sheet input[type=hidden]{display:none!important}
 .sheet .radio{display:flex;gap:10px;align-items:center}
 .sheet .radio input{width:20px;height:20px}
-.gridScroll,.graphScroll{overflow:auto;max-height:470px}
+.gridScroll,.graphScroll{overflow:auto;max-height:600px;border:1px solid #eceaf7;border-radius:14px;background:#fcfcff;padding:4px}
 .sheet table{width:100%;text-align:center}
 .sheet th,.sheet td{padding:12px;min-width:90px;background:#f7f7fc}
 .sheet .pass{background:#d2f6e8;color:#144939}
 .sheet .miss{background:#ffdfce;color:#913314}
 #classes [role=status]:not(:empty),#planner [role=status]:not(:empty){position:sticky;top:5px;z-index:2;border-radius:12px;background:#e7e1ff;padding:12px;font-weight:600}
 .network{position:relative}
-.network button{position:absolute;border-radius:10px;background:#eeeff9;border:2px solid #dad9f7;width:164px;min-height:60px;font-size:14px;line-height:1.15;overflow-wrap:anywhere;padding:6px}
-.network .risk{border:2px dashed #aa5014}
+.network button{position:absolute;border-radius:12px;background:#f4f3fc;border:2px solid #d9d6f4;width:150px;min-height:54px;font-size:13px;line-height:1.2;overflow-wrap:anywhere;padding:6px 8px;display:grid;align-content:center;gap:2px;box-shadow:0 2px 6px #2a18480d;transition:transform .12s,border-color .12s}
+.network button:hover{transform:translateY(-1px);border-color:#745be0}
+.network button.current{border-color:#5540be;box-shadow:0 0 0 3px #dcd4ff}
+.network button span{font-size:12px;opacity:.85}
+.network .risk{border:2px dashed #c85c1b}
+.graph-stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.graph-stats span{padding:6px 12px;border-radius:999px;background:#f2f1fa;font-size:13px;color:#3d3b5c}
+.graph-stats .st-pass{background:#dff7ed;color:#144939}
+.graph-stats .st-warn{background:#fff4d9;color:#7a5308}
+.graph-stats .st-risk{background:#ffe5d8;color:#913314}
+.graph-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#525574;margin:8px 0}
+.graph-legend span{display:inline-flex;align-items:center;gap:6px}
+.graph-legend i{display:inline-block;width:11px;height:11px;border-radius:50%}
+.lg-pass{background:#18865c}.lg-miss{background:#d96232}.lg-risk{border:2px dashed #c85c1b;background:#fff4eb}.lg-none{background:#d9d6f4}
 .bars{margin:14px 0}
 .sheet progress{display:block;width:100%;height:12px;accent-color:#7052c7}
 .sheet svg.plot{display:block;width:100%;max-height:405px;background:#f6f8ff;border-radius:15px}
@@ -116,3 +128,32 @@
 .plan-poll{padding:12px 14px;border-radius:14px;background:#f7f5ff;border:1px solid #dcd5f5}
 .plan-poll ul{margin:6px 0 10px;padding-left:20px}
 .plan-poll select{border:1px solid #b6afd9;border-radius:12px;padding:10px 12px;font:inherit;background:#fff}
+.mol-form{margin-top:14px;padding:14px 16px;border-radius:14px;background:#f8f8ff;border:1px solid #d4cdef}
+.mol-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.mol-grid input{flex:1 1 90px;min-width:70px;border:1px solid #b6afd9;border-radius:10px;padding:8px 10px;font:inherit;background:#fff}
+.ai-fab-wrap{position:fixed;right:20px;bottom:20px;z-index:60}
+.ai-fab{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:linear-gradient(135deg,#5a3fd0,#4024a6);color:#fff;font-weight:600;font-size:15px;box-shadow:0 10px 26px #2d186538;border:none;cursor:pointer}
+.ai-fab:hover{filter:brightness(1.07)}
+.ai-fab-panel{position:fixed;right:20px;bottom:76px;width:min(370px,calc(100vw - 28px));max-height:min(500px,calc(100vh - 110px));display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;padding:14px;border-radius:20px;background:#fff;border:1px solid #d4cdef;box-shadow:0 18px 44px #21144b2e}
+.ai-fab-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ai-fab-head small{display:block;color:#595773;font-size:12px}
+.ai-fab-head .pill{min-height:34px;padding:4px 12px}
+.ai-fab-chips{margin:0}
+.ai-fab-chips .pill{min-height:34px;padding:5px 10px;font-size:13px}
+.ai-fab-log{overflow:auto;max-height:220px;display:grid;gap:8px;padding-right:2px}
+.ai-fab-empty{margin:4px 0;font-size:13px;color:#595773;line-height:1.45}
+.ai-fab-wrap input{border:1px solid #b6afd9;border-radius:10px;padding:9px 11px;font:inherit;width:100%;box-sizing:border-box}
+.ai-fab-form{display:flex;gap:8px;align-items:center}
+.ai-fab-form input{flex:1;min-width:0}
+.ai-fab-form .solid{min-height:40px;padding:8px 14px}
+@media print{.ai-fab-wrap{display:none}}
+.teach-topic-form{display:grid;gap:12px}
+.teach-topic-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.teach-topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.teach-topic-form label{display:grid;gap:5px;font-size:14px;font-weight:600;color:#2e2b4d}
+.teach-topic-form input,.teach-topic-form select,.teach-topic-form textarea{width:100%;box-sizing:border-box;border:1px solid #b6afd9;border-radius:12px;padding:10px 12px;font:inherit;background:#fff;color:#242344}
+.teach-topic-list{display:grid;gap:10px;margin-top:12px}
+.teach-topic-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #d4cdef}
+.teach-topic-item strong{display:block;font-size:16px;color:#2c2754}
+.teach-topic-item small{color:#595773;font-size:13px}
+.teach-topic-item .toolbar{margin:0}

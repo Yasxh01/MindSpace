@@ -28,9 +28,9 @@ export function postgres(pool){
  async function query(sql,args){
    let n=0
    const ignore=sql.startsWith('insert or ignore')
-   const returning=/^insert into (users|classes)\(/.test(sql)
+   const returning=/^insert into (users|classes|topics)\(/.test(sql)
    const statement=sql.replace('insert or ignore','insert')
-     .replace(/(from|into|join|update) (users|sessions|members|classes|tasks|answers|audit|practice|documents|identities|emails|codes)\b/gi,'$1 mindtrace.$2')
+     .replace(/(from|into|join|update) (users|sessions|members|classes|tasks|answers|audit|practice|documents|identities|emails|codes|topics)\b/gi,'$1 mindtrace.$2')
      .replace('sum(a.choice=t.correct)','sum((a.choice=t.correct)::int)')
      .replace('where name=?','where lower(name)=lower(?)')
      .replace(/\?/g,()=>'$'+(++n))+(ignore?' ON CONFLICT DO NOTHING':'')+(returning?' RETURNING id':'')

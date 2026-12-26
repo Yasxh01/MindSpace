@@ -2,17 +2,30 @@ const voiceLocales=['en-US','hi-IN','es-ES']
 const concepts=[
  [/slope|secant|gradient|pendiente|ढाल/i,/limit|approach|tend|zero|límite|cero|सीमा|शून्य/i,/height only|solo altura|सिर्फ ऊँचाई/i],
  [/half|halv|mitad|आध/i,/log|लघुगण/i,/linear time|tiempo lineal|रैखिक समय/i],
- [/overlap|both|intersection|intersección|दोनों|प्रतिच्छेद/i,/condition|given|coders|condición|grupo|समूह|शर्त/i,/whole population|población total|कुल संख्या/i]
+ [/overlap|both|intersection|intersección|दोनों|प्रतिच्छेद/i,/condition|given|coders|condición|grupo|समूह|शर्त/i,/whole population|población total|कुल संख्या/i],
+ [/gradient|slope|downhill|steep|pendiente|gradiente|ढाल|प्रवणता/i,/step|learning rate|overshoot|small|paso|tasa|कदम|दर|छोट/i,/always|faster|any size|siempre|cualquier tamaño|हमेशा|किसी भी आकार/i],
+ [/area|scale|volume|factor|stretch|क्षेत्रफल|पैमाना|गुणक|área|escala|factor/i,/zero|flat|collapse|line|inverse|invert|शून्य|सपाट|रेखा|व्युत्क्रम|cero|colaps|línea|inversa/i,/always positive|shift|add|हमेशा धनात्मक|जोड़|siempre positivo|suma/i],
+ [/velocity|speed|zero|stop|वेग|चाल|शून्य|रुक|velocidad|cero|detiene/i,/gravity|acceleration|pull|down|constant|गुरुत्व|त्वरण|नीचे|नियत|gravedad|aceleración|abajo|constante/i,/no force|gravity stops|zero gravity|कोई बल नहीं|गुरुत्व रुक|sin fuerza|gravedad cero/i]
 ]
 const hints=[
  ['What does a secant measure?|छेदक क्या मापता है?|¿Qué mide una secante?', 'What happens as h approaches zero?|h शून्य के पास हो तो क्या होगा?|¿Qué pasa cuando h tiende a cero?'],
  ['How much of the range remains?|क्षेत्र कितना बचता है?|¿Qué parte del intervalo queda?', 'What growth rate follows?|वृद्धि दर क्या है?|¿Qué crecimiento resulta?'],
- ['Which cases belong in the numerator?|अंश में कौन आता है?|¿Qué casos van en el numerador?', 'Which group sets the denominator?|हर किस समूह से तय होता है?|¿Qué grupo determina el denominador?']
+ ['Which cases belong in the numerator?|अंश में कौन आता है?|¿Qué casos van en el numerador?', 'Which group sets the denominator?|हर किस समूह से तय होता है?|¿Qué grupo determina el denominador?'],
+ ['Which direction points downhill toward the minimum?|न्यूनतम की ओर नीचे की दिशा कौन दिखाता है?|¿Qué dirección apunta cuesta abajo hacia el mínimo?', 'What happens if the step size is too large?|यदि कदम बहुत बड़ा हो तो क्या होता है?|¿Qué pasa si el tamaño del paso es demasiado grande?'],
+ ['How does the transformation change a unit square’s area?|रूपांतरण इकाई वर्ग के क्षेत्रफल को कैसे बदलता है?|¿Cómo cambia la transformación el área de un cuadrado unitario?', 'What happens to the area when the grid collapses onto a line?|जब ग्रिड एक रेखा पर सिमट जाता है तो क्षेत्रफल का क्या होता है?|¿Qué pasa con el área cuando la cuadrícula colapsa en una línea?'],
+ ['What is the vertical velocity right at the highest point?|उच्चतम बिंदु पर ऊर्ध्वाधर वेग कितना होता है?|¿Cuál es la velocidad vertical justo en el punto más alto?', 'Does gravity turn off at the top of the arc?|क्या प्रक्षेप पथ के शीर्ष पर गुरुत्व बंद हो जाता है?|¿Se apaga la gravedad en la cima de la trayectoria?']
 ]
 const geminiModel='gemini-2.5-flash'
 const geminiIdeas=[
- ['secant slope; limit as h approaches zero','halve search space; logarithmic growth','intersection in numerator; condition group in denominator'],
- ['gravity keeps pulling down even at the top; ball falls back down','stopping rule or base case; check for zero before calling again','more equal slices of the same whole; each slice gets smaller']
+ [
+  'secant slope; limit as h approaches zero',
+  'halve search space; logarithmic growth',
+  'intersection in numerator; condition group in denominator',
+  'step downhill along slope; keep learning rate small enough not to overshoot',
+  'determinant scales signed area; determinant zero collapses space onto a line',
+  'vertical velocity is zero at peak; gravity keeps pulling downward constantly'
+ ],
+ ['gravity keeps pulling down even at the top; ball falls back down','stopping rule or base case; check for zero before calling again','more equal slices of the same whole; each slice gets smaller','adjacent comparison; only swap when left is greater than right','rigid rotation changes direction; preserves side lengths and area','coin has no memory; each fair flip stays independent at 50%']
 ]
 let recognizer,answerParts=[false,false],talkLog=[],turn=0,modelReady=false,useModel=false,useGemini=false,geminiKey=''
 try{geminiKey=sessionStorage.mtGeminiKey||'';useGemini=Boolean(geminiKey)}catch{}
@@ -184,7 +197,7 @@ async function answerNova(text,spoken=false){
     }catch{}finally{clearTimeout(timer)}
     if(token!==turn)return
   }
-  const outcome=classification||analyze(id,input,answerParts)
+  const outcome=classification||(typeof customLesson!=='undefined'&&customLesson?{parts:[true,false],match:false,reply:'Explain both core ideas or choose a rule below.|दोनों मुख्य विचार समझाएँ या नीचे नियम चुनें।|Explica ambas ideas o elige una regla abajo.'}:analyze(id,input,answerParts))
   answerParts=outcome.parts
   talkLog.push([input,outcome.reply,source])
   talkLog=talkLog.slice(-3)

@@ -1,6 +1,7 @@
 import {restore} from '../ops/restore.mjs'
 import {school} from '../backend/school.mjs'
-import {snapshot} from '../backend/platform.mjs'
+import {platform,snapshot,oidcDisplayName} from '../backend/platform.mjs'
+import {postgres} from '../backend/postgres.mjs'
 import {once} from 'node:events'
 import {DatabaseSync} from 'node:sqlite'
 import {mkdtemp,rm} from 'node:fs/promises'
@@ -79,6 +80,28 @@ try{
  await Promise.all(Array.from({length:10},async()=>{
    for(let i=0;i<10;i++){const start=performance.now();await b.call('state');times.push(performance.now()-start)}
  }))
+ assert.equal(oidcDisplayName({name:'Yash | Raj <Student>'}),'Yash Raj Student')
+ assert.equal(oidcDisplayName({given_name:'Ana',family_name:'Pérez'}),'Ana Pérez')
+ assert.equal(oidcDisplayName({email:'learner@example.edu'}),'learner')
+ {
+   const pg=postgresPool?postgres(postgresPool):null
+   const db=postgresPool?null:new DatabaseSync(file)
+   const get=pg?pg.get:(s,...a)=>db.prepare(s).get(...a)
+   const run=pg?pg.run:(s,...a)=>db.prepare(s).run(...a)
+   const all=pg?pg.all:(s,...a)=>db.prepare(s).all(...a)
+   const helper=platform({db,pg,get,all,run,origin,token:(n=32)=>Buffer.alloc(n,0xab).toString('hex'),digest:v=>v,derive:async()=>Buffer.alloc(1),requireThat:v=>{if(!v)throw Error('invalid')},field:v=>String(v||''),env:{}})
+   const uid1=await helper.resolveIdentity({provider:'google',subject:'sub-1',claims:{sub:'sub-1',name:'Yash Raj'}})
+   assert.equal((await get('select name from users where id=?',uid1)).name,'Yash Raj')
+   const uid2=await helper.resolveIdentity({provider:'google',subject:'sub-2',claims:{sub:'sub-2',name:'yash raj'}})
+   assert.equal((await get('select name from users where id=?',uid2)).name,'yash raj 1')
+   const legacyId=(await run("insert into users(name,role,salt,verifier) values('google-554fd4729f1e','student','s','v')")).lastInsertRowid
+   await run("insert into identities values('google','sub-legacy',?)",legacyId)
+   await helper.resolveIdentity({provider:'google',subject:'sub-legacy',claims:{sub:'sub-legacy'},info:{name:'Asha Rao'}})
+   assert.equal((await get('select name from users where id=?',legacyId)).name,'Asha Rao')
+   const uid3=await helper.resolveIdentity({provider:'google',subject:'sub-noname',claims:{sub:'sub-noname'}})
+   assert.match((await get('select name from users where id=?',uid3)).name,/^google-[a-f0-9]{12}$/)
+   db?.close()
+ }
  console.log('WebSocket, document isolation, reset and metrics passed. 100 local state reads p95 ms',Math.round(times.sort((a,b)=>a-b)[94]))
 }finally{
  ws?.terminate()

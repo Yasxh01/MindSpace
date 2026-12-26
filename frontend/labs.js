@@ -1,6 +1,6 @@
 const Reality=(()=>{
  const title='Reality Lab|प्रयोगशाला|Laboratorio'
- const names=()=>basic?['flight','recursion','fraction']:['calculus','binary','probability']
+ const names=()=>basic?['flight','recursion','fraction','sort','vector','probability']:['calculus','binary','probability','descent','vector','flight']
  const linked=i=>Experiments.findIndex(l=>l.key===names()[i])
  const navButton=(i,label)=>btn(label+icon('arrow'),'lab'+i,'option')
  const shortcut=(i,missed)=>'<div class="labShortcut">'+

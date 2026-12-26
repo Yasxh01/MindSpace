@@ -24,7 +24,7 @@ const teacherNav=[[0,'Teacher Hub|शिक्षक केंद्र|Panel do
 const count=lessons.filter((_,i)=>done(i)).length
 const headerTitle=page===4?btn(icon('back')+t(activeLesson()[1]),step>0&&step<4?'back':'nav1','back'):'<strong>'+t(teacherView?(teacherNav.find(([i])=>i===page)?.[1]||Classes.title):navLabels[page>4?page-1:page])+'</strong>'
 const navHtml=teacherView?teacherNav.map(([i,l,ic])=>btn(icon(ic)+'<span>'+t(l)+'</span>','nav'+i,page===i?'selected':'')).join(''):navLabels.map((l,j)=>{const i=j>=4?j+1:j;return btn(icon(['home','book','map','chart','star','check','classroom'][j])+'<span>'+t(l)+'</span>','nav'+i,page===i||page===4&&i===1?'selected':'')}).join('')
-const goalHtml=teacherView?'':`<div class="goal">${icon('star')} <b>${t('Lesson goal|पाठ का लक्ष्य|Meta de lecciones')}</b><progress max="3" value="${count}"></progress>${count} / 3 ${t(completed)}</div>`
+const goalHtml=teacherView?'':`<div class="goal">${icon('star')} <b>${t('Lesson goal|पाठ का लक्ष्य|Meta de lecciones')}</b><progress max="${lessons.length}" value="${count}"></progress>${count} / ${lessons.length} ${t(completed)}</div>`
 root.innerHTML=`<aside><div class="brand">${logo}MindTrace</div><nav>${navHtml}</nav>${goalHtml}</aside>
 <main><header>${headerTitle}<div class="controls">${page===4&&window.speechSynthesis?btn(icon('sound')+'<span>'+t('Listen|सुनो|Escuchar')+'</span>','listen','listen'):''}<label class="language">${icon('globe')}<select aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header>${page===7?'<div id="classes"></div>':page===6?'<div id="planner"></div>':page===5?Reality.workspace():page===4?lesson():trackPicker()+dashboard()}</main>`
 root.querySelectorAll('.choices button').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('active')))
@@ -40,6 +40,7 @@ if(typeof document.querySelector==='function'){
  if(page===6||page===2)Planner.bind()
  if(page===1){Library.mount();Study.mount();Study.shelf()}
  Classes.mount()
+ mountFloatingAI()
 }
 if(page===2)root.querySelector('main').insertAdjacentHTML?.('beforeend',Reality.review())
 if(isClassroom&&!Classes.enabled)root.querySelector('aside').insertAdjacentHTML('beforeend',btn(t('End session|सत्र समाप्त करें|Finalizar sesión'),'endSession','endSession'))
@@ -68,6 +69,7 @@ root.onclick=e=>{
 const b=e.target.closest('button')
 if(!b||!b.dataset.action)return
 const action=b.dataset.action, n=+action.slice(-1)
+if(action.startsWith('topicStart-')){if(openTeacherTopic(+action.slice(11))){render();window.scrollTo(0,0)}return}
 window.speechSynthesis?.cancel()
 stopVoice()
 if(action.startsWith('lab')){
@@ -98,7 +100,7 @@ case 'listen':{const u=new SpeechSynthesisUtterance(document.querySelector('.pan
 case 'clear':if(confirm(t('Clear this track’s progress on this device?|इस डिवाइस की इस स्तर की प्रगति मिटाएँ?|¿Borrar el progreso de este nivel en este dispositivo?'))){historyLog=[];save()}break
 case 'resume':page=4;break
 case 'nav':page=n;break
-case 'start':customLesson=null;customEntry=null;page=4;id=n;step=0;value=(basic?[50,4,8]:[50,30,40])[id];pick=confidence=teaching=transfer=-1;transferVariant=historyLog.filter(h=>h.id===id).length;break
+case 'start':customLesson=null;customEntry=null;page=4;id=n;step=0;value=(basic?[50,4,8,50,45,3]:[50,30,40,120,200,50])[id];pick=confidence=teaching=transfer=-1;transferVariant=historyLog.filter(h=>h.id===id).length;break
 case 'pick':pick=n;break
 case 'cert':confidence=n;break
 case 'teach':teaching=n;break
@@ -109,6 +111,64 @@ case 'next':step++;if(step===4){if(customLesson){customEntry={id:0,pick,confiden
 render()
 if(/^(pick|cert|teach|test)/.test(action))root.querySelector('[data-action="'+action+'"]').focus({preventScroll:true})
 else window.scrollTo(0,0)
+}
+let fabOpen=false,fabChat=[],fabBusy=false
+function mountFloatingAI(){
+ if(typeof document.createElement!=='function'||!document.body)return
+ document.getElementById('aiFabWrap')?.remove()
+ if(isClassroom&&!Classes.enabled)return
+ const host=document.createElement('div')
+ host.id='aiFabWrap'
+ host.className='ai-fab-wrap'
+ const pageCtx=page===4?t(activeLesson()[1]):[t('Home|होम|Inicio'),t('PDF Study|PDF अध्ययन|Estudio PDF'),t('Knowledge Map|ज्ञान मानचित्र|Mapa mental'),t('Progress|प्रगति|Progreso'),'',t('Reality Lab|प्रयोगशाला|Laboratorio'),t('Practice|अभ्यास|Práctica'),t('Classes|कक्षाएँ|Clases')][page]||'MindTrace'
+ const teacherMode=isTeacherRole()
+ const chips=teacherMode?[t('Suggest a live demo idea|लाइव प्रयोग सुझाव दें|Sugiere una demo en vivo'),t('Common misconception here|यहाँ सामान्य भ्रांति क्या है|Error común aquí')]:[t('Give me a hint|एक संकेत दें|Dame una pista'),t('Explain this simply|सरल शब्दों में समझाएँ|Explícalo simple')]
+ let hasKey=false
+ try{hasKey=Boolean(sessionStorage.mtGeminiKey)}catch{}
+ const ready=typeof Classes!=='undefined'&&Classes.aiReady()
+ host.innerHTML=`${fabOpen?`<section id="aiFabPanel" class="ai-fab-panel" aria-label="Gemini Assistant">
+   <div class="ai-fab-head"><div><strong>✦ Gemini AI</strong><small>${escapeText(pageCtx)}</small></div><button type="button" class="pill" id="aiFabClose" aria-label="Close">×</button></div>
+   <div class="toolbar ai-fab-chips">${chips.map(c=>'<button type="button" class="pill" data-chip>'+escapeText(c)+'</button>').join('')}</div>
+   <div class="ai-fab-log">${fabChat.length?fabChat.map(([w,m])=>'<div class="ai-msg '+(w==='user'?'user':'bot')+'"><b>'+t(w==='user'?'You|आप|Tú':'Gemini|Gemini|Gemini')+'</b><p>'+escapeText(m)+'</p></div>').join(''):'<p class="ai-fab-empty">'+t(teacherMode?'Ask Gemini for teaching tips, class activities, or misconception checks.|शिक्षण सुझाव, कक्षा गतिविधि या भ्रांति जाँच के लिए पूछें।|Pide consejos docentes, actividades o preguntas.':'Ask Gemini for a hint, concept explanation, or what to review next.|संकेत, सरल व्याख्या या अगले अभ्यास के लिए पूछें।|Pide una pista, explicación o qué repasar.')+'</p>'}</div>
+   ${ready||hasKey?'':'<input id="fabKey" type="password" placeholder="'+t('Gemini API key (session only)|Gemini API कुंजी (सत्र)|Clave API de Gemini')+'">'}
+   <form id="aiFabForm" class="ai-fab-form"><input id="fabInput" required maxlength="400" placeholder="${t('Ask Gemini anything…|Gemini से कुछ भी पूछें…|Pregunta lo que quieras a Gemini…')}"><button class="solid" type="submit" ${fabBusy?'disabled':''}>${t('Send|भेजो|Enviar')}</button></form>
+ </section>`:''}<button type="button" id="aiFabBtn" class="ai-fab" aria-expanded="${fabOpen}">${fabOpen?'× '+t('Close|बंद करें|Cerrar'):'✦ '+t('Ask Gemini|Gemini से पूछें|Preguntar a Gemini')}</button>`
+ document.body.append(host)
+ async function sendFab(text){
+  const msg=text.trim()
+  if(!msg||fabBusy)return
+  let key=document.getElementById('fabKey')?.value.trim()||''
+  try{if(key)sessionStorage.mtGeminiKey=key;else key=sessionStorage.mtGeminiKey||''}catch{}
+  const prior=fabChat.map(([w,m])=>(w==='user'?'User: ':'Gemini: ')+m).join('\n').slice(-1400)
+  fabChat.push(['user',msg])
+  fabBusy=true
+  mountFloatingAI()
+  try{
+   let reply
+   if(ready){
+    reply=await Classes.ask({mode:'lesson',topic:pageCtx,level:basic?1:3,reply:msg,prior})
+   }else{
+    if(!key)throw Error(t('Sign in or enter a Gemini API key first.|पहले साइन इन करें या Gemini API कुंजी दर्ज करें।|Inicia sesión o ingresa una clave de Gemini.'))
+    const language=['English','Hindi','Spanish'][lang]||'English'
+    const sys=teacherMode?'Help the instructor teach clearly with misconceptions and class questions.':'Be a Socratic tutor: guide with clear hints and a check question rather than giving away final answers.'
+    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+     body:JSON.stringify({systemInstruction:{parts:[{text:sys+' Use plain text in '+language+' under 150 words.'}]},contents:[{role:'user',parts:[{text:JSON.stringify({context:pageCtx,question:msg,prior})}]}],generationConfig:{maxOutputTokens:500}})
+    })
+    if(!res.ok)throw Error('Gemini HTTP '+res.status)
+    reply=(await res.json())?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim()||'No reply'
+   }
+   fabChat.push(['bot',reply])
+   fabChat=fabChat.slice(-6)
+  }catch(e){fabChat.push(['bot',e.message])}
+  finally{fabBusy=false;mountFloatingAI()}
+ }
+ document.getElementById('aiFabBtn').onclick=()=>{fabOpen=!fabOpen;mountFloatingAI()}
+ const closeBtn=document.getElementById('aiFabClose')
+ if(closeBtn)closeBtn.onclick=()=>{fabOpen=false;mountFloatingAI()}
+ host.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>sendFab(b.textContent))
+ const form=document.getElementById('aiFabForm')
+ if(form)form.onsubmit=e=>{e.preventDefault();sendFab(document.getElementById('fabInput').value)}
 }
 function save(){if(!Classes.who())try{progressStore()[historyKey()]=JSON.stringify(historyLog)}catch{}}
 Reality.fromLink()

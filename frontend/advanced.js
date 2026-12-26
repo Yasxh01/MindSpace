@@ -12,7 +12,7 @@ const Advanced=(()=>{
  [['Step',0,30,2]],
  [['Depth',1,4,3],['Traversal',0,1,0],['Step',0,30,4]],
  [['Epochs',0,100,25],['Learning rate (%)',1,40,10]],
- [['Molecule',0,2,0],['Rotate °',0,360,42]],
+ [['Molecule',0,5,0],['Rotate °',0,360,42]],
  [['H₂',1,6,1],['O₂',1,6,1],['H₂O',1,6,1]],
  [['Atomic number',1,18,6]],
  [['Voltage (V)',1,12,6],['R₁ (Ω)',10,100,30],['R₂ (Ω)',10,100,60],['Parallel',0,1,0]],
@@ -21,6 +21,34 @@ const Advanced=(()=>{
  [['Launch angle °',5,85,40],['Bearing °',0,360,35],['Camera rotation °',0,360,10],['Flight %',0,100,55]]
  ]
  const examples={3:'sin(x) + x^2/4',5:'n = 4\ntotal = 0\ntotal = total + n\nn = n - 1\nif n goto 3',7:'0,0\n1,2\n2,4\n3,6\n4,8'}
+ const molecules=[
+  {name:'Water',center:'O',outer:'H',bonds:2,lone:2},
+  {name:'Carbon dioxide',center:'C',outer:'O',bonds:2,lone:0},
+  {name:'Methane',center:'C',outer:'H',bonds:4,lone:0},
+  {name:'Ammonia',center:'N',outer:'H',bonds:3,lone:1},
+  {name:'Boron trifluoride',center:'B',outer:'F',bonds:3,lone:0},
+  {name:'Sulfur hexafluoride',center:'S',outer:'F',bonds:6,lone:0}
+ ]
+ function vsepr(bonds,lone){
+  const s3=1/Math.sqrt(3)
+  const table={
+   '2,0':['linear','180°',[[1,0,0],[-1,0,0]]],
+   '2,1':['bent','~120°',[[.87,.5,0],[-.87,.5,0]]],
+   '2,2':['bent','104.5°',[[.79,.61,0],[-.79,.61,0]]],
+   '3,0':['trigonal planar','120°',[[0,-1,0],[.87,.5,0],[-.87,.5,0]]],
+   '3,1':['trigonal pyramidal','107°',[[0,.35,.94],[.81,.35,-.47],[-.81,.35,-.47]]],
+   '3,2':['T-shaped','90°',[[0,-1,0],[1,0,0],[0,1,0]]],
+   '4,0':['tetrahedral','109.5°',[[1,1,1],[-1,-1,1],[1,-1,-1],[-1,1,-1]].map(v=>v.map(x=>x*s3))],
+   '4,1':['seesaw','90°, 120°',[[0,-1,0],[0,1,0],[.87,0,.5],[-.87,0,.5]]],
+   '4,2':['square planar','90°',[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]],
+   '5,0':['trigonal bipyramidal','90°, 120°',[[0,-1,0],[0,1,0],[1,0,0],[-.5,0,.87],[-.5,0,-.87]]],
+   '5,1':['square pyramidal','90°',[[0,-1,0],[1,.2,0],[-1,.2,0],[0,.2,1],[0,.2,-1]]],
+   '6,0':['octahedral','90°',[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]]
+  }
+  if(table[bonds+','+lone])return table[bonds+','+lone]
+  const pts=Array.from({length:bonds},(_,k)=>[Math.cos(2*Math.PI*k/bonds),Math.sin(2*Math.PI*k/bonds)*0.5,Math.sin(2*Math.PI*k/bonds)*0.86])
+  return [bonds+'-coordinate',Math.round(360/Math.max(2,bonds))+'°',pts]
+ }
  const fmt=x=>Number(x.toFixed(4))
  const dot=(x,y,r=5,color='#5941c0')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`
  const line=(x,y,u,v,color='#0c8a87')=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${color}" stroke-width="2.5"/>`
@@ -131,12 +159,13 @@ const Advanced=(()=>{
      s=line(30,110-95*(q-m),470,110-95*(q+m))+data.map(([x,y])=>dot(250+x*220,110-y*95)).join('')
      info='Linear neuron · y = '+fmt(m*sy/sx)+'x + '+fmt(q*sy)+' · training MSE '+fmt(data.reduce((z,[x,y])=>z+((m*x+q-y)*sy)**2,0)/data.length)
    }else if(i===8){
-     const points=[[[.79,.61,0],[-.79,.61,0]],[[1,0,0],[-1,0,0]],[[1,1,1],[-1,-1,1],[1,-1,-1],[-1,1,-1]].map(arr=>arr.map(v=>v/Math.sqrt(3)))][a]
-     const theta=b*Math.PI/180,atoms=points.map(([x,y,z])=>[250+90*(x*Math.cos(theta)-z*Math.sin(theta)),100+y*90,x*Math.sin(theta)+z*Math.cos(theta)])
-     atoms.forEach(([x,y])=>s+=line(250,100,x,y))
-     atoms.push([250,100,0,true])
-     atoms.sort((u,v)=>u[2]-v[2]).forEach(([x,y,z,center])=>s+=dot(x,y,(center?26:17)+z*5,center?'#9f96ff':'#83d6ce')+label(x,y+4,center?a?'C':'O':a===1?'O':'H'))
-     info=['Water · bent · 104.5°','Carbon dioxide · linear · 180°','Methane · tetrahedral · 109.5°'][a]
+     const mol=molecules[a]||molecules[0]
+     const [shape,angle,points]=vsepr(mol.bonds,mol.lone)
+     const theta=b*Math.PI/180,atoms=points.map(([x,y,z])=>[250+90*(x*Math.cos(theta)-z*Math.sin(theta)),105+y*90,x*Math.sin(theta)+z*Math.cos(theta)])
+     atoms.forEach(([x,y])=>s+=line(250,105,x,y))
+     atoms.push([250,105,0,true])
+     atoms.sort((u,v)=>u[2]-v[2]).forEach(([x,y,z,center])=>s+=dot(x,y,(center?26:17)+z*5,center?'#9f96ff':'#83d6ce')+label(x,y+4,center?mol.center:mol.outer))
+     info=mol.name+' ('+mol.center+(mol.bonds>1?mol.outer+mol.bonds:mol.outer)+') · '+shape+' · '+angle+(mol.lone?' · '+mol.lone+' lone pair'+(mol.lone>1?'s':''):'')
    }else if(i===9){
      info=a+' H₂ + '+b+' O₂ → '+c+' H₂O · '+(2*a===2*c&&2*b===c?'Balanced':'Check atom counts')
      s=label(250,85,'Hydrogen   '+2*a+'  →  '+2*c)+label(250,140,'Oxygen   '+2*b+'  →  '+c)
@@ -220,18 +249,34 @@ const Advanced=(()=>{
    if(!box)return
    let frame=0
    const q=s=>box.querySelector(s)
-   function setup(){
+   function setup(molVal){
      cancelAnimationFrame(frame)
      const i=+q('#mode').value
+     if(i===8)params[8][0][2]=molecules.length-1
+     const molPicker=i===8?'<label>'+t('Choose molecule|अणु चुनें|Elegir molécula')+' <select id="molSelect">'+molecules.map((m,idx)=>'<option value="'+idx+'" '+((molVal??params[8][0][3])===idx?'selected':'')+'>'+escapeText(m.name)+' ('+escapeText(m.center+m.outer+m.bonds)+')</option>').join('')+'</select></label>':''
+     const molForm=i===8?'<form id="molForm" class="mol-form"><strong>'+t('Add your own molecule|अपना अणु जोड़ें|Agrega tu propia molécula')+'</strong><div class="mol-grid"><input name="name" required maxlength="30" placeholder="'+t('Name (e.g. Ozone)|नाम (जैसे: ओज़ोन)|Nombre (ej. Ozono)')+'"><input name="center" required maxlength="3" placeholder="'+t('Center (e.g. S)|केंद्र (जैसे: S)|Centro (ej. S)')+'"><input name="outer" required maxlength="3" placeholder="'+t('Outer (e.g. F)|बाहरी (जैसे: F)|Exterior (ej. F)')+'"><input name="bonds" type="number" min="2" max="6" value="3" title="Bonds"><input name="lone" type="number" min="0" max="2" value="1" title="Lone pairs"><button class="pill" type="submit">'+t('Add molecule|अणु जोड़ें|Agregar molécula')+'</button></div></form>':''
      q('#bench').innerHTML=(examples[i]?'<label>'+(i===3?'f(x) · use + − * / ^ and sin, cos, sqrt, exp, log':i===5?'Mini language · assignments and conditional jumps':'Training data · x,y')+'<textarea maxlength="12000" rows="5">'+examples[i]+'</textarea></label>':'')+
-       (i===7?'<input type="file" accept=".csv" aria-label="CSV">':'')+'<div class="schoolGrid">'+params[i].map(([name,min,max,value])=>'<label>'+name+' <output></output><input type="range" min="'+min+'" max="'+max+'" value="'+value+'"></label>').join('')+'</div>'+
-       (i<3||i===14?'<button class="pill" id="simulate">' + t('Play / pause|चलाएँ / रोकें|Reproducir / pausar') + '</button>':'')+'<div class="viz"></div>'
+       (i===7?'<input type="file" accept=".csv" aria-label="CSV">':'')+molPicker+'<div class="schoolGrid">'+params[i].map(([name,min,max,value],idx)=>'<label>'+name+' <output></output><input type="range" min="'+min+'" max="'+max+'" value="'+(i===8&&idx===0&&molVal!==undefined?molVal:value)+'"></label>').join('')+'</div>'+
+       (i<3||i===14?'<button class="pill" id="simulate">' + t('Play / pause|चलाएँ / रोकें|Reproducir / pausar') + '</button>':'')+'<div class="viz"></div>'+molForm
      const controls=[...box.querySelectorAll('input[type=range]')]
      function paint(){
        const values=controls.map(el=>{el.previousElementSibling.textContent=el.value;return +el.value})
+       if(i===8&&q('#molSelect'))q('#molSelect').value=String(values[0])
        try{q('.viz').innerHTML=draw(i,values,q('textarea')?.value)}catch(e){q('.viz').textContent=e.message}
      }
      q('#bench').oninput=paint
+     if(i===8){
+       q('#molSelect').onchange=e=>{controls[0].value=e.target.value;paint()}
+       q('#molForm').onsubmit=e=>{
+         e.preventDefault()
+         const f=new FormData(e.target)
+         const name=String(f.get('name')||'').trim(),center=String(f.get('center')||'').trim(),outer=String(f.get('outer')||'').trim()
+         const bonds=Math.max(2,Math.min(6,Number(f.get('bonds'))||2)),lone=Math.max(0,Math.min(2,Number(f.get('lone'))||0))
+         if(!name||!center||!outer)return
+         molecules.push({name,center,outer,bonds,lone})
+         setup(molecules.length-1)
+       }
+     }
      if(i===7)q('input[type=file]').onchange=async e=>{
        const file=e.target.files[0],text=q('textarea')
        if(!file||file.size>12000){q('.viz').textContent='Choose a CSV under 12 KB';return}

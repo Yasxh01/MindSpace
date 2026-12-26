@@ -2,17 +2,30 @@ const voiceLocales=['en-US','hi-IN','es-ES']
 const concepts=[
  [/slope|secant|gradient|pendiente|ढाल/i,/limit|approach|tend|zero|límite|cero|सीमा|शून्य/i,/height only|solo altura|सिर्फ ऊँचाई/i],
  [/half|halv|mitad|आध/i,/log|लघुगण/i,/linear time|tiempo lineal|रैखिक समय/i],
- [/overlap|both|intersection|intersección|दोनों|प्रतिच्छेद/i,/condition|given|coders|condición|grupo|समूह|शर्त/i,/whole population|población total|कुल संख्या/i]
+ [/overlap|both|intersection|intersección|दोनों|प्रतिच्छेद/i,/condition|given|coders|condición|grupo|समूह|शर्त/i,/whole population|población total|कुल संख्या/i],
+ [/gradient|slope|downhill|steep|pendiente|gradiente|ढाल|प्रवणता/i,/step|learning rate|overshoot|small|paso|tasa|कदम|दर|छोट/i,/always|faster|any size|siempre|cualquier tamaño|हमेशा|किसी भी आकार/i],
+ [/area|scale|volume|factor|stretch|क्षेत्रफल|पैमाना|गुणक|área|escala|factor/i,/zero|flat|collapse|line|inverse|invert|शून्य|सपाट|रेखा|व्युत्क्रम|cero|colaps|línea|inversa/i,/always positive|shift|add|हमेशा धनात्मक|जोड़|siempre positivo|suma/i],
+ [/velocity|speed|zero|stop|वेग|चाल|शून्य|रुक|velocidad|cero|detiene/i,/gravity|acceleration|pull|down|constant|गुरुत्व|त्वरण|नीचे|नियत|gravedad|aceleración|abajo|constante/i,/no force|gravity stops|zero gravity|कोई बल नहीं|गुरुत्व रुक|sin fuerza|gravedad cero/i]
 ]
 const hints=[
  ['What does a secant measure?|छेदक क्या मापता है?|¿Qué mide una secante?', 'What happens as h approaches zero?|h शून्य के पास हो तो क्या होगा?|¿Qué pasa cuando h tiende a cero?'],
  ['How much of the range remains?|क्षेत्र कितना बचता है?|¿Qué parte del intervalo queda?', 'What growth rate follows?|वृद्धि दर क्या है?|¿Qué crecimiento resulta?'],
- ['Which cases belong in the numerator?|अंश में कौन आता है?|¿Qué casos van en el numerador?', 'Which group sets the denominator?|हर किस समूह से तय होता है?|¿Qué grupo determina el denominador?']
+ ['Which cases belong in the numerator?|अंश में कौन आता है?|¿Qué casos van en el numerador?', 'Which group sets the denominator?|हर किस समूह से तय होता है?|¿Qué grupo determina el denominador?'],
+ ['Which direction points downhill toward the minimum?|न्यूनतम की ओर नीचे की दिशा कौन दिखाता है?|¿Qué dirección apunta cuesta abajo hacia el mínimo?', 'What happens if the step size is too large?|यदि कदम बहुत बड़ा हो तो क्या होता है?|¿Qué pasa si el tamaño del paso es demasiado grande?'],
+ ['How does the transformation change a unit square’s area?|रूपांतरण इकाई वर्ग के क्षेत्रफल को कैसे बदलता है?|¿Cómo cambia la transformación el área de un cuadrado unitario?', 'What happens to the area when the grid collapses onto a line?|जब ग्रिड एक रेखा पर सिमट जाता है तो क्षेत्रफल का क्या होता है?|¿Qué pasa con el área cuando la cuadrícula colapsa en una línea?'],
+ ['What is the vertical velocity right at the highest point?|उच्चतम बिंदु पर ऊर्ध्वाधर वेग कितना होता है?|¿Cuál es la velocidad vertical justo en el punto más alto?', 'Does gravity turn off at the top of the arc?|क्या प्रक्षेप पथ के शीर्ष पर गुरुत्व बंद हो जाता है?|¿Se apaga la gravedad en la cima de la trayectoria?']
 ]
 const geminiModel='gemini-2.5-flash'
 const geminiIdeas=[
- ['secant slope; limit as h approaches zero','halve search space; logarithmic growth','intersection in numerator; condition group in denominator'],
- ['gravity keeps pulling down even at the top; ball falls back down','stopping rule or base case; check for zero before calling again','more equal slices of the same whole; each slice gets smaller']
+ [
+  'secant slope; limit as h approaches zero',
+  'halve search space; logarithmic growth',
+  'intersection in numerator; condition group in denominator',
+  'step downhill along slope; keep learning rate small enough not to overshoot',
+  'determinant scales signed area; determinant zero collapses space onto a line',
+  'vertical velocity is zero at peak; gravity keeps pulling downward constantly'
+ ],
+ ['gravity keeps pulling down even at the top; ball falls back down','stopping rule or base case; check for zero before calling again','more equal slices of the same whole; each slice gets smaller','adjacent comparison; only swap when left is greater than right','rigid rotation changes direction; preserves side lengths and area','coin has no memory; each fair flip stays independent at 50%']
 ]
 let recognizer,answerParts=[false,false],talkLog=[],turn=0,modelReady=false,useModel=false,useCloud=false,useGemini=false,geminiKey=''
 try{geminiKey=sessionStorage.mtGeminiKey||'';useGemini=Boolean(geminiKey)}catch{}
@@ -159,6 +172,25 @@ async function geminiCheck(input,signal){
   const fallback=customLesson?'Explain both core ideas or use a rule choice below.|दोनों मुख्य विचार समझाएँ या नीचे नियम चुनें।|Explica ambas ideas o elige una regla abajo.':(basic?foundations.hints:hints)[id][parts[0]?1:0]
   return {parts,match,reply:reply||(match?l[11]:fallback)}
 }
+function analyzeCustom(input,parts){
+  const l=customLesson
+  const text=String(input||'').toLowerCase()
+  const rawIdeas=(l.meta?.ideas||l[7]||'').split(';').map(s=>s.trim()).filter(Boolean)
+  const hit=phrase=>{
+    const words=phrase.toLowerCase().match(/[a-z\u0900-\u097f\u00c0-\u024f0-9]{3,}/g)||[]
+    const keys=words.filter(w=>!['the','and','for','with','that','this','from','when','into','not','are','you'].includes(w))
+    return keys.length>0&&keys.some(k=>text.includes(k))
+  }
+  const wrongWords=((l.meta?.wrongOutcome||'')+' '+(l[4]?.[1-l[5]]||'')).toLowerCase().match(/[a-z0-9]{4,}/g)||[]
+  const rightWords=((l.meta?.rightOutcome||'')+' '+(l[7]||'')).toLowerCase().match(/[a-z0-9]{4,}/g)||[]
+  const p0=parts[0]||(rawIdeas[0]?hit(rawIdeas[0]):hit(l[7]||''))
+  const p1=parts[1]||(rawIdeas[1]?hit(rawIdeas[1]):rightWords.some(w=>text.includes(w)))
+  const nextParts=[p0,p1]
+  const conflict=!p0&&!p1&&wrongWords.length>0&&wrongWords.some(w=>text.includes(w))&&!rightWords.some(w=>text.includes(w))
+  const match=p0&&p1&&!conflict
+  const fallback=rawIdeas[0]&&!p0?t('Hint|संकेत|Pista')+': '+rawIdeas[0]:rawIdeas[1]&&!p1?t('Hint|संकेत|Pista')+': '+rawIdeas[1]:'Explain both core ideas or choose a rule below.|दोनों मुख्य विचार समझाएँ या नीचे नियम चुनें।|Explica ambas ideas o elige una regla abajo.'
+  return {parts:nextParts,match,reply:conflict?l[10]:match?l[11]:fallback}
+}
 async function answerNova(text,spoken=false){
   const input=text.trim().slice(0,400)
   if(!input)return
@@ -171,7 +203,7 @@ async function answerNova(text,spoken=false){
   if(cloud){
     document.getElementById('voice').textContent='Gemini…'
     try{
-      const payload=customLesson?{mode:'feedback',ideas:customLesson.meta.ideas,rule:customLesson[7],text:input}:{mode:'feedback',lesson:Number(basic)*3+id,text:input}
+      const payload=customLesson?{mode:'feedback',ideas:customLesson.meta.ideas,rule:customLesson[7],text:input}:{mode:'feedback',lesson:Number(basic)*6+id,text:input}
       const label=await Classes.ask(payload)
       if(token!==turn)return
       const conflict=label==='CONFLICT'
@@ -195,7 +227,7 @@ async function answerNova(text,spoken=false){
     try{classification=await modelCheck(input,controller.signal)}catch{}finally{clearTimeout(timer)}
     if(token!==turn)return
   }
-  const outcome=classification||analyze(id,input,answerParts)
+  const outcome=classification||(typeof customLesson!=='undefined'&&customLesson?analyzeCustom(input,answerParts):analyze(id,input,answerParts))
   answerParts=outcome.parts
   const usedGemini=cloud||byok
   const source=classification?(usedGemini?'Gemini|Gemini|Gemini':'On-device AI|डिवाइस पर AI|IA local'):

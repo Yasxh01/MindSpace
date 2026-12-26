@@ -312,7 +312,7 @@ const Classes=(()=>{
      if(page===7)paint()
    }catch{}
  }
- return {features:()=>state.features||{},api,title,account,who,isTeacher:teacher,classesList:()=>state.classes||[],enabled,mount,init,summary,aiReady,ask,aiButton,bindAI,logout:()=>execute('logout'),serverPractice:()=>state.practice||[],save:async entry=>{
+ return {features:()=>state.features||{},api,title,account,who,isTeacher:teacher,classesList:()=>state.classes||[],topicsList:()=>state.topics||[],saveTopic:async payload=>{state=await api('createTopic',payload);return state},removeTopic:async topicId=>{state=await api('deleteTopic',{topicId});return state},enabled,mount,init,summary,aiReady,ask,aiButton,bindAI,logout:()=>execute('logout'),serverPractice:()=>state.practice||[],save:async entry=>{
    if(!who())return
    await api('practice',entry)
    state.practice.push(entry)
