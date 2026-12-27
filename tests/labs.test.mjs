@@ -14,7 +14,15 @@ try{
  const url=pathToFileURL('classroom/index.html').href
  await p.goto(url)
  await click('nav5')
- assert.equal(await p.locator('.labTile').count(),11)
+ assert.equal(await p.locator('.labTile[data-action]').count(),11)
+ assert.equal(await p.locator('[data-physics]').count(),4)
+ for(const mode of [15,16,17,18]){
+   await p.click('[data-physics="'+mode+'"]')
+   assert.equal(await p.inputValue('#mode'),String(mode))
+   const before=await p.innerText('#bench .viz')
+   await p.locator('#bench input[type=range]').first().fill(mode===16?'1.33':'1')
+   assert.notEqual(await p.innerText('#bench .viz'),before)
+ }
  await click('lab0')
  await tool('play')
  await p.waitForFunction(()=>document.querySelector('[data-time]').value==='50')

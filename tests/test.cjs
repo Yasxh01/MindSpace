@@ -50,3 +50,12 @@ for(const track of [0,1]){
 }
 }
 console.log('72 lesson paths passed')
+
+const draw=vm.runInContext('Advanced.draw',context)
+assert.match(draw(15,[1,4,20,0]),/T = 3.1416 s.*F = -0.8 N/)
+assert.match(draw(15,[1,4,20,25]),/U = 0 J · K = 0.08 J/)
+assert.match(draw(16,[1.5,1,50]),/θc = 41.8103/)
+assert.match(draw(16,[1,1,30]),/θ₂ = 30°/)
+assert.match(draw(17,[4,40,2,0]),/λ = 4 m · f = 10 Hz/)
+assert.match(draw(18,[20,3,10,6]),/τ = 60 − 60 = 0/)
+console.log('Spring, refraction, standing wave and torque checks passed')

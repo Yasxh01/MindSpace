@@ -78,7 +78,7 @@ const Reality=(()=>{
    (last?tr('Revisit a question from your recent attempts.','हाल के प्रयास का एक प्रश्न फिर जाँचें।','Repasa una pregunta de tus últimos intentos.'):tr('Make a prediction and test it by changing one variable.','अनुमान लगाएँ और एक मान बदलकर जाँचें।','Predice y cambia una variable para comprobarlo.'))+
    '</p>'+navButton(rec,tr('Open experiment','प्रयोग खोलें','Abrir experimento'))+'</div>'+scene(0)+'</section>'+
    [...new Set(Experiments.map(l=>l.group))].map((group,g)=>'<h2>'+t(group)+'</h2><div class="labGrid">'+Experiments.map((l,i)=>l.group===group?
-    '<button class="labTile set'+g+'" data-action="lab'+i+'"><span>'+t(l.title)+icon('arrow')+'</span><span>'+t(l.question)+'</span></button>':'').join('')+'</div>').join('')
+    '<button class="labTile set'+g+'" data-action="lab'+i+'"><span>'+t(l.title)+icon('arrow')+'</span><span>'+t(l.question)+'</span></button>':'').join('')+(group===Experiments[0].group?Advanced.physicsTiles():'')+'</div>').join('')
  }
  function control([k,label,min,max,stepSize,,items]){
    const v=p[k]

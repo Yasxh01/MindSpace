@@ -20,6 +20,81 @@ const Advanced=(()=>{
  [['Epochs',0,600,150],['Input A',0,1,0],['Input B',0,1,1]],
  [['Launch angle °',5,85,40],['Bearing °',0,360,35],['Camera rotation °',0,360,10],['Flight %',0,100,55]]
  ]
+ const physics=[
+  {
+   title:'Spring oscillator|स्प्रिंग दोलन|Oscilador de resorte',
+   prompt:'Double the mass. What happens to the period? Assume no friction.|द्रव्यमान दोगुना करने पर आवर्तकाल कैसे बदलेगा? घर्षण नहीं है।|Duplica la masa. ¿Cómo cambia el período sin fricción?',
+   controls:[['Mass (kg)|द्रव्यमान (kg)|Masa (kg)',1,10,2],['Stiffness (N/m)|स्प्रिंग नियतांक (N/m)|Rigidez (N/m)',2,100,20],['Amplitude (cm)|आयाम (cm)|Amplitud (cm)',1,50,30],['Cycle (%)|चक्र (%)|Ciclo (%)',0,100,15]],
+   animate:true,
+   plot(m,k,cm,phase){
+    const A=cm/100,w=Math.sqrt(k/m),T=2*Math.PI/w,x=A*Math.cos(phase*Math.PI/50)
+    const X=260+300*x,E=k*A*A/2,U=k*x*x/2
+    let s=line(32,40,32,123)+line(32,123,474,123)+line(260,24,260,145,'#aca3cb')
+    const coil=Array.from({length:29},(_,j)=>[32+(X-62)*j/28,j===0||j===28?96:j%2?80:112])
+    s+='<polyline fill="none" stroke="#6044bd" stroke-width="3" points="'+coil.join(' ')+'"/>'
+    s+='<rect x="'+(X-30)+'" y="69" width="60" height="53" rx="7" fill="#ffba76"/>'+label(X,101,m+' kg')
+    s+=label(260,19,'x = 0')+label(50,173,'U')+label(50,204,'K')
+    for(const [y,p,color] of [[162,U/E,'#7353cc'],[193,1-U/E,'#10877e']])
+     s+='<rect x="80" y="'+y+'" width="380" height="12" rx="6" fill="#eeeaf9"/><rect x="80" y="'+y+'" width="'+380*Math.max(0,p)+'" height="12" rx="6" fill="'+color+'"/>'
+    return [s,'T = '+fmt(T)+' s · t = '+fmt(T*phase/100)+' s · x = '+fmt(x)+' m · F = '+fmt(-k*x)+' N\nU = '+fmt(U)+' J · K = '+fmt(E-U)+' J · E = '+fmt(E)+' J']
+   }
+  },
+  {
+   title:'Refraction & total internal reflection|अपवर्तन और पूर्ण आंतरिक परावर्तन|Refracción y reflexión interna total',
+   prompt:'Send light from glass (1.50) to air (1.00). When does the transmitted ray disappear?|काँच (1.50) से हवा (1.00) में किरण कब बाहर नहीं निकलती?|Prueba vidrio (1.50) a aire (1.00). ¿Cuándo desaparece el rayo transmitido?',
+   controls:[['Index n₁|अपवर्तनांक n₁|Índice n₁',1,2.5,1.5,0.01],['Index n₂|अपवर्तनांक n₂|Índice n₂',1,2.5,1,0.01],['Incidence (°)|आपतन कोण (°)|Incidencia (°)',0,89,35]],
+   plot(n1,n2,angle){
+    const rad=Math.PI/180,i=angle*rad,r=n1*Math.sin(i)/n2
+    let s='<rect width="500" height="110" fill="#f1ebff"/><rect y="110" width="500" height="110" fill="#d4f4ef"/>'+line(0,110,500,110)+'<path d="M250 0V220" stroke="#56526a" stroke-dasharray="4 4"/>'
+    s+=label(60,28,'n₁ = '+n1)+label(60,201,'n₂ = '+n2)
+    const ray=(a,dir,color)=>{
+     const length=Math.min(220,98/Math.max(0.001,Math.cos(a)))
+     return line(250,110,250+length*Math.sin(a),110+dir*length*Math.cos(a),color)
+    }
+    s+=ray(-i,-1,'#6c42d6')
+    if(n1!==n2)s+=ray(i,-1,'#c44d17')
+    if(r<=1)s+=ray(Math.asin(r),1,'#075e5b')
+    const critical=n1>n2?fmt(Math.asin(n2/n1)/rad)+'°':'—'
+    return [s+dot(250,110,4),'θ₁ = '+angle+'° · θ₂ = '+(r>1?t('Total internal reflection|पूर्ण आंतरिक परावर्तन|Reflexión interna total'):fmt(Math.asin(r)/rad)+'°')+' · θc = '+critical]
+   }
+  },
+  {
+   title:'Standing waves|स्थायी तरंगें|Ondas estacionarias',
+   prompt:'Count the stationary nodes, including the fixed ends. Change the harmonic.|दोनों स्थिर सिरों सहित नोड गिनें। हार्मोनिक बदलें।|Cuenta los nodos incluidos los extremos fijos. Cambia el armónico.',
+   animate:true,
+   controls:[['Length (m)|लंबाई (m)|Longitud (m)',1,10,4],['Wave speed (m/s)|तरंग चाल (m/s)|Velocidad (m/s)',1,100,40],['Harmonic|हार्मोनिक|Armónico',1,8,3],['Cycle (%)|चक्र (%)|Ciclo (%)',0,100,0]],
+   plot(L,v,n,phase){
+    const wavelength=2*L/n,f=v/wavelength
+    let s=line(30,110,470,110,'#ada5c7')
+    for(const [index,amp] of [-1,1,Math.cos(phase*Math.PI/50)].entries()){
+     const pts=Array.from({length:241},(_,j)=>[30+440*j/240,fmt(110-69*amp*Math.sin(Math.PI*n*j/240))])
+     s+='<polyline fill="none" stroke="'+(index===2?'#573bc0':'#b9addc')+'" stroke-width="'+(index===2?4:2)+'" points="'+pts.join(' ')+'"/>'
+    }
+    for(let j=0;j<=n;j++)s+=dot(30+440*j/n,110,5,'#dc5616')
+    return [s+label(250,209,'L = '+L+' m'),'λ = '+fmt(wavelength)+' m · f = '+fmt(f)+' Hz · T = '+fmt(1/f)+' s · '+t('Nodes|नोड|Nodos')+' = '+(n+1)]
+   }
+  },
+  {
+   title:'Torque & balance|बल आघूर्ण और संतुलन|Torque y equilibrio',
+   prompt:'Can unequal forces balance a weightless beam? Change the distances from the pivot.|बिना भार के डंडे पर असमान बल कैसे संतुलित होंगे? दूरियाँ बदलें।|¿Pueden fuerzas distintas equilibrar una barra sin peso? Cambia las distancias.',
+   controls:[['Left force (N)|बायाँ बल (N)|Fuerza izquierda (N)',1,50,20],['Left arm (m)|बाईं दूरी (m)|Brazo izquierdo (m)',1,10,3],['Right force (N)|दायाँ बल (N)|Fuerza derecha (N)',1,50,10],['Right arm (m)|दाईं दूरी (m)|Brazo derecho (m)',1,10,6]],
+   plot(F1,r1,F2,r2){
+    const net=F1*r1-F2*r2
+    let s='<path d="M250 129l-32 55h64Z" fill="#9984e7"/><rect x="20" y="117" width="460" height="14" rx="5" fill="#242036"/>'
+    for(const [force,r,side,color] of [[F1,r1,-1,'#753bca'],[F2,r2,1,'#00796b']]){
+     const x=250+side*r*20,y=92-force*1.35
+     s+=line(x,y,x,112,color)+line(x,112,x-6,103,color)+line(x,112,x+6,103,color)+label(x,y-7,force+' N')+label(x,207,r+' m')
+    }
+    return [s,'τ = '+F1*r1+' − '+F2*r2+' = '+net+' N·m · '+t(net===0?'Balanced|संतुलित|Equilibrio':net>0?'Counterclockwise|वामावर्त|Antihorario':'Clockwise|दक्षिणावर्त|Horario')]
+   }
+  }
+ ]
+ const physicsStart=titles.length
+ for(const experiment of physics){
+  experiment.title.split('|').forEach((name,index)=>translatedTitles[index].push(name))
+  params.push(experiment.controls)
+ }
+ const animated=i=>i<3||i===14||physics[i-physicsStart]?.animate
  const examples={3:'sin(x) + x^2/4',5:'n = 4\ntotal = 0\ntotal = total + n\nn = n - 1\nif n goto 3',7:'0,0\n1,2\n2,4\n3,6\n4,8'}
  const molecules=[
   {name:'Water',center:'O',outer:'H',bonds:2,lone:2},
@@ -106,7 +181,9 @@ const Advanced=(()=>{
  }
  function draw(i,[a,b,c,d],source){
    let s='',info=''
-   if(i===0){
+   if(i>=physicsStart){
+     [s,info]=physics[i-physicsStart].plot(a,b,c,d)
+   }else if(i===0){
      const omega=Math.sqrt(b/a),angle=c*Math.PI/180*Math.cos(d/10*omega),x=250+16*a*Math.sin(angle),y=20+16*a*Math.cos(angle)
      s=line(250,20,x,y)+dot(x,y,13)+dot(250,20)
      info='Small-angle period '+fmt(2*Math.PI/omega)+' s · t = '+d/10+' s · θ = '+fmt(angle*180/Math.PI)+'°'
@@ -241,7 +318,10 @@ const Advanced=(()=>{
      info=['AND','OR','XOR','NOT A','NAND'][a]+' · output '+Number(value)
      s=label(250,90,info)+dot(250,145,20,value?'#008774':'#adaebb')
    }
-   return (s?'<svg class="plot" viewBox="0 0 500 220" role="img" aria-label="'+titles[i]+'">'+s+'</svg>':'')+'<pre>'+escapeText(info)+'</pre>'
+   return (s?'<svg class="plot" viewBox="0 0 500 220" role="img" aria-label="'+translatedTitles[lang][i]+'">'+s+'</svg>':'')+'<pre>'+escapeText(info)+'</pre>'
+ }
+ function physicsTiles(){
+   return physics.map(({title,prompt},i)=>'<button class="labTile set0" data-physics="'+(physicsStart+i)+'"><span>'+t(title)+icon('arrow')+'</span><span>'+t(prompt)+'</span></button>').join('')
  }
  function view(){return '<section class="sheet" id="advanced"><small>' + t('Experiment studio|प्रयोगशाला|Laboratorio') + '</small><h2>' + t('Build your own example|अपना उदाहरण बनाएँ|Crea tu propio ejemplo') + '</h2><label>' + t('Experiment|प्रयोग|Experimento') + '<select id="mode">'+translatedTitles[lang].map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select></label><div id="bench"></div></section>'}
  function mount(){
@@ -256,8 +336,9 @@ const Advanced=(()=>{
      const molPicker=i===8?'<label>'+t('Choose molecule|अणु चुनें|Elegir molécula')+' <select id="molSelect">'+molecules.map((m,idx)=>'<option value="'+idx+'" '+((molVal??params[8][0][3])===idx?'selected':'')+'>'+escapeText(m.name)+' ('+escapeText(m.center+m.outer+m.bonds)+')</option>').join('')+'</select></label>':''
      const molForm=i===8?'<form id="molForm" class="mol-form"><strong>'+t('Add your own molecule|अपना अणु जोड़ें|Agrega tu propia molécula')+'</strong><div class="mol-grid"><input name="name" required maxlength="30" placeholder="'+t('Name (e.g. Ozone)|नाम (जैसे: ओज़ोन)|Nombre (ej. Ozono)')+'"><input name="center" required maxlength="3" placeholder="'+t('Center (e.g. S)|केंद्र (जैसे: S)|Centro (ej. S)')+'"><input name="outer" required maxlength="3" placeholder="'+t('Outer (e.g. F)|बाहरी (जैसे: F)|Exterior (ej. F)')+'"><input name="bonds" type="number" min="2" max="6" value="3" title="Bonds"><input name="lone" type="number" min="0" max="2" value="1" title="Lone pairs"><button class="pill" type="submit">'+t('Add molecule|अणु जोड़ें|Agregar molécula')+'</button></div></form>':''
      q('#bench').innerHTML=(examples[i]?'<label>'+(i===3?'f(x) · use + − * / ^ and sin, cos, sqrt, exp, log':i===5?'Mini language · assignments and conditional jumps':'Training data · x,y')+'<textarea maxlength="12000" rows="5">'+examples[i]+'</textarea></label>':'')+
-       (i===7?'<input type="file" accept=".csv" aria-label="CSV">':'')+molPicker+'<div class="schoolGrid">'+params[i].map(([name,min,max,value],idx)=>'<label>'+name+' <output></output><input type="range" min="'+min+'" max="'+max+'" value="'+(i===8&&idx===0&&molVal!==undefined?molVal:value)+'"></label>').join('')+'</div>'+
-       (i<3||i===14?'<button class="pill" id="simulate">' + t('Play / pause|चलाएँ / रोकें|Reproducir / pausar') + '</button>':'')+'<div class="viz"></div>'+molForm
+       (i===7?'<input type="file" accept=".csv" aria-label="CSV">':'')+molPicker+'<div class="schoolGrid">'+params[i].map(([name,min,max,value,step=1],idx)=>'<label>'+t(name)+' <output></output><input type="range" step="'+step+'" min="'+min+'" max="'+max+'" value="'+(i===8&&idx===0&&molVal!==undefined?molVal:value)+'"></label>').join('')+'</div>'+
+       (physics[i-physicsStart]?'<p class="physics-prompt">'+t(physics[i-physicsStart].prompt)+'</p>':'')+
+      (animated(i)?'<button class="pill" id="simulate">' + t('Play / pause|चलाएँ / रोकें|Reproducir / pausar') + '</button>':'')+'<div class="viz"></div>'+molForm
      const controls=[...box.querySelectorAll('input[type=range]')]
      function paint(){
        const values=controls.map(el=>{el.previousElementSibling.textContent=el.value;return +el.value})
@@ -283,7 +364,7 @@ const Advanced=(()=>{
        text.value=await file.text()
        if(text.isConnected)paint()
      }
-     if(i<3||i===14)q('#simulate').onclick=()=>{
+     if(animated(i))q('#simulate').onclick=()=>{
        if(frame){cancelAnimationFrame(frame);frame=0;return}
        let start=performance.now()
        function step(now){
@@ -297,9 +378,15 @@ const Advanced=(()=>{
      frame=0
      paint()
    }
+   document.querySelectorAll('[data-physics]').forEach(button=>button.onclick=()=>{
+     q('#mode').value=button.dataset.physics
+     setup()
+     q('#mode').focus({preventScroll:true})
+     box.scrollIntoView({block:'start'})
+   })
    box.onchange=e=>{e.stopPropagation();if(e.target===q('#mode'))setup()}
    box.oninput=e=>e.stopPropagation()
    setup()
  }
- return {view,mount,expression,run,draw,titles}
+ return {view,mount,physicsTiles,expression,run,draw,titles}
 })()

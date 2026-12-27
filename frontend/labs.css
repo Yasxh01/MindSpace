@@ -55,3 +55,14 @@
 .journal{margin-top:16px;border-top:1px solid #ddd9ed;padding-top:16px}
 .reading{margin:8px 0;padding:12px;background:#f4f2fb;border-radius:12px;font-size:14px;overflow-wrap:anywhere;break-inside:avoid}
 .journal button:disabled{opacity:.55;cursor:default}
+
+/* Keep the physics controls and readings together above the mobile dock. */
+#bench:has(.physics-prompt) .schoolGrid {grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+#bench .physics-prompt {font-size:15px;line-height:1.45}
+@media screen and (max-width:650px){
+ #bench:has(.physics-prompt) .schoolGrid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+ #bench:has(.physics-prompt) .schoolGrid label {min-width:0;font-size:14px}
+ #bench:has(.physics-prompt) input[type=range] {width:100%;margin:0}
+ #advanced:has(.physics-prompt) h2 {font-size:20px}
+ #advanced:has(.physics-prompt) .viz {scroll-margin-bottom:90px}
+}

@@ -160,7 +160,8 @@ try{
  await student.click('[data-action=nav2]')
  await student.screenshot({path:'campus/graph.png'})
  await student.click('[data-action=nav5]')
- for(let i=0;i<15;i++){
+ assert.equal(await student.locator('#mode option').count(),19)
+ for(let i=0;i<19;i++){
    await student.selectOption('#mode',String(i))
    const output=await student.innerText('#bench .viz')
    assert.ok(output.length>0)
@@ -174,7 +175,7 @@ try{
  await student.fill('#molForm [name=lone]','1')
  await student.click('#molForm button')
  await student.getByText('Sulfur dioxide (SO2) · bent · ~120° · 1 lone pair').waitFor()
- console.log('Practice persistence and 15 experiment studios passed')
+ console.log('Practice persistence and 19 experiment studios passed')
  await student.click('[data-action=nav1]')
  const sample=await browser.newPage()
  await sample.setContent('<canvas width="900" height="200" style="width:650px"></canvas>')
