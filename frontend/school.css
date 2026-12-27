@@ -164,3 +164,7 @@
 .teach-topic-item strong{display:block;font-size:16px;color:#2c2754}
 .teach-topic-item small{color:#595773;font-size:13px}
 .teach-topic-item .toolbar{margin:0}
+.profile-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.profile-avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#191824;color:#fff;font-size:22px;font-weight:700;flex:none}
+.profile-head h2{margin:4px 0 2px}
+.profile-head p{margin:0;font-size:14px}

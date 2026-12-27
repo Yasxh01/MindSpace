@@ -94,6 +94,9 @@ try{
  assert.equal(await teacher.locator('[data-action=nav2],[data-action=nav3],[data-action=nav6],.cards').count(),0)
  await teacher.fill('#ttSubject','Physics')
  await teacher.fill('#ttTitle','Resonance')
+ await teacher.selectOption('#ttClass',String(c.id))
+ await teacher.selectOption('#ttTrack','0')
+ assert.equal(await teacher.evaluate(()=>document.documentElement.lang),'en')
  await teacher.fill('#ttPredictPrompt','Matching the natural frequency makes amplitude…')
  await teacher.fill('#ttOptA','Grow sharply')
  await teacher.fill('#ttOptB','Stay flat')
@@ -138,6 +141,14 @@ try{
  await student.getByText('Next exercise').waitFor()
  assert.equal((await request(student,{action:'state'})).practice.length,1)
  await student.screenshot({path:'campus/practice.png'})
+ for(let step=1;step<5;step++){
+   await student.click('[data-plan=nextQ]')
+   if(await student.locator('[data-response] input[type=radio]').count())await student.locator('[data-response] input[type=radio]').first().check()
+   else await student.fill('[name=response]','0')
+   await student.click('[data-response] button')
+ }
+ await student.getByText('5-Question Grasp Verdict').waitFor()
+ assert.ok(await student.evaluate(()=>Array.from({length:20},(_,i)=>[0,1,2,3,4].map(v=>Planner.variedQuestion(i,1,Math.random,v))).flat().every(q=>q.prompt&&q.answer!==undefined&&q.tip&&!q.prompt.includes('|')&&!q.tip.includes('|'))))
  await student.fill('form[data-card] [name=Topic]','Research methods')
  await student.fill('form[data-card] [name=Question]','First letter?')
  await student.fill('form[data-card] [name=Answer]','R')
@@ -187,10 +198,12 @@ try{
  await student.getByText('Mock explanation <b>plain</b>').waitFor()
  assert.match(await student.innerText('.results'),/binary/i)
  await student.setViewportSize({width:375,height:800})
- for(const i of [0,2,6,7,5]){
+ for(const i of [0,2,6,7,5,8]){
    await student.click('[data-action=nav'+i+']')
    assert.ok(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow page '+i)
  }
+ await student.getByText('Open Mind map').click()
+ await student.getByText('Knowledge graph').waitFor()
  assert.deepEqual(errors,[])
  for(const choice of [1,2,0]){
    await student.selectOption('.language select',String(choice))

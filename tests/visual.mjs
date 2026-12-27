@@ -20,7 +20,7 @@ try{
  if(await p.locator('[data-action=guest]').count())await p.locator('[data-action=guest]').click()
  for(const width of [1366,390,768,320]){
    await p.setViewportSize({width,height:820})
-   for(const i of [0,1,2,3,5,6,7]){
+   for(const i of [0,1,2,3,5,6,7,8]){
      await p.locator('[data-action=nav'+i+']').first().click()
      await p.evaluate(()=>window.scrollTo(0,0))
      if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))console.log('overflow',width,i)

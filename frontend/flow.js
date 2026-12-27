@@ -7,7 +7,7 @@ if(step===0)body='<h2>'+t(l[3])+'</h2>'+options(l[4],'pick',pick)+(pick<0?'':'<h
 if(step===1)body=experiment(l)+(customLesson?'':Reality.shortcut(id,pick!==l[5]))+next()
 if(step===2)body=`<div class="talk">${basic?foundations.nova:nova}<h2>${t(teaching<0?'Which rule should I use?|मुझे कौन सा नियम अपनाना चाहिए?|¿Qué regla debo usar?':l[taught?11:10])}</h2></div>${options(l[9],'teach',teaching)}${taught?next():teaching>=0?'<p>'+t('Try a different rule.|दूसरा नियम आजमाओ।|Prueba otra regla.')+'</p>':''}`
 if(step===3){const q=transferItem();body='<h2>'+t(q[0])+'</h2>'+options(q[1],'test',transfer)+(transfer<0?'':btn(t('Check answer|उत्तर जाँचो|Comprobar'),'next'))}
-if(step===4){const q=transferItem(),entry=customLesson?customEntry:historyLog.at(-1);body='<h2>'+t(transfer===q[2]?'You did it!|शाबाश!|¡Lo lograste!':'Let’s take another look|फिर से समझें|Vamos a repasar')+'</h2><p>'+t(l[7])+'</p><b>'+t('Correct answer|सही उत्तर|Respuesta correcta')+' · '+t(q[1][q[2]])+'</b>'+report(entry)+btn(t('Try again|फिर कोशिश करो|Repetir'),customLesson?'restartCustom':'start'+id,'option')+' '+btn(t(labels[0]),'nav0')}
+if(step===4){const q=transferItem(),entry=customLesson?customEntry:historyLog.at(-1);body='<h2>'+t(transfer===q[2]?'You did it!|शाबाश!|¡Lo lograste!':'Let’s take another look|फिर से समझें|Vamos a repasar')+'</h2><p>'+t(l[7])+'</p><b>'+t('Correct answer|सही उत्तर|Respuesta correcta')+' · '+t(q[1][q[2]])+'</b>'+report(entry)+btn(t('Try again|फिर कोशिश करो|Repetir'),customLesson?'restartCustom':'start'+id,'option')+' '+(customLesson||typeof Planner==='undefined'||!Planner.startForLesson?'':btn(t('5-question grasp check|5 प्रश्नों की समझ जाँच|Evaluación de 5 preguntas'),'grasp','option')+' ')+btn(t(labels[0]),'nav0')}
 return '<div class="steps">'+steps.map((s,i)=>'<span class="'+(i===step?'current':'')+'">'+(i+1)+' '+t(s)+'</span>').join('')+'</div><section class="panel">'+body+'</section>'
 }
 function render(){
@@ -15,7 +15,7 @@ Reality.stop()
 document.documentElement.lang=['en','hi','es'][lang]
 if(typeof Classes!=='undefined'&&Classes.enabled&&!Classes.who()&&!guestMode){
  document.getElementById('aiFabWrap')?.remove()
- root.innerHTML=`<div class="auth-shell"><header class="auth-top"><div class="brand">${logo}MindTrace</div><div class="controls"><label class="language">${icon('globe')}<select aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header><div id="classes"></div></div>`
+ root.innerHTML=`<div class="auth-shell"><header class="auth-top"><div class="brand">${logo}MindTrace</div><div class="controls"><label class="language">${icon('globe')}<select data-lang="1" aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header><div id="classes"></div></div>`
  Classes.mount()
  return
 }
@@ -23,11 +23,14 @@ const teacherView=isTeacherRole()
 const navLabels=[...labels,Reality.title,'Practice|अभ्यास|Práctica',Classes.title]
 const teacherNav=[[0,'Teacher Hub|शिक्षक केंद्र|Panel docente','home'],[1,'Lesson & PDF Prep|पाठ और PDF तैयारी|Preparar PDF','book'],[5,Reality.title,'star'],[7,Classes.title,'classroom']]
 const count=lessons.filter((_,i)=>done(i)).length
-const headerTitle=page===4?btn(icon('back')+t(activeLesson()[1]),step>0&&step<4?'back':'nav1','back'):'<strong>'+t(teacherView?(teacherNav.find(([i])=>i===page)?.[1]||Classes.title):navLabels[page>4?page-1:page])+'</strong>'
+const headerTitle=page===8?'<strong>'+t('Profile|प्रोफ़ाइल|Perfil')+'</strong>':page===4?btn(icon('back')+t(activeLesson()[1]),step>0&&step<4?'back':'nav1','back'):'<strong>'+t(teacherView?(teacherNav.find(([i])=>i===page)?.[1]||Classes.title):navLabels[page>4?page-1:page])+'</strong>'
+const whoUser=typeof Classes!=='undefined'&&Classes.who?.()
+const profileLabel=whoUser?.name?escText(whoUser.name):t('Profile|प्रोफ़ाइल|Perfil')
+const profileBtn=`<button type="button" class="listen profile-btn${page===8?' active':''}" data-action="nav8" aria-label="${t('Profile|प्रोफ़ाइल|Perfil')}" title="${profileLabel}">${icon('user')}<span class="profile-label">${profileLabel}</span></button>`
 const navHtml=teacherView?teacherNav.map(([i,l,ic])=>btn(icon(ic)+'<span>'+t(l)+'</span>','nav'+i,page===i?'selected':'')).join(''):navLabels.map((l,j)=>{const i=j>=4?j+1:j;return btn(icon(['home','book','map','chart','star','check','classroom'][j])+'<span>'+t(l)+'</span>','nav'+i,page===i||page===4&&i===1?'selected':'')}).join('')
 const goalHtml=teacherView?'':`<div class="goal">${icon('star')} <b>${t('Lesson goal|पाठ का लक्ष्य|Meta de lecciones')}</b><progress max="${lessons.length}" value="${count}"></progress>${count} / ${lessons.length} ${t(completed)}</div>`
 root.innerHTML=`<aside><div class="brand">${logo}MindTrace</div><nav>${navHtml}</nav>${goalHtml}</aside>
-<main><header>${headerTitle}<div class="controls">${page===4&&window.speechSynthesis?btn(icon('sound')+'<span>'+t('Listen|सुनो|Escuchar')+'</span>','listen','listen'):''}<label class="language">${icon('globe')}<select aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header>${page===7?'<div id="classes"></div>':page===6?'<div id="planner"></div>':page===5?Reality.workspace():page===4?lesson():trackPicker()+dashboard()}</main>`
+<main><header>${headerTitle}<div class="controls">${page===4&&window.speechSynthesis?btn(icon('sound')+'<span>'+t('Listen|सुनो|Escuchar')+'</span>','listen','listen'):''}<label class="language">${icon('globe')}<select data-lang="1" aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label>${profileBtn}</div></header>${page===8?profileView():page===7?'<div id="classes"></div>':page===6?'<div id="planner"></div>':page===5?Reality.workspace():page===4?lesson():trackPicker()+dashboard()}</main>`
 root.querySelectorAll('.choices button').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('active')))
 mountStudio()
 mountTopicStudio()
@@ -58,7 +61,8 @@ if(page===3){
 }
 root.onchange=e=>{
  if(e.target.id==='pdf')readLibrary(e.target.files[0])
- if(e.target.tagName==='SELECT'){
+ const isLangSelect=e.target.tagName==='SELECT'&&(e.target.dataset?.lang==='1'||(typeof e.target.closest==='function'?Boolean(e.target.closest('.language')):!e.target.id&&!e.target.name))
+ if(isLangSelect){
    stopVoice()
    window.speechSynthesis?.cancel()
    lang=+e.target.value
@@ -102,6 +106,7 @@ case 'explain':answerNova(document.getElementById('reply').value);return
 case 'listen':{const u=new SpeechSynthesisUtterance(document.querySelector('.panel').innerText);u.lang=['en-US','hi-IN','es-ES'][lang];speechSynthesis.speak(u);return}
 case 'clear':if(confirm(t('Clear this track’s progress on this device?|इस डिवाइस की इस स्तर की प्रगति मिटाएँ?|¿Borrar el progreso de este nivel en este dispositivo?'))){historyLog=[];save()}break
 case 'resume':page=4;break
+case 'grasp':page=6;if(typeof Planner!=='undefined'&&Planner.startForLesson)Planner.startForLesson(basic,id);break
 case 'nav':page=n;break
 case 'start':customLesson=null;customEntry=null;page=4;id=n;step=0;value=(basic?[50,4,8,50,45,3]:[50,30,40,120,200,50])[id];pick=confidence=teaching=transfer=-1;transferVariant=historyLog.filter(h=>h.id===id).length;break
 case 'pick':pick=n;break
@@ -134,7 +139,7 @@ function mountFloatingAI(){
  const host=document.createElement('div')
  host.id='aiFabWrap'
  host.className='ai-fab-wrap'
- const pageCtx=page===4?t(activeLesson()[1]):[t('Home|होम|Inicio'),t('PDF Study|PDF अध्ययन|Estudio PDF'),t('Knowledge Map|ज्ञान मानचित्र|Mapa mental'),t('Progress|प्रगति|Progreso'),'',t('Reality Lab|प्रयोगशाला|Laboratorio'),t('Practice|अभ्यास|Práctica'),t('Classes|कक्षाएँ|Clases')][page]||'MindTrace'
+ const pageCtx=page===4?t(activeLesson()[1]):[t('Home|होम|Inicio'),t('PDF Study|PDF अध्ययन|Estudio PDF'),t('Knowledge Map|ज्ञान मानचित्र|Mapa mental'),t('Progress|प्रगति|Progreso'),'',t('Reality Lab|प्रयोगशाला|Laboratorio'),t('Practice|अभ्यास|Práctica'),t('Classes|कक्षाएँ|Clases'),t('Profile|प्रोफ़ाइल|Perfil')][page]||'MindTrace'
  const teacherMode=isTeacherRole()
  const chips=teacherMode?[t('Suggest a live demo idea|लाइव प्रयोग सुझाव दें|Sugiere una demo en vivo'),t('Common misconception here|यहाँ सामान्य भ्रांति क्या है|Error común aquí')]:[t('Give me a hint|एक संकेत दें|Dame una pista'),t('Explain this simply|सरल शब्दों में समझाएँ|Explícalo simple')]
  let hasKey=false

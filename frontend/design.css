@@ -27,6 +27,18 @@
  .language,.listen,.pill,.solid,.sheet summary,#bookTools summary,.hero-pdf,.primary,.option,.ai-fab {
    border-radius:9px;font-size:15px;box-shadow:none
  }
+ .profile-label {max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .profile-btn.active {background:#ece9ff;color:#191824;border-color:#7961ec}
+ .check-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+ .check-dots {display:inline-flex;gap:6px;align-items:center}
+ .check-dot {width:11px;height:11px;border-radius:50%;background:#dedcf0;display:inline-block}
+ .check-dot.done {background:#167966}
+ .check-dot.miss {background:#d96232}
+ .check-dot.active {background:#191824;box-shadow:0 0 0 3px #dcd4ff}
+ .check-choices {display:grid;gap:8px;margin:10px 0}
+ .check-choices .radio {padding:10px 12px;border:1px solid #d4cdef;border-radius:10px;background:#fff;cursor:pointer;font-weight:500}
+ .check-choices .radio:has(input:checked) {border-color:#191824;background:#ece9ff}
+ .check-summary {margin-top:16px;padding:16px;border-radius:14px;background:#f7f5ff;border:1px solid #d4cdef}
  .language,.listen,.pill,.sheet summary,#bookTools summary {background:white;border-color:#c4d1ca;color:#191824}
  .primary,.solid,.ai-fab {background:#191824;color:white;border-color:#191824;box-shadow:none}
  .primary:hover,.solid:hover,.ai-fab:hover {background:#0c463c;color:white;transform:none}

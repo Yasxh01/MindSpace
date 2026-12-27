@@ -10,7 +10,8 @@ back:'M20 12H4m7 7-7-7 7-7',
 check:'M4 12l5 5L20 6',
 star:'M12 2l3 7 7 .6-5.4 5 1.6 7-6.2-3.8-6.2 3.8 1.6-7-5.4-5L9 9Z',
 sound:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14',
-down:'M6 9l6 6 6-6'
+down:'M6 9l6 6 6-6',
+user:'M20 21a8 8 0 0 0-16 0M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z'
 }
 function icon(n){return '<svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="'+paths[n]+'"/></svg>'}
 function svg(box,inside){return '<svg aria-hidden="true" viewBox="0 0 '+box+'" xmlns="http://www.w3.org/2000/svg">'+inside+'</svg>'}

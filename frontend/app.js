@@ -497,6 +497,32 @@ function studyRail(){
  ${btn(icon('star')+t('Reality Lab|प्रयोगशाला|Laboratorio')+icon('arrow'),'nav5','lab-link')}
  </div>`
 }
+function profileView(){
+ const user=typeof Classes!=='undefined'&&Classes.who?.()
+ const teacherMode=isTeacherRole()
+ const name=user?.name||t('Guest learner|अतिथि शिक्षार्थी|Visitante')
+ const roleLabel=teacherMode?t('Teacher|शिक्षक|Docente'):user?t('Student|छात्र|Estudiante'):t('Guest|अतिथि|Visitante')
+ const initial=escText((name.trim()[0]||'M').toUpperCase())
+ const classes=typeof Classes!=='undefined'&&Classes.classesList?Classes.classesList():[]
+ const topics=typeof Classes!=='undefined'&&Classes.topicsList?Classes.topicsList():[]
+ const verified=typeof Classes!=='undefined'&&Classes.features?.().verified
+ const collegeDone=collegeLessons.filter((_,i)=>trackHistory[0]?.some(h=>h.id===i&&h.pass)).length
+ const foundDone=foundations.lessons.filter((_,i)=>trackHistory[1]?.some(h=>h.id===i&&h.pass)).length
+ const practiceStats=typeof Planner!=='undefined'&&Planner.summary?Planner.summary():{total:0,calibrated:0,due:0}
+ return `<section class="sheet tinted profile-card">
+  <div class="profile-head"><span class="profile-avatar" aria-hidden="true">${initial}</span><div><small>${roleLabel}</small><h2>${escText(name)}</h2><p>${user?(verified?t('Signed-in account · Email verified|साइन-इन खाता · ईमेल सत्यापित|Cuenta conectada · Correo verificado'):t('Signed-in account|साइन-इन खाता|Cuenta conectada')):typeof Classes!=='undefined'&&Classes.enabled?t('Guest mode · progress kept on this tab|अतिथि मोड · प्रगति इस टैब में रहती है|Modo visitante · progreso guardado en esta pestaña'):t('Offline classroom session|ऑफ़लाइन कक्षा सत्र|Sesión sin conexión')}</p></div></div>
+  <div class="summaryGrid">${teacherMode
+   ?`<div><b>${classes.length}</b>${t('Classes|कक्षाएँ|Clases')}</div><div><b>${classes.reduce((n,c)=>n+(c.students?.length||0),0)}</b>${t('Students|छात्र|Estudiantes')}</div><div><b>${topics.length}</b>${t('Published topics|प्रकाशित विषय|Temas publicados')}</div>`
+   :`<div><b>${collegeDone} / ${collegeLessons.length}</b>${t(trackTitles[0])}</div><div><b>${foundDone} / ${foundations.lessons.length}</b>${t(trackTitles[1])}</div><div><b>${practiceStats.total}</b>${t('Practice checks|अभ्यास जाँच|Evaluaciones')}</div>`
+  }</div>
+  <div class="toolbar">${teacherMode
+   ?`${btn(t('Teacher Hub|शिक्षक केंद्र|Panel docente'),'nav0','solid')}${btn(t('Lesson & PDF Prep|पाठ और PDF तैयारी|Preparar PDF'),'nav1','pill')}${btn(t('Open Classes|कक्षाएँ खोलें|Abrir Clases'),'nav7','pill')}`
+   :`${btn(t('Open Mind map|ज्ञान मानचित्र खोलें|Abrir mapa mental'),'nav2','solid')}${btn(t('5-question grasp check|5 प्रश्नों की जाँच|Evaluación de 5 preguntas'),'nav6','pill')}${btn(t('View progress|प्रगति देखें|Ver progreso'),'nav3','pill')}${typeof Classes!=='undefined'&&Classes.enabled?btn(t(Classes.title),'nav7','pill'):''}`
+  }</div>
+ </section>
+ ${teacherMode?'':`<section class="sheet"><h3>${t('Learning preferences|अध्ययन प्राथमिकताएँ|Preferencias de aprendizaje')}</h3><p>${t('Switch tracks anytime. Your College and Foundations histories are saved separately.|ट्रैक कभी भी बदलें। कॉलेज और बुनियादी प्रगति अलग सहेजी जाती है।|Cambia de nivel cuando quieras. Tu progreso se guarda por separado.')}</p><div class="toolbar">${btn(t(trackTitles[0]),'track0',basic?'pill':'solid')}${btn(t(trackTitles[1]),'track1',basic?'solid':'pill')}</div></section>`}
+ <section class="sheet"><h3>${t('Account & session|खाता और सत्र|Cuenta y sesión')}</h3><p>${user?t('Manage class membership, email verification, exports, or sign out.|कक्षा सदस्यता, ईमेल सत्यापन, निर्यात या साइन आउट प्रबंधित करें।|Gestiona clases, verificación o cierre de sesión.'):typeof Classes!=='undefined'&&Classes.enabled?t('Sign in with Google or an account to sync progress and join classes.|प्रगति सिंक करने और कक्षा से जुड़ने के लिए साइन इन करें।|Inicia sesión para sincronizar progreso y unirte a clases.'):t('Reset session data before sharing this device.|डिवाइस साझा करने से पहले सत्र डेटा साफ़ करें।|Reinicia la sesión antes de compartir este dispositivo.')}</p><div class="toolbar">${user?`${btn(t('Account settings|खाता सेटिंग्स|Configuración de cuenta'),'nav7','pill')}${btn(t('Sign out|साइन आउट|Cerrar sesión'),'signout','pill')}`:typeof Classes!=='undefined'&&Classes.enabled?`${btn(t('Sign in / Create account|साइन इन / खाता बनाएँ|Iniciar sesión'),'signin','solid')}${btn(t('End session|सत्र समाप्त करें|Finalizar sesión'),'endSession','pill')}`:btn(t('End session|सत्र समाप्त करें|Finalizar sesión'),'endSession','pill')}</div></section>`
+}
 function dashboard(){
 const focus=lessons.findIndex((_,i)=>!done(i))
 if(page===0){

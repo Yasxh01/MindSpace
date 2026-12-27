@@ -42,6 +42,7 @@ for(const track of [0,1]){
   }
  }
  click('nav2')
+ click('nav8')
  click('nav3')
  click('clear')
  click('nav0')
