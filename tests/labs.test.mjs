@@ -83,8 +83,10 @@ try{
  await click('next')
  assert.equal(await p.evaluate(()=>JSON.parse(sessionStorage.mtHistory).length),1)
  p.once('dialog',d=>d.accept())
+ await p.evaluate(()=>sessionStorage.mtGeminiKey='test-marker')
  await click('endSession')
  await p.waitForFunction(()=>!sessionStorage.mtHistory)
+ assert.equal(await p.evaluate(()=>sessionStorage.getItem('mtGeminiKey')),null)
  assert.deepEqual(errors,[])
  console.log('33 lab and language paths, mobile layout, checkpoints, sharing, lesson return and session reset passed')
 }finally{await browser.close()}

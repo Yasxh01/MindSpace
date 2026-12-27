@@ -199,8 +199,10 @@ try{
    await student.click('[data-action=nav7]')
  }
  assert.deepEqual(errors,[])
+ await student.evaluate(()=>sessionStorage.mtGeminiKey='test-marker')
  await student.click('[data-action=signout]')
  await student.locator('[data-op=login]').waitFor()
+ assert.equal(await student.evaluate(()=>sessionStorage.getItem('mtGeminiKey')),null)
  assert.equal((await request(student,{action:'state'})).user,null)
  console.log('Scanned PDF recognition, passage search and mobile layouts passed')
 }finally{

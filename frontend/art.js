@@ -14,7 +14,37 @@ down:'M6 9l6 6 6-6'
 }
 function icon(n){return '<svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="'+paths[n]+'"/></svg>'}
 function svg(box,inside){return '<svg aria-hidden="true" viewBox="0 0 '+box+'" xmlns="http://www.w3.org/2000/svg">'+inside+'</svg>'}
-const logo=svg('40 40','<rect width="40" height="40" rx="13" fill="#6947e7"/><path d="M9 27V14q0-4 3-1l8 10 8-10q3-3 3 1v13" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="11" r="2.7" fill="#ffda70"/>')
+const logo=svg('40 40','<rect width="40" height="40" rx="13" fill="#191824"/><path fill="#c1b5ff" d="M7 29V11a7 7 0 0 1 13 4v14z"/><path fill="#ffaf70" d="M20 29V15a7 7 0 0 1 13-4v18z"/><circle cx="20" cy="24" r="4" fill="#fff"/>')
+// Original ink illustration for the lesson and sign-in banners.
+const studyArt=svg('340 270',`
+<g stroke="#201c2c" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+ <ellipse cx="175" cy="238" rx="121" ry="11" fill="#a69ae1" stroke="none"/>
+ <path d="M21 155C-1 91 82 71 72 112S-4 70 91 42M229 202C350 204 337 70 293 88S345 166 322 26" fill="none" stroke-dasharray="5 8" stroke-width="1.8"/>
+ <g transform="rotate(-4 170 210)">
+  <path d="M263 205H83c-22 0-22 31 0 31h180z" fill="#ff955b"/>
+  <path d="M264 211H102q-13 9 0 19h162q-6-10 0-19Z" fill="#fff9ed"/>
+  <path d="M125 219h100" stroke-width="1.4"/>
+  <path d="M88 172h182c22 0 22 32 0 32H88z" fill="#1c1925"/>
+  <path d="M86 178h165q12 10 0 20H86q7-10 0-20Z" fill="white"/>
+  <path d="M109 187h125" stroke-width="1.4"/>
+  <path d="M210 187h17v32l-9-7-8 7z" fill="#ff90c1"/>
+ </g>
+ <g transform="rotate(10 170 90)">
+  <path d="M100 79v53q69 44 143 0V79" fill="#8170df"/>
+  <path d="M100 79v53q13 11 33 14V82" fill="#5644a8"/>
+  <path d="M47 67 168 20 294 67 168 113Z" fill="#fffdf7"/>
+  <path d="M47 67v8l121 46 126-46v-8l-126 46Z" fill="#252132"/>
+  <path d="m168 67-93 17v52" fill="none"/>
+  <ellipse cx="168" cy="67" rx="11" ry="5" fill="#ffac62"/>
+  <path d="M75 131q-11 11-12 29h24q-1-18-12-29Z" fill="#ffc462"/>
+  <circle cx="75" cy="131" r="6" fill="#ff935f"/>
+ </g>
+ <path d="m260 108 11 21 24 4-18 17 4 24-21-11-22 11 4-24-18-17 25-4Z" fill="#ffdc62"/>
+ <path d="M253 142v5m14-5v5" stroke-width="4"/><path d="M256 152q4 5 8 0" fill="none"/>
+ <path d="M41 21q1 18 17 20-16 2-17 20-3-17-18-20 16-2 18-20Z" fill="#ff96c8"/>
+ <path d="M276 18v21m-10-11h20M34 183v19m-10-10h20" stroke-width="4"/>
+ <circle cx="305" cy="215" r="7" fill="#aff2d1"/>
+</g>`)
 const nova=svg('390 250',`<g transform="translate(195 125) scale(.80)" stroke="#7150da" fill="none" stroke-width="2">
 ${Array.from({length:9},(_,i)=>'<ellipse rx="153" ry="58" transform="rotate('+i*20+')" opacity=".6"/>').join('')}
 <circle r="42" fill="#6846cf"/><path d="M-19 20V-20L19 20V-20" stroke="white" stroke-width="6" stroke-linejoin="round"/></g>`)

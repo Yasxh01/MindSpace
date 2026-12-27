@@ -70,7 +70,7 @@ const Classes=(()=>{
     (!join&&state.features?.providers.length?'<div class="provider-options"><span>'+t('or|या|o')+'</span>'+state.features.providers.map(name=>'<a href="/auth/'+name+'">'+(t('Continue with Google|Google से जारी रखें|Continuar con Google'))+'</a>').join('')+'</div>':'')+
     (state.features?.mail&&!join?recovery(false):'')+
     action('auth',t(join?'Sign in instead|साइन इन|Iniciar sesión':'Create account|खाता बनाएँ|Crear cuenta'))+'</section>'+
-    '<section class="sheet tinted"><h2>'+t('Learn together|साथ सीखें|Aprender juntos')+'</h2><p>'+t('Sign in as a student or teacher to join live classes, sync your progress, and use server Gemini AI across all lessons and PDFs.|लाइव कक्षाओं, प्रगति सिंक और सभी पाठों व PDF में Gemini AI के लिए साइन इन करें।|Inicia sesión como estudiante o docente para unirte a clases en vivo, sincronizar tu progreso y usar Gemini AI en lecciones y PDF.')+'</p>'+btn(t('Continue as guest|अतिथि के रूप में जारी रखें|Continuar como visitante'),'guest')+'</section></div>'
+    '<section class="sheet tinted">'+studyArt+'<h2>'+t('Follow your curiosity.|अपनी जिज्ञासा को आगे बढ़ाएँ।|Sigue tu curiosidad.')+'</h2><p>'+t('Explore interactive labs, study your own PDFs and join live classes. Sign in to save your work.|लाइव कक्षाओं, प्रगति सिंक और सभी पाठों व PDF में Gemini AI के लिए साइन इन करें।|Inicia sesión como estudiante o docente para unirte a clases en vivo, sincronizar tu progreso y usar Gemini AI en lecciones y PDF.')+'</p>'+btn(t('Continue as guest|अतिथि के रूप में जारी रखें|Continuar como visitante'),'guest')+'</section></div>'
  }
  function choicebar(q,totals){
    const n=totals.reduce((a,b)=>a+b,0)
@@ -86,7 +86,7 @@ const Classes=(()=>{
      html+=action('experiment',labTitle(q.lab),q.lab)
      if(teacher()&&location.protocol==='https:'){
        const address=location.origin+'/#experiment='+encodeURIComponent(q.lab)
-       html+=' <a class="pill" target="_blank" rel="noopener noreferrer" href="https://classroom.google.com/share?url='+encodeURIComponent(address)+'">Share lab to Google Classroom</a>'
+       html+=' <a class="pill" target="_blank" rel="noopener noreferrer" href="https://classroom.google.com/share?url='+encodeURIComponent(address)+'">'+t('Share lab to Google Classroom|Google Classroom में प्रयोग साझा करें|Compartir laboratorio en Google Classroom')+'</a>'
      }
    }
    if(teacher()){
@@ -180,7 +180,7 @@ const Classes=(()=>{
    '<small>'+t(aiReady()?'Gemini configured · available for College & Foundations|Gemini तैयार · कॉलेज और बुनियादी दोनों के लिए उपलब्ध|Gemini configurado · disponible para todos los niveles':'Gemini off · local feedback|Gemini बंद · स्थानीय प्रतिक्रिया|Gemini desactivado · comentarios locales')+'</small>'+
    '<div class="toolbar">'+state.classes.map(item=>action('select',(item===c?'✓ ':'')+esc(item.title),item.id)).join('')+'</div>'+
    form(teacher()?'create':'join',teacher()?field('title',t('New class name|नई कक्षा का नाम|Nombre de la clase'))+submit(t('Create class|कक्षा बनाएँ|Crear clase')):field('code',t('Class code|कक्षा कोड|Código de clase'))+submit(t('Join|जुड़ें|Unirse')))+'</section>'+
-   (c?'<h2>'+esc(c.title)+(teacher()?' · '+c.code:'')+'</h2>'+
+   (c?'<h2 class="class-title">'+esc(c.title)+'</h2>'+(teacher()?'<code class="class-code">'+esc(c.code)+'</code>':'')+
      (teacher()?composer()+analytics(c)+aiButton('insights','Suggest a reteaching plan|दोबारा पढ़ाने की योजना|Plan de repaso','Sends topics and aggregate response counts to Google.|Google को विषय और कुल उत्तर भेजता है।|Envía temas y recuentos a Google.')+manage(c):'')+
      (c.tasks.length?c.tasks.map(q=>task(q,c)).join(''):'<p>No activities yet.</p>'):'')+
    (state.features?.mail?recovery(true):'')+
@@ -221,12 +221,13 @@ const Classes=(()=>{
      if(!next.features)next.features=state.features
      const changed=JSON.stringify(state)!==JSON.stringify(next)
      if(['login','signup','logout','erase','clearPractice'].includes(op)){
+       if(op!=='clearPractice')clearAssistant()
        for(const key of ['mtCollegeHistory','mtHistory','mtGuestPractice','mtTrack','mtNotes:'+account()])sessionStorage.removeItem(key)
        if(location.search==='?workspace=classes')location.reload()
        else location.replace(location.pathname+'?workspace=classes')
        return
      }
-     if(who()?.id!==next.user?.id){location.reload();return}
+     if(who()?.id!==next.user?.id){clearAssistant();location.reload();return}
      if(poll&&one()?.querySelector('form:focus-within,form[data-dirty]')){dirty=true;return}
      const membership=state.classes?.map(c=>c.id).join()!==next.classes?.map(c=>c.id).join()
      state=next
@@ -305,6 +306,11 @@ const Classes=(()=>{
    if(!enabled)return
    try{
      state=await api('state')
+     try{
+       const owner=String(account())
+       if(sessionStorage.mtAssistantOwner!==owner||(!who()&&!guestMode))clearAssistant()
+       if(who()||guestMode)sessionStorage.mtAssistantOwner=owner
+     }catch{}
      if(who()){
        for(const i of [0,1])trackHistory[i]=state.practice.filter(r=>r.lesson&&Number(r.lesson.basic)===i).map(r=>r.lesson)
        historyLog=trackHistory[Number(basic)]

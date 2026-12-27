@@ -1,13 +1,31 @@
+import { gzipSync, gunzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import { mkdir, copyFile, readFile, writeFile } from 'node:fs/promises'
 const campus=process.argv.includes("--campus")
 const classroom=campus||process.argv.includes("--classroom")
 const out=campus?"campus":classroom?"classroom":"dist"
 await mkdir(out, { recursive:true })
-for(const f of ['school.css','planner.js','classes.js','study.js','library.js','advanced.js'])await copyFile('frontend/'+f,out+'/'+f)
+for(const f of ['school.css','design.css','planner.js','classes.js','study.js','library.js','advanced.js'])await copyFile('frontend/'+f,out+'/'+f)
 if(campus){
   await mkdir(out+'/ocr',{recursive:true})
-  for(const lang of ['eng','spa','hin'])await copyFile('node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int/'+lang+'.traineddata.gz',out+'/ocr/'+lang+'.traineddata.gz')
+  for(const lang of ['eng','spa','hin']){
+    const name=lang+'.traineddata.gz'
+    const source='node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int/'+name
+    const target=out+'/ocr/'+name
+    if(lang!=='hin'){await copyFile(source,target);continue}
+    // The Hindi pack includes two retired Tesseract parameters. Comment them
+    // in the config section only, keeping every traineddata offset intact.
+    const data=gunzipSync(await readFile(source))
+    const start=Number(data.readBigInt64LE(4))
+    const end=data.indexOf(0,start)
+    if(start>=0&&end>start){
+      const config=data.toString('latin1',start,end)
+      for(const match of config.matchAll(/^(?:classify_misfit_junk_penalty|merge_fragments_in_matrix) /gm)){
+        data[start+match.index]=35
+      }
+    }
+    await writeFile(target,gzipSync(data))
+  }
   for(const f of ['tesseract.min.js','worker.min.js'])await copyFile('node_modules/tesseract.js/dist/'+f,out+'/ocr/'+f)
   await copyFile('node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js',out+'/ocr/tesseract-core-lstm.wasm.js')
 }

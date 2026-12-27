@@ -212,7 +212,7 @@ function topicStudio(){
  let hasKey=false
  try{hasKey=Boolean(sessionStorage.mtGeminiKey)}catch{}
  return `<section class="topic-studio"><h3>${t(teacherMode?'Create a teaching plan with Gemini|Gemini से शिक्षण योजना बनाएँ|Crea un plan de clase con Gemini':'Learn any topic with Gemini|Gemini के साथ कोई भी विषय सीखें|Aprende cualquier tema con Gemini')}</h3>
- <p>${t(teacherMode?'Enter any topic to generate an objective, key student misconception to expose, step-by-step teaching guide, and a live class poll.|कोई भी विषय लिखें — उद्देश्य, छात्र की मुख्य भ्रांति, पढ़ाने के चरण और लाइव पोल तुरंत तैयार करें।|Escribe cualquier tema para generar objetivo, error conceptual, guía paso a paso y pregunta en vivo.':'Not limited to 3 topics — enter any concept to generate a full Predict → Explore → Teach Nova → Try it lesson.|सिर्फ 3 विषयों तक सीमित नहीं — कोई भी विषय लिखकर पूरा 5-चरण पाठ बनाएँ।|Sin límite de 3 temas: escribe cualquier concepto para crear una lección completa.')}</p>
+ <p>${t(teacherMode?'Enter any topic to generate an objective, key student misconception to expose, step-by-step teaching guide, and a live class poll.|कोई भी विषय लिखें — उद्देश्य, छात्र की मुख्य भ्रांति, पढ़ाने के चरण और लाइव पोल तुरंत तैयार करें।|Escribe cualquier tema para generar objetivo, error conceptual, guía paso a paso y pregunta en vivo.':'Choose a concept like photosynthesis to predict, explore and teach Nova.|प्रकाश संश्लेषण जैसा विषय चुनें, अनुमान लगाएँ, प्रयोग करें और Nova को समझाएँ।|Elige un tema como la fotosíntesis para predecir, explorar y enseñar a Nova.')}</p>
  <form id="customTopicForm" class="topic-row"><input id="customTopic" required maxlength="100" placeholder="${t(teacherMode?'e.g. Momentum, Photosynthesis, Recursion|जैसे: संवेग, प्रकाश संश्लेषण, रिकर्शन|ej. Momento lineal, Fotosíntesis, Recursión':'e.g. Photosynthesis, QuickSort, Supply & Demand|जैसे: प्रकाश संश्लेषण, QuickSort, मुद्रास्फीति|ej. Fotosíntesis, QuickSort, Inflación')}">${serverReady||hasKey?'':`<input id="topicGeminiKey" type="password" placeholder="${t('Gemini API key (session only)|Gemini API कुंजी (केवल सत्र)|Clave API de Gemini')}">`}<button class="primary" type="submit">${t(teacherMode?'Generate teaching plan|शिक्षण योजना बनाएँ|Generar plan de clase':'Build lesson|पाठ बनाएँ|Crear lección')}</button></form>
  <div id="topicStatus" class="topic-status" role="status"></div>${teacherMode?renderTeacherPlan():''}</section>`
 }
@@ -481,13 +481,30 @@ function mountTeacherTopics(){
  }
 }
 function cards(){return '<div class="cards">'+lessons.map((l,i)=>`<button class="card theme${i%3}" data-action="start${i}">${basic?foundations.scene(i):scene(i)}<span class="copy"><small>${t(l[0])}</small><strong>${t(l[1])}</strong><span>${t(l[2])}</span><b>${done(i)?icon('check')+t(completed):t('Start lesson|पाठ शुरू करो|Empezar')+icon('arrow')}</b></span></button>`).join('')+'</div>'}
+function studyRail(){
+ const n=lessons.filter((_,i)=>done(i)).length
+ const total=lessons.length
+ const queue=lessons.map((l,i)=>({l,i})).filter(({i})=>!done(i))
+ const upcoming=queue.length?queue.slice(1,4):[]
+ return `<div class="study-rail">
+ <section class="track-summary">
+ <h2>${t('Your progress|आपकी प्रगति|Tu progreso')}</h2>
+ <div class="meter"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51"/><circle cx="60" cy="60" r="51" pathLength="100" stroke-dasharray="${100*n/total} 100"/></svg><strong>${Math.round(100*n/total)}%</strong></div>
+ <p>${n} / ${total} ${t(completed)}</p>
+ ${btn(t('View progress|प्रगति देखें|Ver progreso')+icon('arrow'),'nav3','rail-link')}
+ </section>
+ ${upcoming.length?`<section class="queue"><h2>${t('Coming up|आगे के पाठ|Próximas lecciones')}</h2>${upcoming.map(({l,i})=>btn('<span>0'+(i+1)+'</span>'+t(l[1])+icon('arrow'),'start'+i,'queue-item')).join('')}</section>`:''}
+ ${btn(icon('star')+t('Reality Lab|प्रयोगशाला|Laboratorio')+icon('arrow'),'nav5','lab-link')}
+ </div>`
+}
 function dashboard(){
 const focus=lessons.findIndex((_,i)=>!done(i))
 if(page===0){
- if(isTeacherRole())return `<section class="hero"><div><small>✦ &nbsp;${t('Teacher workspace|शिक्षक कार्यक्षेत्र|Espacio docente')}</small><h1>${t('Plan lessons & expose misconceptions|पाठ बनाएँ और भ्रांतियाँ उजागर करें|Planifica clases y detecta errores')}</h1><p>${t('Generate teaching plans with Gemini, launch live prediction polls, and see where your class gets stuck.|Gemini से शिक्षण योजना बनाएँ, लाइव अनुमान पोल चलाएँ और देखें कक्षा कहाँ अटकती है।|Crea planes de clase con Gemini, lanza predicciones en vivo y detecta dudas de tu clase.')}</p>${btn(t('Open Classes|कक्षाएँ खोलें|Abrir Clases')+icon('arrow'),'nav7')}${btn(icon('book')+t('Prepare from PDF|PDF से तैयारी करें|Preparar desde PDF'),'nav1','hero-pdf')}</div>${nova}</section>
+ if(isTeacherRole())return `<section class="hero"><div><small>✦ &nbsp;${t('Teacher workspace|शिक्षक कार्यक्षेत्र|Espacio docente')}</small><h1>${t('Plan lessons & expose misconceptions|पाठ बनाएँ और भ्रांतियाँ उजागर करें|Planifica clases y detecta errores')}</h1><p>${t('Generate teaching plans with Gemini, launch live prediction polls, and see where your class gets stuck.|Gemini से शिक्षण योजना बनाएँ, लाइव अनुमान पोल चलाएँ और देखें कक्षा कहाँ अटकती है।|Crea planes de clase con Gemini, lanza predicciones en vivo y detecta dudas de tu clase.')}</p>${btn(t('Open Classes|कक्षाएँ खोलें|Abrir Clases')+icon('arrow'),'nav7')}${btn(icon('book')+t('Prepare from PDF|PDF से तैयारी करें|Preparar desde PDF'),'nav1','hero-pdf')}</div>${studyArt}</section>
 ${topicStudio()}${teacherTopicBuilder()}`
- return `<section class="hero"><div><small>✦ &nbsp;${t(basic?'Hi, I’m Nova!|नमस्ते, मैं नोवा हूँ!|¡Hola, soy Nova!':'College edition|कॉलेज संस्करण|Universidad')}</small><h1>${t(basic?'Let’s learn together!|चलो साथ सीखें!|¡Aprendamos juntos!':'Test your reasoning|अपना तर्क परखें|Pon a prueba tu razonamiento')}</h1><p>${t(basic?'Make a guess, try an experiment, then teach me what you discovered.|अनुमान लगाओ, प्रयोग करो और जो सीखा वह मुझे सिखाओ।|Haz una predicción, experimenta y enséñame lo que descubriste.':'Predict a result, explore the mathematics and defend your reasoning with Nova.|पूर्वानुमान लगाएँ, गणित समझें और नोवा के साथ अपना तर्क जाँचें।|Predice, explora las matemáticas y explica tu razonamiento con Nova.')}</p>${btn(t(focus<0?'Practice again|फिर अभ्यास करो|Practica de nuevo':'Start learning|सीखना शुरू करो|Empezar a aprender')+icon('arrow'),'start'+Math.max(focus,0))}${btn(icon('book')+t('Study a PDF|PDF पढ़ें|Estudiar un PDF'),'nav1','hero-pdf')}</div>${basic?foundations.nova:nova}</section>
-${topicStudio()}${teacherCards()}<h2>${t('Core study modules|मुख्य अध्ययन मॉड्यूल|Módulos principales')}</h2>${cards()}`
+ const next=lessons[Math.max(focus,0)]
+ return `<div class="study-layout"><div class="study-main"><section class="hero"><div><small>${t(focus<0?'Review|दोहराएँ|Repaso':'Up next|अगला पाठ|A continuación')} &nbsp; / &nbsp; ${t(next[0])}</small><h1>${t(next[1])}</h1><p>${t(next[2])}</p>${btn(t(focus<0?'Practice again|फिर अभ्यास करो|Practica de nuevo':'Start learning|सीखना शुरू करो|Empezar a aprender')+icon('arrow'),'start'+Math.max(focus,0))}${btn(icon('book')+t('Study a PDF|PDF पढ़ें|Estudiar un PDF'),'nav1','hero-pdf')}</div>${basic?foundations.nova:studyArt}</section>
+${teacherCards()}<h2>${t('Core study modules|मुख्य अध्ययन मॉड्यूल|Módulos principales')}</h2>${cards()}${topicStudio()}</div>${studyRail()}</div>`
 }
 if(page===1)return topicStudio()+(isTeacherRole()?teacherTopicBuilder():'')+library()+(isTeacherRole()?'':teacherCards()+cards())
 if(page===2)return twin()

@@ -87,7 +87,7 @@ header{min-height:70px;font-size:20px}
 .copy{padding:14px}.copy strong{font-size:19px}.copy>span{font-size:14px}.copy b{padding-top:10px;font-size:14px}
 .hero{padding:22px 18px}.hero>div{max-width:100%}.hero>svg{position:absolute;right:-16px;bottom:6px;width:44%}.hero p{max-width:70%;font-size:15px}.hero .primary{padding:11px 14px;font-size:14px;max-width:60%}
 .steps{gap:6px;font-size:14px}.steps span:not(.current){font-size:0;width:14px;height:14px;border-radius:50%;background:#d8d2ef}
-.listen span{display:none}h2{font-size:22px}.panel p{font-size:16px}.back{text-align:left}.path{gap:10px}.talk svg{width:125px;margin:auto}
+.listen span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}h2{font-size:22px}.panel p{font-size:16px}.back{text-align:left}.path{gap:10px}.talk svg{width:125px;margin:auto}
 }
 .panel .device{margin:0 0 18px;font-size:15px}
 .tools,.trail{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
