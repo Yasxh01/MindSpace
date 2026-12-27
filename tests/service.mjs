@@ -74,6 +74,7 @@ try{
  assert.equal((await student('gemini',{mode:'lesson',topic:'Momentum',reply:'8 kg m/s',prior:'Tutor: What is 4*2?'})).text,'BOTH')
  assert.equal((await student('gemini',{mode:'custom',topic:'Osmosis'})).text,'BOTH')
  assert.equal((await student('gemini',{mode:'quiz5',topic:'Derivatives',level:2})).text,'BOTH')
+ assert.equal((await student('gemini',{mode:'chat',page:'Home',lesson:'',text:'bubble sort'})).text,'BOTH')
  await student('gemini',{mode:'teachPlan',topic:'Momentum'},403)
  assert.equal((await a('gemini',{mode:'teachPlan',topic:'Momentum'})).text,'BOTH')
  assert.ok(!JSON.stringify(await student('state')).includes(options.geminiKey))

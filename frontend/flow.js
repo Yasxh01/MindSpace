@@ -146,9 +146,9 @@ function mountFloatingAI(){
  try{hasKey=Boolean(sessionStorage.mtGeminiKey)}catch{}
  const ready=typeof Classes!=='undefined'&&Classes.aiReady()
  host.innerHTML=`${fabOpen?`<dialog id="aiFabPanel" class="ai-fab-panel" aria-label="Gemini Assistant">
-   <div class="ai-fab-head"><div><strong>✦ Gemini AI</strong><small>${escapeText(pageCtx)}</small></div><button type="button" class="pill" id="aiFabClose" aria-label="${t('Close|बंद करें|Cerrar')}">×</button></div>
+   <div class="ai-fab-head"><div><strong>✦ Gemini AI</strong><small>${escapeText(page===4?pageCtx:t('Ask about any topic|किसी भी विषय के बारे में पूछें|Pregunta sobre cualquier tema'))}</small></div><div class="toolbar ai-fab-actions">${fabChat.length?'<button type="button" class="pill" id="aiFabClear">'+t('Clear|साफ़ करें|Limpiar')+'</button>':''}<button type="button" class="pill" id="aiFabClose" aria-label="${t('Close|बंद करें|Cerrar')}">×</button></div></div>
    <div class="toolbar ai-fab-chips">${chips.map(c=>'<button type="button" class="pill" data-chip>'+escapeText(c)+'</button>').join('')}</div>
-   <div class="ai-fab-log" role="log" aria-live="polite">${fabChat.length?fabChat.map(([w,m])=>'<div class="ai-msg '+(w==='user'?'user':'bot')+'"><b>'+t(w==='user'?'You|आप|Tú':'Gemini|Gemini|Gemini')+'</b><p>'+escapeText(m)+'</p></div>').join(''):'<p class="ai-fab-empty">'+t(teacherMode?'Ask Gemini for teaching tips, class activities, or misconception checks.|शिक्षण सुझाव, कक्षा गतिविधि या भ्रांति जाँच के लिए पूछें।|Pide consejos docentes, actividades o preguntas.':'Ask Gemini for a hint, concept explanation, or what to review next.|संकेत, सरल व्याख्या या अगले अभ्यास के लिए पूछें।|Pide una pista, explicación o qué repasar.')+'</p>'}</div>
+   <div class="ai-fab-log" role="log" aria-live="polite">${fabChat.length?fabChat.map(([w,m])=>'<div class="ai-msg '+(w==='user'?'user':'bot')+'"><b>'+t(w==='user'?'You|आप|Tú':'Gemini|Gemini|Gemini')+'</b><p>'+escapeText(m)+'</p></div>').join(''):'<p class="ai-fab-empty">'+t(teacherMode?'Ask Gemini for teaching tips, class activities, or misconception checks.|शिक्षण सुझाव, कक्षा गतिविधि या भ्रांति जाँच के लिए पूछें।|Pide consejos docentes, actividades o preguntas.':'Ask Gemini about any topic for a clear explanation, hint, or check question.|किसी भी विषय की सरल व्याख्या, संकेत या प्रश्न के लिए पूछें।|Pregunta sobre cualquier tema para una explicación o pista.')+'</p>'}</div>
    ${ready||hasKey?'':'<input id="fabKey" type="password" placeholder="'+t('Gemini API key (session only)|Gemini API कुंजी (सत्र)|Clave API de Gemini')+'">'}
    <form id="aiFabForm" class="ai-fab-form"><input id="fabInput" required maxlength="400" placeholder="${t('Ask Gemini anything…|Gemini से कुछ भी पूछें…|Pregunta lo que quieras a Gemini…')}"><button class="solid" type="submit" ${fabBusy?'disabled':''}>${t('Send|भेजो|Enviar')}</button></form>
  </dialog>`:''}<button type="button" id="aiFabBtn" class="ai-fab" aria-expanded="${fabOpen}">${fabOpen?'× '+t('Close|बंद करें|Cerrar'):'✦ '+t('Ask Gemini|Gemini से पूछें|Preguntar a Gemini')}</button>`
@@ -175,15 +175,18 @@ function mountFloatingAI(){
   document.getElementById('fabInput')?.focus()
   try{
    let reply
+   const activeTopic=page===4?t(activeLesson()[1]):''
    if(ready){
-    reply=await Classes.ask({mode:'lesson',topic:pageCtx,level:basic?1:3,reply:msg,prior})
+    reply=await Classes.ask({mode:'chat',page:pageCtx,lesson:activeTopic,basic,text:msg,prior})
    }else{
     if(!key)throw Error(t('Sign in or enter a Gemini API key first.|पहले साइन इन करें या Gemini API कुंजी दर्ज करें।|Inicia sesión o ingresa una clave de Gemini.'))
     const language=['English','Hindi','Spanish'][lang]||'English'
-    const sys=teacherMode?'Help the instructor teach clearly with misconceptions and class questions.':'Be a Socratic tutor: guide with clear hints and a check question rather than giving away final answers.'
+    const sys=teacherMode
+      ?'Help the instructor teach clearly with concrete examples, misconceptions, and class questions. Treat "screen" strictly as UI location, never as the study topic.'
+      :'Be a clear, helpful Socratic tutor: explain the actual topic the student asked about with a concrete mini-example, then ask one short guiding question. Only treat "lesson" as the active topic when non-empty; never assume "screen" (like Home or Profile) is the topic being studied.'
     const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-     body:JSON.stringify({systemInstruction:{parts:[{text:sys+' Use plain text in '+language+' under 150 words.'}]},contents:[{role:'user',parts:[{text:JSON.stringify({context:pageCtx,question:msg,prior})}]}],generationConfig:{maxOutputTokens:500}})
+     body:JSON.stringify({systemInstruction:{parts:[{text:sys+' Use plain text in '+language+' under 180 words.'}]},contents:[{role:'user',parts:[{text:JSON.stringify({screen:pageCtx,lesson:activeTopic,track:basic?'Foundations':'College',message:msg,prior})}]}],generationConfig:{maxOutputTokens:500}})
     })
     if(!res.ok)throw Error('Gemini HTTP '+res.status)
     reply=(await res.json())?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim()||'No reply'
@@ -216,6 +219,8 @@ function mountFloatingAI(){
  }
  const closeBtn=document.getElementById('aiFabClose')
  if(closeBtn)closeBtn.onclick=toggle
+ const clearBtn=document.getElementById('aiFabClear')
+ if(clearBtn)clearBtn.onclick=()=>{fabChat=[];mountFloatingAI();document.getElementById('fabInput')?.focus()}
  host.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>sendFab(b.textContent))
  const form=document.getElementById('aiFabForm')
  if(form)form.onsubmit=e=>{e.preventDefault();sendFab(document.getElementById('fabInput').value)}
