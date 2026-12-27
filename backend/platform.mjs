@@ -145,8 +145,8 @@ export function platform({db,pg,get,all,run,origin,token,digest,derive,requireTh
    const subject=claims?.sub
    check(subject)
    let info=null
-   if(!oidcDisplayName(claims,null)&&result.access_token){
-     info=await oidc.fetchUserInfo(p.client,result.access_token,subject).catch(()=>null)
+   if(!claims?.name&&!claims?.given_name&&result.access_token){
+     info=await oidc.fetchUserInfo(p.client,result.access_token,subject).catch(e=>{console.warn('OIDC userinfo failed:',e?.message||e);return null})
    }
    const uid=await resolveIdentity({provider:name,subject,claims,info})
    const key=token()

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: mindtrace
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MT_TEACHER_KEY
+        generateValue: true
+      - key: SUPABASE_DB_URL
+        sync: false
+      - key: SUPABASE_DB_CA
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false

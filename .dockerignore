@@ -7,3 +7,6 @@
 !backend/
 !backend/school.mjs
 !backend/platform.mjs
+!backend/postgres.mjs
+!supabase/
+!supabase/**

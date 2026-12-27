@@ -419,6 +419,10 @@ export function school({file='mindtrace.sqlite',teacherKey,origin,retention=180,
     res.setHeader('Referrer-Policy','no-referrer')
     res.setHeader('X-Frame-Options','DENY')
     try{
+      if(req.method==='GET'&&req.url.split('?')[0]==='/health'){
+        await get('select 1')
+        return json({ok:true})
+      }
       const host=req.headers.host
       requireThat(origin?host===new URL(origin).host:/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host))
       const base=origin||'http://'+host
@@ -427,10 +431,6 @@ export function school({file='mindtrace.sqlite',teacherKey,origin,retention=180,
       if(req.url==='/metrics'){
         requireThat(env.MT_METRICS_TOKEN&&req.headers.authorization==='Bearer '+env.MT_METRICS_TOKEN)
         return json({...metrics,connections:services.sockets.clients.size,memory:process.memoryUsage().rss})
-      }
-      if(req.url==='/health'){
-        await get('select 1')
-        return json({ok:true})
       }
       if(req.url==='/api'){
         requireThat(req.method==='POST'&&req.headers.origin===(origin||'http://'+host)&&req.headers['content-type']==='application/json')
@@ -464,13 +464,15 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const geminiModel=process.env.GEMINI_MODEL?.trim()||'gemini-3.5-flash-lite'
   console.log('Gemini:',geminiKey?'key loaded ('+geminiModel+'), sign in to use':'off (no GEMINI_API_KEY)')
   const teacherKey=process.env.MT_TEACHER_KEY||token(12)
-  const origin=process.env.MT_ORIGIN
+  const autoOrigin=process.env.RENDER_EXTERNAL_URL||(process.env.RAILWAY_PUBLIC_DOMAIN?'https://'+process.env.RAILWAY_PUBLIC_DOMAIN:'')||(process.env.FLY_APP_NAME?'https://'+process.env.FLY_APP_NAME+'.fly.dev':'')
+  const origin=(process.env.MT_ORIGIN||autoOrigin)?.replace(/\/+$/,'')||undefined
   if(origin&&(!origin.startsWith('https://')||new URL(origin).origin!==origin))throw Error('MT_ORIGIN must be an HTTPS origin')
   const port=Number(process.env.PORT||4173)
+  const listenHost=process.env.MT_HOST||(origin?'0.0.0.0':'127.0.0.1')
   const postgresPool=process.env.SUPABASE_DB_URL?connect(process.env.SUPABASE_DB_URL,process.env.SUPABASE_DB_CA):null
   if(postgresPool)await postgresPool.query('select 1 from mindtrace.users limit 0')
-  school({postgresPool,env:{...process.env,MT_BACKUP_DIR:process.env.MT_BACKUP_DIR||'.backups'},teacherKey,origin,geminiKey,model:process.env.GEMINI_MODEL||undefined,file:process.env.MT_DATABASE||'mindtrace.sqlite'}).listen(port,'127.0.0.1',()=>{
-    console.log('MindTrace',origin||'http://127.0.0.1:'+port)
+  school({postgresPool,env:{...process.env,MT_BACKUP_DIR:process.env.MT_BACKUP_DIR||'.backups'},teacherKey,origin,geminiKey,model:process.env.GEMINI_MODEL||undefined,file:process.env.MT_DATABASE||'mindtrace.sqlite'}).listen(port,listenHost,()=>{
+    console.log('MindTrace',origin||'http://'+listenHost+':'+port)
     if(!process.env.MT_TEACHER_KEY)console.log('Local teacher invite for this run:',teacherKey)
   })
 }

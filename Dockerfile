@@ -13,6 +13,7 @@ COPY backend/postgres.mjs backend/platform.mjs backend/school.mjs ./backend/
 COPY supabase ./supabase
 RUN mkdir /data && chown node:node /data
 USER node
-ENV MT_DATABASE=/data/mindtrace.sqlite MT_BACKUP_DIR=/data/backups
-HEALTHCHECK --interval=30s --timeout=5s CMD node -e "require('node:http').get({host:'127.0.0.1',port:4173,path:'/health',headers:{host:new URL(process.env.MT_ORIGIN).host}},r=>process.exit(r.statusCode===200?0:1))"
+ENV MT_HOST=0.0.0.0 MT_DATABASE=/data/mindtrace.sqlite MT_BACKUP_DIR=/data/backups
+EXPOSE 4173
+HEALTHCHECK --interval=30s --timeout=5s CMD node -e "require('node:http').get({host:'127.0.0.1',port:Number(process.env.PORT||4173),path:'/health'},r=>process.exit(r.statusCode===200?0:1))"
 CMD ["node","backend/school.mjs"]

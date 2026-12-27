@@ -80,6 +80,15 @@ try{
  await Promise.all(Array.from({length:10},async()=>{
    for(let i=0;i<10;i++){const start=performance.now();await b.call('state');times.push(performance.now()-start)}
  }))
+ assert.equal((await fetch(origin+'/health')).status,200)
+ const hosted=school({file:':memory:',origin:'https://mindtrace.example.org'})
+ hosted.listen(0,'127.0.0.1')
+ await once(hosted,'listening')
+ try{
+   const hUrl='http://127.0.0.1:'+hosted.address().port
+   assert.equal((await fetch(hUrl+'/health')).status,200)
+   assert.equal((await fetch(hUrl+'/')).status,403)
+ }finally{await new Promise(resolve=>hosted.close(resolve))}
  assert.equal(oidcDisplayName({name:'Yash | Raj <Student>'}),'Yash Raj Student')
  assert.equal(oidcDisplayName({given_name:'Ana',family_name:'Pérez'}),'Ana Pérez')
  assert.equal(oidcDisplayName({email:'learner@example.edu'}),'learner')
