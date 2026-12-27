@@ -174,7 +174,16 @@ export function platform({db,pg,get,all,run,origin,token,digest,derive,requireTh
      check(req.method==='POST'&&req.headers['content-type']==='application/pdf')
      const chunks=[]
      let size=0
-     for await(const chunk of req){size+=chunk.length;check(size<=52428800,'File too large',413);chunks.push(chunk)}
+     // Never reuse a connection with an unread upload after the 413 response.
+     for await(const chunk of req.iterator({destroyOnReturn:false})){
+       size+=chunk.length
+       if(size>50*1024*1024){
+         res.setHeader('Connection','close')
+         req.resume()
+         check(false,'File too large',413)
+       }
+       chunks.push(chunk)
+     }
      const data=Buffer.concat(chunks)
      check((await identify(req))===uid&&data.subarray(0,5).toString()==='%PDF-','Invalid upload',400)
      check((await get('select coalesce(sum(length(data)),0) n from documents where uid=?',uid)).n+size<=209715200,'Storage limit reached',413)

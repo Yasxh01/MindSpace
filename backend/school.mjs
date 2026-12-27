@@ -419,12 +419,16 @@ export function school({file='mindtrace.sqlite',teacherKey,origin,retention=180,
     res.setHeader('Referrer-Policy','no-referrer')
     res.setHeader('X-Frame-Options','DENY')
     try{
-      if(req.method==='GET'&&req.url.split('?')[0]==='/health'){
+      const host=req.headers.host
+      const health=req.method==='GET'&&req.url.split('?')[0]==='/health'
+      const localHost=/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)
+      // The container probes loopback even when the public origin is configured.
+      const probe=health&&localHost&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+      requireThat(origin?host===new URL(origin).host||probe:localHost)
+      if(health){
         await get('select 1')
         return json({ok:true})
       }
-      const host=req.headers.host
-      requireThat(origin?host===new URL(origin).host:/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host))
       const base=origin||'http://'+host
       if(req.url.startsWith('/auth/'))return await services.auth(req,res,base)
       if(req.url.split('?')[0]==='/documents')return await services.documents(req,res,json,base)
