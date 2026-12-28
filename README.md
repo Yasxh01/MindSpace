@@ -34,7 +34,16 @@ Open `frontend/index.html` (or `dist/index.html` after building) for guest lesso
 
 ## Learning tools
 
-- Study any PDF up to 50 MB and 400 pages. The connected edition supports private saved copies and OCR for up to 12 scanned pages.
+### Study a textbook
+
+1. Upload a PDF and preview its extracted text. Use **From page** for one page, **Through page** for a range, or **All pages** for the entire book.
+2. Open **Document mind map** to select a chapter or search for a shared term. Headings are detected from text. Pages without clear chapter breaks are grouped into sections of up to ten pages.
+3. Choose **Analyze all selected pages** to send every readable passage in the selection to Gemini in batches. Each section includes its source text. Large books use multiple API requests and can take several minutes. Stop between requests and select the same range again to reuse completed batches while the file stays open.
+4. Choose **5 questions on these pages** to practice. Quiz generation uses source text or a selection of the analysis notes for longer documents. Repeat quizzes adjust difficulty based on accuracy and confidence while the file remains open.
+
+Search, the map and flashcards work locally. Individual questions use relevant excerpts. Page numbers count from the cover. For image-only books, the connected edition scans up to 12 pages automatically. Use **Scan unreadable pages locally** for additional OCR batches. Pages that still have no readable text are listed and skipped.
+
+- Study any PDF up to 50 MB and 400 pages. The connected edition supports private saved copies and local OCR in batches of 12 scanned pages.
 - Mind map shows a learning twin based on first choices, confidence, recent attempts and new questions. Suggested rules are hypotheses. The comparison illustrates the latest prediction, not a validated cognitive assessment.
 - In Teach Nova, type an explanation or press Speak. Speech input requires a browser supporting on-device recognition and the installed language pack. Text and choices remain available. Voice replies use browser speech synthesis. Saved PDF copies are included in database backups.
 - Optional AI feedback in Teach Nova supports two modes: **Gemini AI** (check *Use Gemini AI for feedback* and enter your own Gemini API key, kept in `sessionStorage` for the current browser session only, calling `gemini-2.5-flash` across both College and Foundations in English, Hindi, or Spanish) and **On-device AI** (appears for College only if the browser reports an available `LanguageModel`). Without either enabled, or when offline, Nova falls back to local keyword rules.

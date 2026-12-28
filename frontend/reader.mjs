@@ -2,7 +2,7 @@ import {getDocument, GlobalWorkerOptions} from 'pdfjs-dist'
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs'
 GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([worker],{type:'text/javascript'}))
 
-window.readPages=async (file,ocrLang)=>{
+window.readPages=async (file,ocrLang,onlyPages)=>{
   let worker,scans=0
   const task=getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,
     useWasm:false,useWorkerFetch:false,disableFontFace:true,stopAtErrors:true})
@@ -13,6 +13,7 @@ window.readPages=async (file,ocrLang)=>{
     const pages=[]
     let size=0
     for(let i=1;i<=pdf.numPages;i++){
+      if(onlyPages&&!onlyPages.includes(i)){pages.push('');continue}
       const page=await pdf.getPage(i)
       const parts=await page.getTextContent()
       let text=parts.items.map(item=>item.str).join(' ').replace(/\s+/g,' ').trim()

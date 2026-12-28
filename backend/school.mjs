@@ -73,6 +73,10 @@ export function school({file='mindtrace.sqlite',teacherKey,origin,retention=180,
       case 'quiz5':
         instruction='Create a JSON array of exactly 5 varied conceptual check questions on the supplied topic to measure true grasp without repeating one template. Vary the 5 angles in order: 1) Core calculation or mechanism, 2) Reverse reasoning, 3) Boundary or edge case, 4) Common misconception trap, 5) Real-world applied transfer. Return JSON array of 5 objects with keys: kind (short 2-3 word label), prompt (concise question), choices (array of 3 distinct concise options), correct (0, 1, or 2), explanation (1-2 sentences). Never use the "|" character.'
         data={topic:field(input.topic,100),level:Math.max(1,Math.min(4,Number(input.level)||1)),track:input.basic?'Foundations':'College'}
+        if(input.excerpts){
+          data.excerpts=field(input.excerpts,5500)
+          instruction+=' Base all questions on the supplied PDF material only. Cite pages in explanations. Adapt difficulty to the supplied level.'
+        }
         break
       case 'document':
         instruction='Answer the question clearly using ONLY the supplied PDF excerpts. Start with a 1-2 sentence direct takeaway, then 2-3 concise key points citing page numbers [p. N], and end with one short check question (no answer) to test understanding. If unsupported by the excerpts, clearly state what is missing.'

@@ -6,9 +6,9 @@ const Library=(()=>{
    for(const word of words(text))if(!skip.has(word))counts.set(word,1+(counts.get(word)||0))
    return [...counts].sort((a,b)=>b[1]-a[1]).slice(0,6).map(row=>row[0])
  }
- function search(query){
+ function search(query,part){
    const keys=new Set(words(query).filter(x=>!skip.has(x)))
-   return pages.flatMap((text,i)=>text.split(/(?<=[.!?。।])\s+/u).map(s=>{
+   return pages.flatMap((text,i)=>i<part.start||i>part.end?[]:text.split(/(?<=[.!?。।])\s+/u).map(s=>{
      const terms=new Set(words(s))
      const score=[...keys].filter(k=>terms.has(k)).length
      return {score,i,s:s.slice(0,600)}
@@ -19,14 +19,19 @@ const Library=(()=>{
    if(!el)return
    let index=0,prior='',previousHits=[],qaLog=[]
    const parts=[]
-   pages.forEach((text,i)=>{
+   const selectedPages=Study.selected()
+   el.replaceChildren()
+   selectedPages.forEach((text,i)=>{
+     if(!text.trim())return
      const heading=text.match(/(?:chapter|unit|capítulo|अध्याय)\s+[\dIVX]+[^.]{0,50}/i)?.[0]
      if(!parts.length||heading||i-parts.at(-1).start>=10)parts.push({start:i,heading:heading||'Pages '+(i+1)+'–'+Math.min(i+10,pages.length),text:''})
-     parts.at(-1).text+=' '+text
+     parts.at(-1).end=i;parts.at(-1).text+=' '+text
    })
+   if(!parts.length)return
+   for(const part of parts)if(part.heading.startsWith('Pages '))part.heading='p. '+(part.start+1)+'–'+(part.end+1)
    const allowByok=!isClassroom||Classes.enabled
    function sectionExcerpts(part){
-     return pages.slice(part.start,part.start+10).map((txt,offset)=>({i:part.start+offset,s:txt.replace(/\s+/g,' ').trim().slice(0,550)})).filter(x=>x.s).slice(0,5)
+     return Study.sampleExcerpts(selectedPages.map((s,i)=>i>=part.start&&i<=part.end?s:'')).map(r=>({i:r.page-1,s:r.line}))
    }
    function paint(){
      const part=parts[index],terms=keyTerms(part.text)
@@ -56,11 +61,11 @@ const Library=(()=>{
        aiBtn.onclick=async e=>{
          e.stopPropagation()
          const text=form.querySelector('input').value.trim()||'Summarize the key ideas in this section.'
-         const hits=search(text)
+         const hits=search(text,part)
          const selected=hits.length?hits:(previousHits.length?previousHits:sectionExcerpts(part))
          if(!selected.length){live.textContent='No text found in this section.';return}
          previousHits=selected
-         const excerpts=selected.map(h=>'[p. '+(h.i+1)+'] '+h.s).join('\n')
+         const excerpts=Study.pack(selected.map(h=>({page:h.i+1,line:h.s})))
          aiBtn.disabled=true
          live.textContent=t('Thinking…|सोच रहा हूँ…|Pensando…')
          try{
@@ -83,6 +88,7 @@ const Library=(()=>{
              const data=await res.json()
              answer=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim()
            }
+           if(live.isConnected===false)return
            prior=(prior+'\nQuestion: '+text+'\nAnswer: '+answer).slice(-1200)
            qaLog.push([text,answer])
            qaLog=qaLog.slice(-4)
@@ -93,10 +99,10 @@ const Library=(()=>{
      }
    }
    el.onclick=e=>e.stopPropagation()
-   el.onchange=e=>{e.stopPropagation();if(e.target.tagName==='SELECT'){index=+e.target.value;paint()}}
+   el.onchange=e=>{e.stopPropagation();if(e.target.tagName==='SELECT'){index=+e.target.value;prior='';previousHits=[];qaLog=[];paint()}}
    el.onsubmit=e=>{
      e.preventDefault()
-     const hits=search(e.target.querySelector('input').value)
+     const hits=search(e.target.querySelector('input').value,parts[index])
      el.querySelector('.results').innerHTML=hits.map(h=>'<blockquote><b>p. '+(h.i+1)+'</b> '+escapeText(h.s)+'</blockquote>').join('')||'<p>No matching text. Try another term.</p>'
    }
    paint()

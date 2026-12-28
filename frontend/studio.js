@@ -53,14 +53,14 @@ function readLibrary(file){
 }
 function library(){
  const teacherMode=typeof Classes!=='undefined'&&Boolean(Classes.isTeacher?.())
- const topics=teacherMode?[]:findTopics(pages)
+ const topics=teacherMode?[]:findTopics(Study.selected())
  return `<section class="panel library"><h2>${t(teacherMode?'Prepare teaching material from PDF|PDF से शिक्षण सामग्री तैयार करें|Prepara material docente desde PDF':fileTitle)}</h2>
  <p>${t(teacherMode?'Upload a textbook, syllabus, or handout (up to 400 pages / 50 MB) to extract summaries, misconceptions, and live polls.|सारांश, भ्रांतियाँ और लाइव पोल बनाने के लिए पाठ्यपुस्तक या नोट्स (400 पन्ने / 50 MB तक) अपलोड करें।|Sube apuntes o libro (hasta 400 páginas / 50 MB) para extraer resúmenes y preguntas en vivo.':'Study any subject from a PDF. Up to 400 pages and 50 MB. Files stay local unless you save or share them.|किसी भी विषय की PDF पढ़ें। 400 पन्ने और 50 MB तक।|Estudia cualquier tema. Hasta 400 páginas y 50 MB.')}</p><div id="shelf"></div>
  <label class="upload">${icon('book')}${t('Choose PDF|PDF चुनो|Elegir PDF')}<input aria-label="PDF" id="pdf" type="file" accept=".pdf,application/pdf" ${loading?'disabled':''}></label>
  ${pages.length?btn(t('Remove file|फ़ाइल हटाओ|Quitar archivo'),'forget','option'):''}
  <p role="status">${t(fileMessage)}</p>
  ${Classes.enabled?'<p>'+t('Printed scans · local OCR on up to 12 image-only pages. Select the document language first.|स्कैन के लिए पहले भाषा चुनें। 12 चित्र पन्नों तक OCR।|Primero elige el idioma. OCR local de hasta 12 páginas escaneadas.')+'</p>':''}
- ${pages.some(Boolean)?'<div id="study"></div><div id="bookTools"></div>':''}
+ ${pages.length?'<div id="study"></div><div id="bookTools"></div>':''}
  ${topics.map(({i,matches})=>`<article><strong>${t(lessons[i][0])} · ${t('Pages|पन्ने|Páginas')} ${matches.map(m=>m.page).join(', ')}</strong>${quickCheck(i,matches[0])}<p>${advice(i)}</p>${btn(t(lessons[i][1])+icon('arrow'),'start'+i,'option')}</article>`).join('')}
  </section>`
 }

@@ -1,6 +1,8 @@
 const Classes=(()=>{
  const esc=v=>escapeText(String(v??'')).replaceAll('"','&quot;').replaceAll("'",'&#39;')
+ const aiTimes=[]
  const api=async(action,fields={})=>{
+   if(action==='gemini'){aiTimes.push(Date.now());if(aiTimes.length>8)aiTimes.shift()}
    const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...fields,actor:state.user?.id,action})})
    const data=await res.json()
    if(!res.ok)throw Error(data.error||'Connection failed')
@@ -318,7 +320,7 @@ const Classes=(()=>{
      if(page===7)paint()
    }catch{}
  }
- return {features:()=>state.features||{},api,title,account,who,isTeacher:teacher,classesList:()=>state.classes||[],topicsList:()=>state.topics||[],saveTopic:async payload=>{state=await api('createTopic',payload);return state},removeTopic:async topicId=>{state=await api('deleteTopic',{topicId});return state},enabled,mount,init,summary,aiReady,ask,aiButton,bindAI,logout:()=>execute('logout'),serverPractice:()=>state.practice||[],save:async entry=>{
+ return {aiTimes,features:()=>state.features||{},api,title,account,who,isTeacher:teacher,classesList:()=>state.classes||[],topicsList:()=>state.topics||[],saveTopic:async payload=>{state=await api('createTopic',payload);return state},removeTopic:async topicId=>{state=await api('deleteTopic',{topicId});return state},enabled,mount,init,summary,aiReady,ask,aiButton,bindAI,logout:()=>execute('logout'),serverPractice:()=>state.practice||[],save:async entry=>{
    if(!who())return
    await api('practice',entry)
    state.practice.push(entry)
