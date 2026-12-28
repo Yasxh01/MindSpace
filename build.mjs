@@ -29,7 +29,7 @@ if(campus){
   for(const f of ['tesseract.min.js','worker.min.js'])await copyFile('node_modules/tesseract.js/dist/'+f,out+'/ocr/'+f)
   await copyFile('node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js',out+'/ocr/tesseract-core-lstm.wasm.js')
 }
-for (const file of ['art.js','foundations.js','app.js','studio.js','flow.js','style.css','experiments.js','models.js','plots.js','labs.js','labs.css']) await copyFile('frontend/'+file,out+'/'+file)
+for (const file of ['brand.svg','art.js','foundations.js','app.js','studio.js','flow.js','style.css','experiments.js','models.js','plots.js','labs.js','labs.css']) await copyFile('frontend/'+file,out+'/'+file)
 await copyFile(classroom?'frontend/local.js':'frontend/conversation.js',out+'/conversation.js')
 await build({entryPoints:['frontend/reader.mjs'],bundle:true,minify:true,outfile:out+'/reader.js',
   plugins:[{name:'inline-worker',setup(ctx){

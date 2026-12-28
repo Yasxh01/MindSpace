@@ -263,7 +263,7 @@ async function requestTopicData(topic,inlineKey,excerpts=''){
   if(!key)throw Error(t('Sign in or enter a Gemini API key first.|पहले साइन इन करें या Gemini API कुंजी दर्ज करें।|Inicia sesión o ingresa una clave API de Gemini.'))
   const targetLang=['English','Hindi','Spanish'][lang]
   const prompt=[
-   'Create a MindTrace conceptual misconception lesson as JSON for topic: '+JSON.stringify(topic),
+   'Create a MindSpace conceptual misconception lesson as JSON for topic: '+JSON.stringify(topic),
    excerpts?'Ground the lesson directly in these PDF excerpts:\n'+excerpts.slice(0,3000):'',
    'Track: '+(basic?'Foundations (clear everyday intuition)':'College (rigorous conceptual reasoning)'),
    'Language for all strings: '+targetLang+'. Never use the "|" character.',

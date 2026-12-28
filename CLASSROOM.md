@@ -1,4 +1,4 @@
-# MindTrace Reality Lab | Instructor guide
+# MindSpace Reality Lab | Instructor guide
 
 ## Run a class
 

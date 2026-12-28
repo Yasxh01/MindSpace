@@ -1,18 +1,18 @@
-# MindTrace connected classroom
+# MindSpace connected classroom
 
 The [pilot operations guide](ops/OPERATIONS.md) covers private PDFs, optional model explanations, email verification, external sign-in, WebSockets, automated snapshots, recovery and deployment.
 
 ## Start on one computer
 
-Install Node.js 24. From this source checkout run `npm ci` followed by `npm start`. You can also use **Start-MindTrace.cmd** on Windows after installing dependencies. Earlier ZIP builds do not contain the new features.
+Install Node.js 24. From this source checkout run `npm ci` followed by `npm start`. You can also use **Start-MindSpace.cmd** on Windows after installing dependencies. Earlier ZIP builds do not contain the new features.
 
-Open [MindTrace](http://127.0.0.1:4173) and keep the terminal open. Stop with Ctrl+C. No cloud account or AI key is required. Guest study works without registration. Guest progress and personal cards can disappear when the tab closes.
+Open [MindSpace](http://127.0.0.1:4173) and keep the terminal open. Stop with Ctrl+C. No cloud account or AI key is required. Guest study works without registration. Guest progress and personal cards can disappear when the tab closes.
 
 ## Optional Gemini AI integration
 
 Configure Gemini in deployments that comply with [Google's API terms](https://ai.google.dev/gemini-api/terms). Gemini works across both College and Foundations tracks (and guest sessions can also supply a session-only API key in Teach Nova). Use a fresh restricted key and review provider data handling and billing before sending content.
 
-Place a plain text file named `.env` beside `Start-MindTrace.cmd` in the launch folder. In a source checkout this is the same folder as `package.json`. Keep the key private. Environment variables already set in the shell take precedence.
+Place a plain text file named `.env` beside `Start-MindSpace.cmd` in the launch folder. In a source checkout this is the same folder as `package.json`. Keep the key private. Environment variables already set in the shell take precedence.
 
 ```dotenv
 GEMINI_API_KEY=

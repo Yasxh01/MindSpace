@@ -1,8 +1,8 @@
-# MindTrace
+# MindSpace
 
-**[Open MindTrace Home](https://mindspace-bwpg.onrender.com/)**
+**[Open MindSpace Home](https://mindspace-bwpg.onrender.com/)**
 
-MindTrace helps students test their understanding. Make a prediction, rate your confidence, then try an interactive experiment and explain what changed. Gemini can guide you with hints and follow-up questions. The Cognitive Twin highlights related skills to review.
+MindSpace helps students test their understanding. Make a prediction, rate your confidence, then try an interactive experiment and explain what changed. Gemini can guide you with hints and follow-up questions. The Cognitive Twin highlights related skills to review.
 
 Teachers can open **Classes** from the Teacher Hub to run live polls and review the class heat map. An exclamation mark flags a confident mistake. A dash means the learner has not submitted an answer.
 
@@ -16,7 +16,7 @@ The [Render configuration](render.yaml) uses free compute. After 15 minutes with
 
 See the [pilot operations guide](ops/OPERATIONS.md) for PDF study, account recovery, provider configuration, monitoring, backups and Supabase setup.
 
-With Node.js 24, run `npm ci` and `npm start`, then open [MindTrace](http://127.0.0.1:4173). The terminal prints the private teacher invite. The [connected guide](CONNECTED.md) covers student and teacher accounts, live sessions, practice, OCR, exports and pilot limitations.
+With Node.js 24, run `npm ci` and `npm start`, then open [MindSpace](http://127.0.0.1:4173). The terminal prints the private teacher invite. The [connected guide](CONNECTED.md) covers student and teacher accounts, live sessions, practice, OCR, exports and pilot limitations.
 
 ## Reality Lab for classrooms
 

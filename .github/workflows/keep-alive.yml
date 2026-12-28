@@ -16,5 +16,5 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Ping MindTrace health endpoint
+      - name: Ping MindSpace health endpoint
         run: curl -fsS --retry 2 --retry-delay 5 --max-time 60 https://mindspace-bwpg.onrender.com/health

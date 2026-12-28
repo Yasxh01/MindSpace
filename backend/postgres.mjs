@@ -57,6 +57,6 @@ if(process.argv[1]&&import.meta.filename===process.argv[1]){
  if(!process.env.SUPABASE_DB_URL)process.loadEnvFile('.env')
  if(!process.env.SUPABASE_DB_URL)throw Error('Set SUPABASE_DB_URL first')
  const pool=connect(process.env.SUPABASE_DB_URL,process.env.SUPABASE_DB_CA)
- try{await pool.query(await readFile(schema,'utf8'));console.log('MindTrace schema ready')}
+ try{await pool.query(await readFile(schema,'utf8'));console.log('MindSpace schema ready')}
  finally{await pool.end()}
 }

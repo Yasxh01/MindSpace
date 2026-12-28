@@ -1,4 +1,4 @@
-# MindTrace pilot operations
+# MindSpace pilot operations
 
 Use Node.js 24. From the project root run `npm ci` once and `npm start`. Open http://127.0.0.1:4173. The Windows launcher uses npm in a source checkout. Old ZIPs do not include these changes. Use a separate test database for staging.
 
@@ -21,7 +21,7 @@ Use a private root `.env` and restart the server after changes. External credent
 
 ## Supabase
 
-Use a dedicated project in Mumbai (ap-south-1). MindTrace uses Supabase PostgreSQL through the server. The browser never receives database credentials. The private mindtrace schema stores accounts, course activity, sessions and PDFs as binary data. Row-level security is enabled without browser policies. Use a trusted server connection with schema owner privileges. Do not expose this schema via the Data API.
+Use a dedicated project in Mumbai (ap-south-1). MindSpace uses Supabase PostgreSQL through the server. The browser never receives database credentials. The private mindtrace schema stores accounts, course activity, sessions and PDFs as binary data. Row-level security is enabled without browser policies. Use a trusted server connection with schema owner privileges. Do not expose this schema via the Data API.
 
 1. In the project Connect panel select the **session pooler** connection string. Store it as SUPABASE_DB_URL in the server's private .env. URL-encode the password. If the server needs a private certificate authority set SUPABASE_DB_CA to the project's CA certificate with escaped newlines. TLS verification stays on.
 2. Run **npm run db:setup** once before starting the app. This installs the schema in supabase/migrations. Run **npm start** and check /health. When a URL is present the app stops on database connection failure rather than silently switching data stores.

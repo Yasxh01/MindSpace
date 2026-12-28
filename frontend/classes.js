@@ -62,7 +62,7 @@ const Classes=(()=>{
  }
  function login(){
    if(!enabled)return '<section class="panel"><h2>'+t(title)+'</h2><p>'+t('Classes need a shared server. Start the connected edition with npm start, then open its address. Guest practice works here.|कक्षा के लिए npm start चलाकर सर्वर खोलें। यहाँ अभ्यास उपलब्ध है।|Las clases requieren un servidor. Usa npm start y abre su dirección. Aquí puedes practicar.')+'</p>'+btn(t('Practice|अभ्यास|Practicar'),'nav6')+'</section>'
-   return '<div class="schoolGrid auth-center"><section class="sheet"><small>MindTrace</small><h2>'+t(join?'Create account|खाता बनाएँ|Crear cuenta':'Sign in|साइन इन|Iniciar sesión')+'</h2>'+
+   return '<div class="schoolGrid auth-center"><section class="sheet"><small>MindSpace</small><h2>'+t(join?'Create account|खाता बनाएँ|Crear cuenta':'Sign in|साइन इन|Iniciar sesión')+'</h2>'+
     (join?'<div class="toolbar">'+action('role',(role==='student'?'✓ ':'')+t('Student|विद्यार्थी|Estudiante'),'student')+action('role',(role==='teacher'?'✓ ':'')+t('Teacher|शिक्षक|Docente'),'teacher')+'</div>':'')+
     form(join?'signup':'login',field('name',t('Username|उपयोगकर्ता नाम|Usuario'),'required autocomplete="username" minlength="3" maxlength="40"')+
     field('password',t('Password · 12+ characters|पासवर्ड · 12+ अक्षर|Contraseña · 12+ caracteres'),'type="password" required minlength="12" maxlength="128" autocomplete="'+(join?'new-password':'current-password')+'"')+

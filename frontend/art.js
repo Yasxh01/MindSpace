@@ -15,7 +15,7 @@ user:'M20 21a8 8 0 0 0-16 0M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z'
 }
 function icon(n){return '<svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="'+paths[n]+'"/></svg>'}
 function svg(box,inside){return '<svg aria-hidden="true" viewBox="0 0 '+box+'" xmlns="http://www.w3.org/2000/svg">'+inside+'</svg>'}
-const logo=svg('40 40','<rect width="40" height="40" rx="13" fill="#191824"/><path fill="#c1b5ff" d="M7 29V11a7 7 0 0 1 13 4v14z"/><path fill="#ffaf70" d="M20 29V15a7 7 0 0 1 13-4v18z"/><circle cx="20" cy="24" r="4" fill="#fff"/>')
+const logo='<img src="brand.svg" alt="" width="40" height="40">'
 // Original ink illustration for the lesson and sign-in banners.
 const studyArt=svg('340 270',`
 <g stroke="#201c2c" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">

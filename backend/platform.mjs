@@ -29,7 +29,7 @@ export function platform({db,pg,get,all,run,origin,token,digest,derive,requireTh
  CREATE TABLE IF NOT EXISTS codes(hash TEXT PRIMARY KEY,uid INTEGER REFERENCES users ON DELETE CASCADE,email TEXT,kind TEXT,expires INTEGER);
  `)
  const smtp=env.MT_SMTP_URL&&env.MT_MAIL_FROM?createTransport(env.MT_SMTP_URL):null
- const send=mail||(smtp&&((to,text)=>smtp.sendMail({from:env.MT_MAIL_FROM,to,subject:'MindTrace',text})))
+ const send=mail||(smtp&&((to,text)=>smtp.sendMail({from:env.MT_MAIL_FROM,to,subject:'MindSpace',text})))
  const providers={}
  if(env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET)providers.google=['https://accounts.google.com',env.GOOGLE_CLIENT_ID,env.GOOGLE_CLIENT_SECRET]
  const attempts=new Map()

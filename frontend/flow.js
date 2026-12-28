@@ -14,7 +14,7 @@ Reality.stop()
 document.documentElement.lang=['en','hi','es'][lang]
 if(typeof Classes!=='undefined'&&Classes.enabled&&!Classes.who()&&!guestMode){
  document.getElementById('aiFabWrap')?.remove()
- root.innerHTML=`<div class="auth-shell"><header class="auth-top"><div class="brand">${logo}MindTrace</div><div class="controls"><label class="language">${icon('globe')}<select data-lang="1" aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header><div id="classes"></div></div>`
+ root.innerHTML=`<div class="auth-shell"><header class="auth-top"><div class="brand">${logo}MindSpace</div><div class="controls"><label class="language">${icon('globe')}<select data-lang="1" aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header><div id="classes"></div></div>`
  Classes.mount()
  return
 }
@@ -28,7 +28,7 @@ const profileLabel=whoUser?.name?escText(whoUser.name):t('Profile|प्रो�
 const profileBtn=`<button type="button" class="listen profile-btn${page===8?' active':''}" data-action="nav8" aria-label="${t('Profile|प्रोफ़ाइल|Perfil')}" title="${profileLabel}">${icon('user')}<span class="profile-label">${profileLabel}</span></button>`
 const navHtml=teacherView?teacherNav.map(([i,l,ic])=>btn(icon(ic)+'<span>'+t(l)+'</span>','nav'+i,page===i?'selected':'')).join(''):navLabels.map((l,j)=>{const i=j>=4?j+1:j;return btn(icon(['home','book','map','chart','star','check','classroom'][j])+'<span>'+t(l)+'</span>','nav'+i,page===i||page===4&&i===1?'selected':'')}).join('')
 const goalHtml=teacherView?'':`<div class="goal">${icon('star')} <b>${t('Lesson goal|पाठ का लक्ष्य|Meta de lecciones')}</b><progress max="${lessons.length}" value="${count}"></progress>${count} / ${lessons.length} ${t(completed)}</div>`
-root.innerHTML=`<aside><div class="brand">${logo}MindTrace</div><nav>${navHtml}</nav>${goalHtml}</aside>
+root.innerHTML=`<aside><div class="brand">${logo}MindSpace</div><nav>${navHtml}</nav>${goalHtml}</aside>
 <main><header>${headerTitle}<div class="controls">${page===4&&window.speechSynthesis?btn(icon('sound')+'<span>'+t('Listen|सुनो|Escuchar')+'</span>','listen','listen'):''}<label class="language">${icon('globe')}<select data-lang="1" aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label>${profileBtn}</div></header>${page===8?profileView():page===7?'<div id="classes"></div>':page===6?'<div id="planner"></div>':page===5?Reality.workspace():page===4?lesson():trackPicker()+dashboard()}</main>`
 root.querySelectorAll('.choices button').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('active')))
 mountStudio()
@@ -138,7 +138,7 @@ function mountFloatingAI(){
  const host=document.createElement('div')
  host.id='aiFabWrap'
  host.className='ai-fab-wrap'
- const pageCtx=page===4?t(activeLesson()[1]):[t('Home|होम|Inicio'),t('PDF Study|PDF अध्ययन|Estudio PDF'),t('Knowledge Map|ज्ञान मानचित्र|Mapa mental'),t('Progress|प्रगति|Progreso'),'',t('Reality Lab|प्रयोगशाला|Laboratorio'),t('Practice|अभ्यास|Práctica'),t('Classes|कक्षाएँ|Clases'),t('Profile|प्रोफ़ाइल|Perfil')][page]||'MindTrace'
+ const pageCtx=page===4?t(activeLesson()[1]):[t('Home|होम|Inicio'),t('PDF Study|PDF अध्ययन|Estudio PDF'),t('Knowledge Map|ज्ञान मानचित्र|Mapa mental'),t('Progress|प्रगति|Progreso'),'',t('Reality Lab|प्रयोगशाला|Laboratorio'),t('Practice|अभ्यास|Práctica'),t('Classes|कक्षाएँ|Clases'),t('Profile|प्रोफ़ाइल|Perfil')][page]||'MindSpace'
  const teacherMode=isTeacherRole()
  const chips=teacherMode?[t('Suggest a live demo idea|लाइव प्रयोग सुझाव दें|Sugiere una demo en vivo'),t('Common misconception here|यहाँ सामान्य भ्रांति क्या है|Error común aquí')]:[t('Give me a hint|एक संकेत दें|Dame una pista'),t('Explain this simply|सरल शब्दों में समझाएँ|Explícalo simple')]
  let hasKey=false

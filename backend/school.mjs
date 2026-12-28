@@ -66,8 +66,8 @@ export function school({file='mindtrace.sqlite',teacherKey,origin,retention=180,
         break
       case 'chat':
         instruction=isTeacher
-          ?'You are a practical teaching assistant for an instructor using MindTrace. Answer the instructor’s message directly with concrete explanations, common student misconceptions, or quick class checks. If a UI screen name (like Home, Classes, or Profile) is provided in "screen", treat it only as where the user clicked — NEVER as the study topic.'
-          :'You are a helpful, clear Socratic tutor in MindTrace. Focus on the student’s actual message and conversation history! Give a concrete, accurate explanation or mini-example for the topic they asked about, then end with one short guiding question or hint. (If they ask for a final homework answer, guide them with hints instead.) Only treat "lesson" as the active topic when non-empty; treat "screen" (like Home, Practice, Profile) strictly as a UI page name — NEVER assume "Home" or any screen name is the subject being studied.'
+          ?'You are a practical teaching assistant for an instructor using MindSpace. Answer the instructor’s message directly with concrete explanations, common student misconceptions, or quick class checks. If a UI screen name (like Home, Classes, or Profile) is provided in "screen", treat it only as where the user clicked — NEVER as the study topic.'
+          :'You are a helpful, clear Socratic tutor in MindSpace. Focus on the student’s actual message and conversation history! Give a concrete, accurate explanation or mini-example for the topic they asked about, then end with one short guiding question or hint. (If they ask for a final homework answer, guide them with hints instead.) Only treat "lesson" as the active topic when non-empty; treat "screen" (like Home, Practice, Profile) strictly as a UI page name — NEVER assume "Home" or any screen name is the subject being studied.'
         data={screen:typeof input.page==='string'?input.page.trim().slice(0,60):'',lesson:typeof input.lesson==='string'?input.lesson.trim().slice(0,100):'',track:input.basic?'Foundations':'College',message:field(input.text,400),prior:typeof input.prior==='string'?input.prior.slice(-1600):''}
         break
       case 'quiz5':
@@ -456,11 +456,11 @@ export function school({file='mindtrace.sqlite',teacherKey,origin,retention=180,
         requireThat(input&&typeof input==='object','Invalid request',400)
         return json(await api(req,res,input))
       }
-      if(req.url==='/favicon.ico'){res.writeHead(204).end();return}
-      const asset=req.url.slice(1).split('?')[0]||'index.html'
-      requireThat(/^[a-z]+\.(html|css|js|wasm)$/.test(asset)||/^ocr\/[\w.-]+$/.test(asset),'Not found',404)
+
+      const asset=req.url==='/favicon.ico'?'brand.svg':req.url.slice(1).split('?')[0]||'index.html'
+      requireThat(asset==='brand.svg'||/^[a-z]+\.(html|css|js|wasm)$/.test(asset)||/^ocr\/[\w.-]+$/.test(asset),'Not found',404)
       const bytes=await readFile(new URL('../campus/'+asset,import.meta.url))
-      res.setHeader('Content-Type',({html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',wasm:'application/wasm'})[asset.split('.').at(-1)]||'application/octet-stream')
+      res.setHeader('Content-Type',({svg:'image/svg+xml',html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',wasm:'application/wasm'})[asset.split('.').at(-1)]||'application/octet-stream')
       res.end(bytes)
     }catch(e){
       metrics.errors++
@@ -487,7 +487,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const postgresPool=process.env.SUPABASE_DB_URL?connect(process.env.SUPABASE_DB_URL,process.env.SUPABASE_DB_CA):null
   if(postgresPool)await postgresPool.query('select 1 from mindtrace.users limit 0')
   school({postgresPool,env:{...process.env,MT_BACKUP_DIR:process.env.MT_BACKUP_DIR||'.backups'},teacherKey,origin,geminiKey,model:process.env.GEMINI_MODEL||undefined,file:process.env.MT_DATABASE||'mindtrace.sqlite'}).listen(port,listenHost,()=>{
-    console.log('MindTrace',origin||'http://'+listenHost+':'+port)
+    console.log('MindSpace',origin||'http://'+listenHost+':'+port)
     if(!process.env.MT_TEACHER_KEY)console.log('Local teacher invite for this run:',teacherKey)
   })
 }
