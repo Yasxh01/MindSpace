@@ -1,5 +1,4 @@
-let guestMode=false
-try{guestMode=sessionStorage.mtGuest==='1'}catch{}
+let guestMode=true
 function lesson(){
 const l=activeLesson(), taught=teaching===l[5]
 let body=''
@@ -88,7 +87,7 @@ if(action.startsWith('lab')){
 if(page===5)Reality.clear()
 switch(action.replace(/\d$/,'')){
 case 'guest':guestMode=true;try{sessionStorage.mtGuest='1'}catch{}page=0;break
-case 'signin':clearAssistant();try{sessionStorage.removeItem('mtGuest')}catch{}location.reload();return
+case 'signin':clearAssistant();guestMode=false;page=0;break
 case 'restartCustom':page=4;step=0;value=50;pick=confidence=teaching=transfer=-1;customEntry=null;break
 case 'signout':clearAssistant();guestMode=false;try{sessionStorage.removeItem('mtGuest')}catch{}Classes.logout();return
 case 'endSession':
@@ -228,6 +227,10 @@ function mountFloatingAI(){
 function save(){if(!Classes.who())try{progressStore()[historyKey()]=JSON.stringify(historyLog)}catch{}}
 Reality.fromLink()
 if(Classes.enabled){
- if(location.search.includes('workspace=classes'))page=7
+ const entryUrl=new URL(location.href)
+ if(entryUrl.searchParams.get('workspace')==='classes'){
+   entryUrl.searchParams.delete('workspace')
+   history.replaceState(history.state,'',entryUrl)
+ }
  Classes.init().then(render)
 }else render()

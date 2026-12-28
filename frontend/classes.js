@@ -223,8 +223,8 @@ const Classes=(()=>{
      if(['login','signup','logout','erase','clearPractice'].includes(op)){
        if(op!=='clearPractice')clearAssistant()
        for(const key of ['mtCollegeHistory','mtHistory','mtGuestPractice','mtTrack','mtNotes:'+account()])sessionStorage.removeItem(key)
-       if(location.search==='?workspace=classes')location.reload()
-       else location.replace(location.pathname+'?workspace=classes')
+       if(location.search || location.hash)location.replace(location.pathname)
+       else location.reload()
        return
      }
      if(who()?.id!==next.user?.id){clearAssistant();location.reload();return}

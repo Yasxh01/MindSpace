@@ -1,5 +1,17 @@
 # MindTrace
 
+**[Open MindTrace Home](https://mindspace-bwpg.onrender.com/)**
+
+MindTrace helps students test their understanding. Make a prediction, rate your confidence, then try an interactive experiment and explain what changed. Gemini can guide you with hints and follow-up questions. The Cognitive Twin highlights related skills to review.
+
+Teachers can open **Classes** from the Teacher Hub to run live polls and review the class heat map. An exclamation mark flags a confident mistake. A dash means the learner has not submitted an answer.
+
+### Opening the live demo
+
+Share the home link above. Visitors start on Home as guests and can select **Sign in** to access their account. Signing out returns to Home. Older links ending in `?workspace=classes` also open Home. Select **Classes** inside the app to manage or join a class.
+
+The [Render configuration](render.yaml) uses free compute. After 15 minutes without traffic, [Render can put the service to sleep](https://render.com/docs/free#spinning-down-on-idle). The next visitor may see a startup screen for about a minute. Open the site before presenting. If startup stalls, check [service health](https://mindspace-bwpg.onrender.com/health). A response of `{"ok":true}` means the server is responding. Reopen Home. If the check keeps failing, review the service logs in Render.
+
 ## Connected classrooms
 
 See the [pilot operations guide](ops/OPERATIONS.md) for PDF study, account recovery, provider configuration, monitoring, backups and Supabase setup.

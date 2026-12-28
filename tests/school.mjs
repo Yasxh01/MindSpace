@@ -30,6 +30,8 @@ async function signup(p,name,teacher){
  await p.fill('[name=name]',name)
  await p.fill('[name=password]',randomUUID())
  await p.click('[data-op=signup] button')
+ await p.locator('[data-action=signout]').waitFor({state:'attached'})
+ await p.click('[data-action=nav7]')
  await p.locator('[data-do=logout]').waitFor()
 }
 try{
@@ -215,6 +217,9 @@ try{
  assert.deepEqual(errors,[])
  await student.evaluate(()=>sessionStorage.mtGeminiKey='test-marker')
  await student.click('[data-action=signout]')
+ await student.locator('[data-action=signin]').waitFor({state:'attached'})
+ assert.equal(new URL(student.url()).search,'')
+ await student.click('[data-action=signin]')
  await student.locator('[data-op=login]').waitFor()
  assert.equal(await student.evaluate(()=>sessionStorage.getItem('mtGeminiKey')),null)
  assert.equal((await request(student,{action:'state'})).user,null)

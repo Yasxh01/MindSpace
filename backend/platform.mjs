@@ -152,7 +152,7 @@ export function platform({db,pg,get,all,run,origin,token,digest,derive,requireTh
    const key=token()
    await run('insert into sessions values(?,?,?)',digest(key),uid,Date.now()+43200000)
    res.setHeader('Set-Cookie','mt_sid='+key+'; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200'+secure)
-   redirect('/?workspace=classes')
+   redirect('/')
  }
  async function documents(req,res,json,base){
    const uid=(await identify(req))
