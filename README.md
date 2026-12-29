@@ -12,11 +12,19 @@ Share the home link above. Visitors start on Home as guests and can select **Sig
 
 The [Render configuration](render.yaml) uses free compute. After 15 minutes without traffic, [Render can put the service to sleep](https://render.com/docs/free#spinning-down-on-idle). The next visitor may see a startup screen for about a minute. Open the site before presenting. If startup stalls, check [service health](https://mindspace-bwpg.onrender.com/health). A response of `{"ok":true}` means the server is responding. Reopen Home. If the check keeps failing, review the service logs in Render.
 
+### Teacher access for judges
+
+1. Open [MindSpace](https://mindspace-bwpg.onrender.com/) and select **Sign in**.
+2. Use the teacher username and password shared privately by the project team. If you have no credentials, request a demo account from the team. Guest lessons remain available from Home.
+3. Open **Teacher Hub → Classes** to inspect assignments, launch a live poll or view the class heat map. A new account starts with no classes. The heat map needs student submissions.
+
+If the project team gave you a teacher invite instead of a login, choose **Sign in → Create account → Teacher**. Enter your account details, paste the code into **Teacher invite**, and select **Register**. A student class code cannot be used as a teacher invite.
+
 ## Connected classrooms
 
 See the [pilot operations guide](ops/OPERATIONS.md) for PDF study, account recovery, provider configuration, monitoring, backups and Supabase setup.
 
-With Node.js 24, run `npm ci` and `npm start`, then open [MindSpace](http://127.0.0.1:4173). The terminal prints the private teacher invite. The [connected guide](CONNECTED.md) covers student and teacher accounts, live sessions, practice, OCR, exports and pilot limitations.
+With Node.js 24, run `npm ci` and `npm start`, then open [MindSpace](http://127.0.0.1:4173). If `MT_TEACHER_KEY` is unset, look for **Local teacher invite for this run** in the startup terminal. This generated invite changes on restart and applies only to that local server. If you configured the variable, use its value instead. The [connected guide](CONNECTED.md) covers student and teacher accounts, live sessions, practice, OCR, exports and pilot limitations.
 
 ## Reality Lab for classrooms
 
