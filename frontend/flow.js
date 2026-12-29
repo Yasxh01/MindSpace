@@ -1,4 +1,3 @@
-let guestMode=true
 function lesson(){
 const l=activeLesson(), taught=teaching===l[5]
 let body=''
@@ -12,7 +11,7 @@ return '<div class="steps">'+steps.map((s,i)=>'<span class="'+(i===step?'current
 function render(){
 Reality.stop()
 document.documentElement.lang=['en','hi','es'][lang]
-if(typeof Classes!=='undefined'&&Classes.enabled&&!Classes.who()&&!guestMode){
+if(typeof Classes!=='undefined'&&Classes.enabled&&!Classes.who()){
  document.getElementById('aiFabWrap')?.remove()
  root.innerHTML=`<div class="auth-shell"><header class="auth-top"><div class="brand">${logo}MindSpace</div><div class="controls"><label class="language">${icon('globe')}<select data-lang="1" aria-label="${t('Language|भाषा|Idioma')}">${['English','हिन्दी','Español'].map((s,i)=>'<option '+(lang===i?'selected':'')+' value="'+i+'">'+s+'</option>').join('')}</select>${icon('down')}</label></div></header><div id="classes"></div></div>`
  Classes.mount()
@@ -40,7 +39,6 @@ if(typeof document.querySelector==='function'){
  root.querySelectorAll('nav button').forEach(button=>button.title=button.textContent.trim())
  if(page===0&&Classes.who())root.querySelector('.hero').insertAdjacentHTML('beforebegin',Classes.summary())
  if(Classes.who())root.querySelector('aside').insertAdjacentHTML('beforeend',btn(t('Sign out|साइन आउट|Salir'),'signout','endSession'))
- else if(Classes.enabled)root.querySelector('aside').insertAdjacentHTML('beforeend',btn(t('Sign in|साइन इन|Iniciar sesión'),'signin','endSession')+btn(t('End session|सत्र समाप्त करें|Finalizar sesión'),'endSession','endSession'))
  if(page===6||page===2)Planner.bind()
  if(page===1){Library.mount();Study.mount();Study.shelf()}
  Classes.mount()
@@ -86,10 +84,8 @@ if(action.startsWith('lab')){
 }
 if(page===5)Reality.clear()
 switch(action.replace(/\d$/,'')){
-case 'guest':guestMode=true;try{sessionStorage.mtGuest='1'}catch{}page=0;break
-case 'signin':clearAssistant();guestMode=false;page=0;break
 case 'restartCustom':page=4;step=0;value=50;pick=confidence=teaching=transfer=-1;customEntry=null;break
-case 'signout':clearAssistant();guestMode=false;try{sessionStorage.removeItem('mtGuest')}catch{}Classes.logout();return
+case 'signout':clearAssistant();Classes.logout();return
 case 'endSession':
  if(confirm(t('Clear both tracks and notes for this tab?|दोनों स्तरों की प्रगति और नोट्स हटाएँ?|¿Borrar ambos niveles y las notas de esta pestaña?'))){
    clearAssistant()

@@ -14,7 +14,8 @@ async function open(){
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
  p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,150))})
  await p.goto(url)
- if(await p.locator('[data-action=nav7]').count())await p.locator('[data-action=nav7]').click()
+ await p.locator('[data-op=login]').waitFor()
+ assert.equal(await p.locator('[data-action=guest],aside').count(),0)
  return p
 }
 const request=(p,fields)=>p.evaluate(async data=>{
@@ -267,9 +268,10 @@ try{
  assert.deepEqual(errors,[])
  await student.evaluate(()=>sessionStorage.mtGeminiKey='test-marker')
  await student.click('[data-action=signout]')
- await student.locator('[data-action=signin]').waitFor({state:'attached'})
+ await student.locator('[data-op=login]').waitFor()
  assert.equal(new URL(student.url()).search,'')
- await student.click('[data-action=signin]')
+ await student.evaluate(()=>sessionStorage.mtGuest='1')
+ await student.goto(url+'/?workspace=classes')
  await student.locator('[data-op=login]').waitFor()
  assert.equal(await student.evaluate(()=>sessionStorage.getItem('mtGeminiKey')),null)
  assert.equal((await request(student,{action:'state'})).user,null)

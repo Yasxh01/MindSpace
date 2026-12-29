@@ -72,7 +72,7 @@ const Classes=(()=>{
     (!join&&state.features?.providers.length?'<div class="provider-options"><span>'+t('or|या|o')+'</span>'+state.features.providers.map(name=>'<a href="/auth/'+name+'">'+(t('Continue with Google|Google से जारी रखें|Continuar con Google'))+'</a>').join('')+'</div>':'')+
     (state.features?.mail&&!join?recovery(false):'')+
     action('auth',t(join?'Sign in instead|साइन इन|Iniciar sesión':'Create account|खाता बनाएँ|Crear cuenta'))+'</section>'+
-    '<section class="sheet tinted">'+studyArt+'<h2>'+t('Follow your curiosity.|अपनी जिज्ञासा को आगे बढ़ाएँ।|Sigue tu curiosidad.')+'</h2><p>'+t('Explore interactive labs, study your own PDFs and join live classes. Sign in to save your work.|लाइव कक्षाओं, प्रगति सिंक और सभी पाठों व PDF में Gemini AI के लिए साइन इन करें।|Inicia sesión como estudiante o docente para unirte a clases en vivo, sincronizar tu progreso y usar Gemini AI en lecciones y PDF.')+'</p>'+btn(t('Continue as guest|अतिथि के रूप में जारी रखें|Continuar como visitante'),'guest')+'</section></div>'
+    '<section class="sheet tinted">'+studyArt+'<h2>'+t('Follow your curiosity.|अपनी जिज्ञासा को आगे बढ़ाएँ।|Sigue tu curiosidad.')+'</h2><p>'+t('Explore interactive labs, study your own PDFs and join live classes. Sign in to save your work.|लाइव कक्षाओं, प्रगति सिंक और सभी पाठों व PDF में Gemini AI के लिए साइन इन करें।|Inicia sesión como estudiante o docente para unirte a clases en vivo, sincronizar tu progreso y usar Gemini AI en lecciones y PDF.')+'</p>'+'</section></div>'
  }
  function choicebar(q,totals){
    const n=totals.reduce((a,b)=>a+b,0)
@@ -310,8 +310,8 @@ const Classes=(()=>{
      state=await api('state')
      try{
        const owner=String(account())
-       if(sessionStorage.mtAssistantOwner!==owner||(!who()&&!guestMode))clearAssistant()
-       if(who()||guestMode)sessionStorage.mtAssistantOwner=owner
+       if(sessionStorage.mtAssistantOwner!==owner||!who())clearAssistant()
+       if(who())sessionStorage.mtAssistantOwner=owner
      }catch{}
      if(who()){
        for(const i of [0,1])trackHistory[i]=state.practice.filter(r=>r.lesson&&Number(r.lesson.basic)===i).map(r=>r.lesson)
